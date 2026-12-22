@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatCatalogJson, resolveGitHubToken } from './lib/catalog-shared.mjs';
+import { RELEASE_TAG_PATTERNS, formatCatalogJson, resolveGitHubToken } from './lib/catalog-shared.mjs';
 import { reorderCatalogFields } from './ingest-issue.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,10 +32,17 @@ export const BATCH_SIZE = 50;
 /** 限流：继续请求只会加重负担，调用方应停止后续批次。 */
 export class RateLimitError extends Error {}
 
+/** 条目的小写 owner/repo 坐标。 */
+const coordKey = (item) => `${item.owner}/${item.repo}`.toLowerCase();
+
+const RECENT_RELEASES = 'releases(first: 100, orderBy: { field: CREATED_AT, direction: DESC }) '
+  + '{ nodes { tagName publishedAt isDraft isPrerelease } }';
+
 export function buildBatchQuery(items) {
-  const fields = items.map(({ owner, repo }, i) => (
-    `r${i}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(repo)}) { ...RepoFields }`
-  ));
+  const fields = items.map((item, i) => {
+    const extra = RELEASE_TAG_PATTERNS[coordKey(item)] ? ` ${RECENT_RELEASES}` : '';
+    return `r${i}: repository(owner: ${JSON.stringify(item.owner)}, name: ${JSON.stringify(item.repo)}) { ...RepoFields${extra} }`;
+  });
   return `query {
   ${fields.join('\n  ')}
 }
@@ -55,6 +62,16 @@ export function toUtcDate(iso) {
 }
 
 /**
+ * 选出条目对应的 Release：多产品仓库按登记的 tag 规则取最新正式版，其余取 latest。
+ * null 表示确认没有正式版；多产品仓库只查最近一页，未匹配时返回 undefined，调用方保留原值。
+ */
+export function pickRelease(item, repo) {
+  const pattern = RELEASE_TAG_PATTERNS[coordKey(item)];
+  if (!pattern) return repo.latestRelease;
+  return repo.releases?.nodes?.find((r) => !r.isDraft && !r.isPrerelease && pattern.test(r.tagName));
+}
+
+/**
  * 把单仓查询结果写入条目：只刷新动态字段（stars / forks / default_version / released_at），
  * 静态字段以 apps/ 为准，仅在缺失时兜底补全。
  * 没有正式 Release 时保留安装用的默认版本，撤销榜单日期。
@@ -68,12 +85,12 @@ export function applyRepoData(item, repo) {
   if (!item.description_en && repo.description) {
     item.description_en = repo.description;
   }
-  const tag = repo.latestRelease?.tagName;
-  if (repo.latestRelease === null) {
+  const release = pickRelease(item, repo);
+  if (release === null) {
     delete item.released_at;
-  } else if (tag) {
-    item.default_version = tag;
-    const releasedAt = toUtcDate(repo.latestRelease.publishedAt);
+  } else if (release?.tagName) {
+    item.default_version = release.tagName;
+    const releasedAt = toUtcDate(release.publishedAt);
     if (releasedAt) item.released_at = releasedAt;
     else delete item.released_at;
   }
@@ -179,7 +196,6 @@ async function main() {
 
   const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
   // added_at 写回保护快照：记录进入时的各条 added_at，写回前校验，防误删/误改。
-  const coordKey = (item) => `${item.owner}/${item.repo}`.toLowerCase();
   const addedAtSnapshot = new Map(catalog.map((item) => [coordKey(item), item.added_at]));
   console.log(`📋 开始保鲜收录库，已载入 ${catalog.length} 款应用...`);
 

@@ -6,6 +6,7 @@ import {
   applyRepoData,
   buildBatchQuery,
   fetchRepoBatch,
+  pickRelease,
   refreshCatalog,
   toUtcDate,
 } from './refresh-catalog.mjs';
@@ -128,4 +129,24 @@ test('refreshCatalog 分批请求，失败批次保留原数据，限流后停�
   assert.equal(catalog[0].default_version, 'v1');
   assert.equal(catalog[BATCH_SIZE].released_at, '2026-12-21');
   assert.equal(catalog[BATCH_SIZE * 2].default_version, 'v1');
+});
+
+test('多产品仓库只取匹配 tag 规则的最新正式版，其余仓库取 latest', () => {
+  const mullvad = { owner: 'mullvad', repo: 'mullvadvpn-app', default_version: 'android/2026.12', released_at: '2026-01-01' };
+  const release = (tagName, extra = {}) => ({ tagName, publishedAt: '2026-12-01T00:00:00Z', isDraft: false, isPrerelease: false, ...extra });
+  const repo = makeRepo({
+    latestRelease: release('android/2026.14'),
+    releases: { nodes: [
+      release('android/2026.14'), release('2026.8', { isDraft: true }), release('2026.7-beta1', { isPrerelease: true }),
+      release('2026.6'), release('2026.5'),
+    ] },
+  });
+  assert.equal(pickRelease(mullvad, repo).tagName, '2026.6');
+  assert.equal(pickRelease(makeItem(1), repo).tagName, 'android/2026.14');
+  const kept = applyRepoData({ ...mullvad }, makeRepo({ releases: { nodes: [release('android/2026.14')] } }));
+  assert.deepEqual([kept.default_version, kept.released_at], ['android/2026.12', '2026-01-01']);
+
+  const [, first, second] = buildBatchQuery([mullvad, makeItem(1)]).split('\n');
+  assert.match(first, /releases\(first: 100/);
+  assert.doesNotMatch(second, /releases\(/);
 });

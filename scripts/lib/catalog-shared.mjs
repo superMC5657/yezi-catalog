@@ -35,6 +35,17 @@ export const CATEGORY_GRADIENTS = {
 };
 
 /**
+ * 一个仓库发布多个产品时，GitHub 的 latest release 可能属于别的产品；
+ * 这里按 id 登记收录应用自身的 tag 规则，保鲜时只取匹配的最新正式 Release。
+ */
+export const RELEASE_TAG_PATTERNS = {
+  'ente/ente': /^auth-v\d/, // 仓库内只有 Auth 提供桌面安装包，Photos 仅有 APK
+  'mullvad/mullvadvpn-app': /^\d{4}\.\d+$/, // 排除 android/*、desktop/*
+  'qwenlm/qwen-code': /^v\d/, // 排除 sdk-typescript-*、desktop-*
+  'ranchero-software/netnewswire': /^mac-/, // 排除 iOS-*
+};
+
+/**
  * 根据仓库简介与 topics 自动推断最贴切的软件分类。
  */
 export function guessCategory(desc, topics) {
@@ -229,7 +240,8 @@ export async function probeRepoLogo(owner, repo, headers, defaultBranch = 'HEAD'
 }
 
 /**
- * 根据 Release Asset 列表推断支持平台与各端标识符
+ * 根据 Release Asset 列表推断支持平台与各端标识符。
+ * 安卓包名与 iOS Bundle ID 无法从资产名得知，留空交由人工补充，不做猜测。
  */
 export function deducePlatformsAndIdentifiers(repoName, assets) {
   const assetNames = (assets || []).map((a) => (a.name || '').toLowerCase());
@@ -253,7 +265,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   );
   if (hasWinAsset || assetNames.length === 0) {
     platforms.add('windows');
-    const foundExe = origAssetNames.find((n) => n.endsWith('.exe') && !n.includes('setup') && !n.includes('installer'));
+    const foundExe = origAssetNames.find((n) => /\.exe$/i.test(n) && !/setup|installer/i.test(n));
     if (foundExe) {
       const cleanStem = foundExe.replace(/-[vV]?\d+.*\.exe$/i, '').replace(/\.exe$/i, '');
       winExeGuess = `${cleanStem}.exe`;
@@ -280,13 +292,11 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   const hasAndroidAsset = assetNames.some((n) => n.endsWith('.apk'));
   if (hasAndroidAsset) {
     platforms.add('android');
-    identifiers.android.push(`org.${repoName.toLowerCase()}`);
   }
 
   const hasIosAsset = assetNames.some((n) => n.endsWith('.ipa'));
   if (hasIosAsset) {
     platforms.add('ios');
-    identifiers.ios.push(`org.${repoName.toLowerCase()}`);
   }
 
   // 若均未匹配到具体资产，默认赋予三大主流桌面端
