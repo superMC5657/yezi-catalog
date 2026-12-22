@@ -11,7 +11,6 @@
   "category_name": "开发编程",
   "aliases": ["dsh-tui", "DeepSeek Harness TUI"],
   "default_version": "v0.21.3",
-  "released_at": "2026-12-15",
   "added_at": "2026-12-08",
   "license": "MIT",
   "stars": 9307,

@@ -3,7 +3,7 @@
   "name": "Maccy",
   "owner": "p0deje",
   "repo": "Maccy",
-  "icon": "https://raw.githubusercontent.com/p0deje/Maccy/master/Maccy/Assets.xcassets/AppIcon.appiconset/AppIcon (Big Sur)-1024w.png",
+  "icon": "https://raw.githubusercontent.com/p0deje/Maccy/master/Maccy/Assets.xcassets/AppIcon.appiconset/AppIcon%20(Big%20Sur)-1024w.png",
   "icon_bg": "linear-gradient(135deg, #475569, #334155)",
   "description": "轻量极速的 macOS 剪贴板历史管理器，菜单栏即点即用。",
   "description_en": "Lightweight clipboard manager for macOS",

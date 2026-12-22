@@ -3,7 +3,7 @@
   "name": "Shotcut",
   "owner": "mltframework",
   "repo": "shotcut",
-  "icon": "https://raw.githubusercontent.com/mltframework/shotcut/master/packaging/windows/Microsoft Store/PackageFiles/Assets/Square44x44Logo.targetsize-256.png",
+  "icon": "https://raw.githubusercontent.com/mltframework/shotcut/master/packaging/windows/Microsoft%20Store/PackageFiles/Assets/Square44x44Logo.targetsize-256.png",
   "icon_bg": "linear-gradient(135deg, #ec4899, #be185d)",
   "description": "跨平台开源视频编辑器，支持 4K 与数百种音视频格式。",
   "description_en": "cross-platform (Qt), open-source (GPLv3) video editor",
