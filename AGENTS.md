@@ -5,7 +5,10 @@
 ## 常用命令
 
 - 编译汇总清单：`node scripts/build-catalog.mjs`（`apps/` -> `catalog.json`）
-- 校验（CI 同款，提交前必须通过）：`node scripts/validate-catalog.mjs`
+- 校验（提交前必须通过）：
+  - 维护者：`node scripts/build-catalog.mjs --check`，校验 `apps/` 全量数据并确认 `catalog.json` 已同步（Issue 流程同款）
+  - 外部 PR（不提交 `catalog.json`）：`node scripts/build-catalog.mjs --out <仓库外临时文件>`（门禁同款规则）
+  - `node scripts/validate-catalog.mjs` 只检查 `catalog.json`，发现不了 `apps/` 里尚未编译的错误
 - Issue payload 预演：`node scripts/ingest-issue.mjs --body-file issue.md --dry-run`
 - 运行单测：`node --test`（自动运行 `scripts/*.test.mjs`）
 - 数据保鲜：`node scripts/refresh-catalog.mjs`（经 GraphQL 每 50 个仓库合并一次请求，必须设置 `GITHUB_TOKEN` 或 `GH_TOKEN`）
@@ -20,15 +23,15 @@ Node >= 18，脚本零运行时依赖；不要为了改清单引入新依赖。
 - `released_at` 是 `default_version` 对应 Release 的 UTC 发布日期（`YYYY-MM-DD`），由保鲜脚本写入，不要手填；没有正式 Release 的仓库省略该字段。
 - `id` 必须是 `owner/repo` 小写；`added_at` 用 UTC `YYYY-MM-DD`；收录条目 `is_verified` 为 `true`。
 - `platforms` 不能为空；`identifiers` 只放各平台真实可执行名。
-- 一个仓库发布多个产品时（如 `android/*` 与桌面版混发），在 `scripts/lib/catalog-shared.mjs` 的 `RELEASE_TAG_PATTERNS` 登记该应用的 tag 规则，避免保鲜脚本取到别的产品的版本。
+- 一个仓库发布多个产品时（如 `android/*` 与桌面版混发），在 `scripts/lib/catalog-shared.mjs` 的 `RELEASE_TAG_PATTERNS` 登记该应用的 tag 规则，避免收录与保鲜脚本取到别的产品的版本；只发布一个产品的仓库不要登记，直接沿用 GitHub 的 latest。
 - 中文简介写 `description`，英文原文写 `description_en`；分类键取自 `scripts/lib/catalog-shared.mjs` 的 `CATEGORIES`。
 - 能用脚本生成或追加就不要手写；写入后必须跑校验。
 
 ## 工作流
 
-- `issue-to-pr.yml`：解析收录 Issue 的 `payload_json`，补全元数据与平台信息后生成 `apps/<owner>/<repo>.json` 并开 PR，写入 `catalog-ingest` 门禁状态；默认 `AUTO_MERGE_POLICY=manual` 由维护者/作者人工确认合并，触发自动合并时经 `scripts/merge-pr.mjs` 执行。
-- `build-catalog.yml`：每天 00:00 UTC（北京时间 08:00）定时或手动扫描 `apps/` 增量编译生成 `catalog.json` 并提交入库。
-- `catalog-gate.yml`：经 `pull_request_target` 在 base 分支受信任脚本下严格提取 PR 的 `apps/` 变更并运行校验，为所有人工 PR（含外部 Fork PR）自动写 `catalog-ingest` commit status（支持 `workflow_dispatch` 按 PR 号手动补跑）；bot / 自动化 PR 由 `issue-to-pr.yml` / `refresh-catalog.yml` 自己写。
+- `issue-to-pr.yml`：解析收录 Issue 的 `payload_json`，补全元数据与平台信息后生成 `apps/<owner>/<repo>.json` 并开 PR，写入 `catalog-ingest` 门禁状态；默认 `AUTO_MERGE_POLICY=manual` 由维护者/作者人工确认合并。`auto-merge` 标签是维护者对当前 Issue 正文的批准，可越过 `needs-review`；正文之后再被编辑，批准即失效并移除标签。发布、判定、合并分别由 `scripts/publish-submission.mjs`、`scripts/decide-merge.mjs`、`scripts/merge-pr.mjs` 执行。
+- `build-catalog.yml`：每天 00:00 UTC（北京时间 08:00）定时或手动扫描 `apps/` 增量编译生成 `catalog.json` 并提交入库；`catalog.json` 真正进入 `main` 才算成功。
+- `catalog-gate.yml`：经 `pull_request_target` 在 base 分支受信任脚本下严格提取 PR 的 `apps/` 变更并运行校验（PR 含 `catalog.json` 变更时直接失败），为所有人工 PR（含外部 Fork PR）自动写 `catalog-ingest` commit status（支持 `workflow_dispatch` 按 PR 号手动补跑）；自动化 PR 由 `issue-to-pr.yml` / `refresh-catalog.yml` / `build-catalog.yml` 自己写，维护者手动推送到 `catalog/issue-*` 分支的提交仍由门禁校验。
 - `refresh-catalog.yml`：依赖定时 `build-catalog.yml` 成功后串联触发（或手动触发），刷新 stars / forks / release；走 PR + `catalog-ingest` 并经 `scripts/merge-pr.mjs` 安全合并。
 - `cleanup-closed-pr-branch.yml`：监听未合并关闭的自动化 PR（`pull_request_target: closed`），在校验同仓库、严格分支名白名单、无同仓库打开 PR 且 head SHA 未变化后，幂等删除远端残留分支。
 - `test.yml`：PR 或推送到 `main` 且改动 `scripts/` 时运行 `node --test`。

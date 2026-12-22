@@ -38,7 +38,7 @@
 ````
 
 - 分类：`system` · `network` · `media` · `security` · `dev` · `graphics` · `office` · `reading` · `ops` · `games`
-- 标签：`update`（更新已有）· `retry`（重新触发）· `auto-merge`（自动合并）· `needs-review`（需人工核对）
+- 标签：`update`（更新已有）· `retry`（重新触发）· `auto-merge`（维护者批准当前正文并自动合并，正文再改动需重新贴）· `needs-review`（需人工核对）
 
 </details>
 
@@ -50,6 +50,7 @@
 - **Settings → Actions → General → Workflow permissions**：
   - 勾选 **Read and write permissions**
   - 勾选 **Allow GitHub Actions to create and approve pull requests**
+- **Settings → Actions → Policies**（公开仓库）：若需外部 Fork PR 自动跑门禁与清理未合并分支，需放行 `.github/workflows/catalog-gate.yml` 和 `.github/workflows/cleanup-closed-pr-branch.yml` 的 `pull_request_target`。
 
 ### Secrets（推荐）
 
@@ -64,7 +65,7 @@
 | 变量 | 默认值 | 可选值 |
 | --- | --- | --- |
 | `AUTO_MERGE_POLICY` | `manual` | `manual`（仅 `auto-merge` 标签合并） / `trusted`（维护者自动合并） / `all`（满足条件自动合并） |
-| `AUTO_MERGE_MODE` | `direct` | `direct`（直接 Squash 合并） / `native`（就绪合并，否则启用原生 Auto-merge） |
+| `AUTO_MERGE_MODE` | `direct` | `direct`（门禁通过才 Squash 合并，否则失败） / `native`（就绪合并，否则启用原生 Auto-merge） |
 
 ### 可选
 

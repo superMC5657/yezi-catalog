@@ -8,7 +8,7 @@
 
 为保障广大用户的安全与优质体验，提交至本仓库的应用需满足以下基本原则：
 
-1. **必须开源 (Open Source)**：拥有合法的开源协议（如 MIT, Apache-2.0, GPL, AGPL, BSD 等），且托管于公开代码仓库（GitHub / Codeberg / GitLab）；
+1. **必须开源 (Open Source)**：拥有合法的开源协议（如 MIT, Apache-2.0, GPL, AGPL, BSD 等），且托管于公开 GitHub 仓库；
 2. **拥有正规 Releases 资产**：项目需具备可公开下载的二进制发布产物（如 `.exe`, `.msi`, `.zip`, `.dmg`, `.AppImage`, `.deb`, `.apk` 等）；
 3. **安全与纯净**：不得含有任何恶意后门、流氓广告推装、挖矿代码或侵犯用户隐私行为；
 4. **高质量与持续维护**：项目代码处于活跃或可用状态。
@@ -76,18 +76,18 @@ git checkout -b add-my-app
 - `games`: 开源游戏引擎、游戏模拟器、游戏启动器
 
 ### 3. 本地验证
-在提交 PR 之前，请在终端运行编译与校验脚本：
+在提交 PR 之前，请在终端运行编译与校验脚本（使用临时输出文件，**不要提交根目录 `catalog.json`**）：
 
 ```bash
-node scripts/build-catalog.mjs
-node scripts/validate-catalog.mjs
+node scripts/build-catalog.mjs --out /tmp/catalog.json
+CATALOG_PATH=/tmp/catalog.json node scripts/validate-catalog.mjs
 ```
 
 若输出 `✅ 校验通过！` 则说明数据格式符合规范。
 
 ### 4. 提交 Pull Request
-提交 Commit 并发起 PR：
-- Commit 信息建议形如：`feat(app): add <app-name>`；
+仅提交 `apps/<owner>/<repo>.json` 变更并发起 PR（不要把根目录 `catalog.json` 一并提交，门禁会自动拦截直接修改 `catalog.json` 的 PR）：
+- Commit 信息建议形如：`feat(catalog): add <app-name>`；
 - PR 提交后，GitHub Actions 会自动运行格式校验；
 - 审核合并并完成 `catalog.json` 编译后，全网 YeZi 客户端即可同步展示！
 
@@ -101,7 +101,7 @@ YeZi 客户端「提交收录申请」会打开一个预填 Issue，正文包含
 
 维护者可以：
 - 给 Issue 打 `update` 标签：更新已收录条目，而不是按重复关闭；
-- 给 Issue 打 `auto-merge` 标签：在数据校验通过的前提下强制自动合并（PR 保持原样，不直接改动）；
+- 给 Issue 打 `auto-merge` 标签：批准当前正文并自动合并（须通过全量校验，可越过 `needs-review`）；之后正文再被编辑，批准即失效并移除标签，需复核后重新打；
 - 看到 `needs-review` 标签：说明存在需要人工确认的字段（协议、图标、平台等）。
 
 ### 6. 合并门禁

@@ -38,7 +38,7 @@ Open an Issue containing `### payload_json` and a JSON code block (`id` is requi
 ````
 
 - Categories: `system` · `network` · `media` · `security` · `dev` · `graphics` · `office` · `reading` · `ops` · `games`
-- Labels: `update` (update existing) · `retry` (re-run) · `auto-merge` (auto-merge) · `needs-review` (needs manual check)
+- Labels: `update` (update existing) · `retry` (re-run) · `auto-merge` (maintainer approves the current body and auto-merges; re-apply after any edit) · `needs-review` (needs manual check)
 
 </details>
 
@@ -50,6 +50,7 @@ Open an Issue containing `### payload_json` and a JSON code block (`id` is requi
 - **Settings → Actions → General → Workflow permissions**:
   - Select **Read and write permissions**
   - Check **Allow GitHub Actions to create and approve pull requests**
+- **Settings → Actions → Policies** (public repositories): To allow automated gate checks and closed-branch cleanup on external fork PRs, permit `pull_request_target` for `.github/workflows/catalog-gate.yml` and `.github/workflows/cleanup-closed-pr-branch.yml`.
 
 ### Secrets (Recommended)
 
@@ -64,7 +65,7 @@ Path: **Settings → Secrets and variables → Actions → Variables**
 | Variable | Default | Options |
 | --- | --- | --- |
 | `AUTO_MERGE_POLICY` | `manual` | `manual` (only with `auto-merge` label) / `trusted` (auto-merge for maintainers) / `all` (auto-merge when criteria are met) |
-| `AUTO_MERGE_MODE` | `direct` | `direct` (direct squash merge) / `native` (merge when clean, otherwise enable native auto-merge) |
+| `AUTO_MERGE_MODE` | `direct` | `direct` (squash merge only when the gate passes, otherwise fail) / `native` (merge when clean, otherwise enable native auto-merge) |
 
 ### Optional
 
