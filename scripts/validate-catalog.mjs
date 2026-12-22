@@ -26,11 +26,11 @@ export const VALID_CATEGORIES = new Set([
 ]);
 
 // catalog.json 磁盘字段顺序（与 Rust CatalogItem 的序列化顺序对齐）。
-// install_dirs / search_subdirs / publishers 为可选扩展字段，省略时不影响顺序。
+// released_at / install_dirs / search_subdirs / publishers 为可选字段，省略时不影响顺序。
 export const FIELD_ORDER = [
   'id', 'name', 'owner', 'repo', 'icon', 'icon_bg',
   'description', 'description_en', 'category', 'category_name',
-  'aliases', 'default_version', 'added_at', 'license',
+  'aliases', 'default_version', 'released_at', 'added_at', 'license',
   'stars', 'forks', 'is_verified', 'homepage',
   'install_dirs', 'search_subdirs', 'publishers',
   'platforms', 'identifiers',
@@ -121,14 +121,16 @@ export function validateCatalog(catalog) {
       reportError(item, `'description' 与 'description_en' 内容相同，英文简介缺失`);
     }
 
-    if (item.added_at !== undefined && item.added_at !== null && item.added_at !== '') {
-      if (typeof item.added_at !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.added_at)) {
-        reportError(item, `'added_at' 格式不合法 (应为 YYYY-MM-DD，如 2026-10-16)`);
+    for (const field of ['added_at', 'released_at']) {
+      const value = item[field];
+      if (value === undefined || (field === 'added_at' && (value === null || value === ''))) continue;
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        reportError(item, `'${field}' 格式不合法 (应为 YYYY-MM-DD，如 2026-10-16)`);
       } else {
-        const [y, m, d] = item.added_at.split('-').map(Number);
+        const [y, m, d] = value.split('-').map(Number);
         const dt = new Date(Date.UTC(y, m - 1, d));
         if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
-          reportError(item, `'added_at' '${item.added_at}' 不是合法的日历日期`);
+          reportError(item, `'${field}' '${value}' 不是合法的日历日期`);
         }
       }
     }

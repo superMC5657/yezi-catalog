@@ -83,6 +83,7 @@ test('buildCatalogFromApps 增量保留现有 catalog.json 的动态字段，同
       JSON.stringify({
         id: 'acme/newapp',
         name: 'NewApp',
+        released_at: '2026-12-21',
         default_version: 'v0.1.0',
         added_at: '2026-11-16',
         stars: 50,
@@ -100,6 +101,7 @@ test('buildCatalogFromApps 增量保留现有 catalog.json 的动态字段，同
           description: '旧中文简介',
           description_en: 'Old English desc',
           default_version: 'v2.3.0',
+          released_at: '2026-12-20',
           added_at: '2026-10-01',
           stars: 999,
           forks: 88,
@@ -117,11 +119,37 @@ test('buildCatalogFromApps 增量保留现有 catalog.json 的动态字段，同
     assert.equal(tool.stars, 999);
     assert.equal(tool.forks, 88);
     assert.equal(tool.default_version, 'v2.3.0');
+    assert.equal(tool.released_at, '2026-12-20');
 
     const newapp = items.find((i) => i.id === 'acme/newapp');
     assert.equal(newapp.stars, 50);
     assert.equal(newapp.forks, 5);
     assert.equal(newapp.default_version, 'v0.1.0');
+    assert.equal('released_at' in newapp, false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('released_at 只随同一版本保留，包括 tag 就叫 latest 的滚动发布', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-cat-rel-'));
+  try {
+    const ownerDir = path.join(tmp, 'apps', 'acme');
+    fs.mkdirSync(ownerDir, { recursive: true });
+    const write = (repo, version) => fs.writeFileSync(
+      path.join(ownerDir, `${repo}.json`),
+      JSON.stringify({ id: `acme/${repo}`, name: repo, default_version: version, added_at: '2026-10-01' }),
+    );
+    write('rolling', 'latest');
+    write('pinned', 'v1.0.0');
+    const existing = new Map(['rolling', 'pinned'].map((repo) => [
+      `acme/${repo}`,
+      { id: `acme/${repo}`, default_version: 'latest', released_at: '2026-12-18' },
+    ]));
+    const byId = new Map(buildCatalogFromApps(path.join(tmp, 'apps'), existing).map((i) => [i.id, i]));
+    assert.equal(byId.get('acme/rolling').released_at, '2026-12-18');
+    assert.equal(byId.get('acme/pinned').default_version, 'v1.0.0');
+    assert.equal('released_at' in byId.get('acme/pinned'), false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

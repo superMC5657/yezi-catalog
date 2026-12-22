@@ -68,3 +68,21 @@ test('别名忽略大小写和首尾空白后不得与 ID 或其他别名重合'
     assert.ok(errors.some((e) => e.msg.includes('aliases')));
   }
 });
+
+test('released_at 可省略；存在时须为合法日期且位于 default_version 之后', () => {
+  assert.deepEqual(validateCatalog([makeItem()]).errors, []);
+  const item = makeItem();
+  const ordered = {};
+  for (const [key, value] of Object.entries(item)) {
+    ordered[key] = value;
+    if (key === 'default_version') ordered.released_at = '2026-12-21';
+  }
+  const ok = validateCatalog([ordered]);
+  assert.deepEqual([ok.errors, ok.warnings], [[], []]);
+  assert.ok(validateCatalog([{ ...ordered, released_at: '2026-02-30' }]).errors.some((e) => e.msg.includes('released_at')));
+  for (const released_at of [null, '']) {
+    assert.ok(validateCatalog([{ ...ordered, released_at }]).errors.some((e) => e.msg.includes('released_at')));
+  }
+  assert.ok(validateCatalog([{ ...ordered, released_at: '2026/12/21' }]).errors.some((e) => e.msg.includes('released_at')));
+  assert.ok(validateCatalog([makeItem({ released_at: '2026-12-21' })]).errors.some((e) => e.msg.includes('字段顺序不符')));
+});

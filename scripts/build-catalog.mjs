@@ -99,7 +99,7 @@ export function loadExistingCatalogMap(catalogPath) {
 /**
  * 读取并聚合所有独立应用清单；
  * 若提供 existingMap（来自现有 catalog.json），则增量保留其中的动态字段
- * （stars / forks / default_version），避免日常刷星必须同步改动 apps/。
+ * （stars / forks / default_version / released_at），避免日常刷星必须同步改动 apps/。
  */
 export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new Map()) {
   const appFiles = collectAppFiles(appsDir);
@@ -125,7 +125,8 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
     seenIds.add(id);
 
     const prev = existingMap instanceof Map ? existingMap.get(id) : null;
-    const merged = { ...raw };
+    // apps/ 只提供静态字段，首次收录也不能自行声明发版时间。
+    const { released_at: _ignored, ...merged } = raw;
     if (prev) {
       if (Number.isFinite(prev.stars)) merged.stars = prev.stars;
       if (Number.isFinite(prev.forks)) merged.forks = prev.forks;
@@ -135,6 +136,10 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
         !['latest', 'unknown'].includes(prev.default_version)
       ) {
         merged.default_version = prev.default_version;
+      }
+      // released_at 是 default_version 的发布日期：版本与旧数据一致才沿用（含 tag 就叫 latest 的滚动发布）。
+      if (prev.released_at && merged.default_version === prev.default_version) {
+        merged.released_at = prev.released_at;
       }
     }
 

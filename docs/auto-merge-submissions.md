@@ -9,7 +9,7 @@
 仓库采用**「单应用真源拆分 + 自动编译汇总」**架构：
 
 - **真源**：`apps/<owner>/<repo>.json`（全小写路径），每个应用独立一个文件，PR 仅改动对应应用，互不冲突。
-- **汇总产物**：根目录 `catalog.json`，由 `scripts/build-catalog.mjs` 扫描 `apps/` **增量编译**生成（静态字段以 `apps/` 为准，已有条目的 `stars` / `forks` / `default_version` 从现有 `catalog.json` 保留），按 `added_at` 升序、同日按 `id` 字典序排列，供 YeZi 客户端读取。因此每日 `refresh-catalog` 只需更新 `catalog.json`，无需改动 `apps/`。
+- **汇总产物**：根目录 `catalog.json`，由 `scripts/build-catalog.mjs` 扫描 `apps/` **增量编译**生成（静态字段以 `apps/` 为准，已有条目的 `stars` / `forks` / `default_version` / `released_at` 从现有 `catalog.json` 保留），按 `added_at` 升序、同日按 `id` 字典序排列，供 YeZi 客户端读取。因此每日 `refresh-catalog` 只需更新 `catalog.json`，无需改动 `apps/`。
 
 ---
 
@@ -48,7 +48,7 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
 | 工作流 | 触发时机 | 职责 |
 | --- | --- | --- |
 | `build-catalog.yml` | 每天 00:00 UTC / 手动 | 执行 `node scripts/build-catalog.mjs` 将 `apps/` 增量编译生成根目录 `catalog.json` 并提交入库 |
-| `refresh-catalog.yml` | 定时 `Build Catalog` 成功后 / 手动 | 运行 `refresh-catalog.mjs` 更新 `stars` / `forks` / `default_version`（缺失时兜底补全 `license` / `description_en`，绝不改动 `added_at`），通过 PR + `catalog-ingest` 并经 `scripts/merge-pr.mjs` 安全合入 |
+| `refresh-catalog.yml` | 定时 `Build Catalog` 成功后 / 手动 | 运行 `refresh-catalog.mjs` 更新 `stars` / `forks` / `default_version` / `released_at`（缺失时兜底补全 `license` / `description_en`，绝不改动 `added_at`），通过 PR + `catalog-ingest` 并经 `scripts/merge-pr.mjs` 安全合入 |
 | `cleanup-closed-pr-branch.yml` | 未合并关闭 PR 时（`pull_request_target`） | 校验同仓库、严格分支白名单（`catalog/issue-<N>` / `chore/refresh-baseline` / `chore/build-catalog-<ts>`）、无同仓库打开 PR 且 head SHA 未变化后，幂等删除残留远端分支 |
 
 ---
@@ -58,4 +58,4 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
 - **数据与代码隔离**：Issue 正文只作为 JSON 数据解析，不拼接 shell、不 `eval`；外部 PR 门禁只运行 `main` 分支的校验脚本。
 - **SSRF 防护**：图标 URL 仅允许 `https://`，拒绝 `localhost` 及内网保留 IP 段。
 - **资源上限**：Issue 正文 ≤ 64 KB、单次批量 ≤ 50 条、`description` ≤ 500 字符、`aliases` ≤ 20 个。
-- **合并前检查项**：`validateCatalog` 检查 23 个字段的固定键顺序、`id === lower(owner/repo)`、`added_at` 为合法 UTC 日期、平台与分类取值合法。
+- **合并前检查项**：`validateCatalog` 检查 24 个字段的固定键顺序、`id === lower(owner/repo)`、`added_at` 与 `released_at` 为合法 UTC 日期、平台与分类取值合法。

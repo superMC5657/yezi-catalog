@@ -8,15 +8,16 @@
 - 校验（CI 同款，提交前必须通过）：`node scripts/validate-catalog.mjs`
 - Issue payload 预演：`node scripts/ingest-issue.mjs --body-file issue.md --dry-run`
 - 运行单测：`node --test`（自动运行 `scripts/*.test.mjs`）
-- 数据保鲜：`node scripts/refresh-catalog.mjs`
+- 数据保鲜：`node scripts/refresh-catalog.mjs`（经 GraphQL 每 50 个仓库合并一次请求，必须设置 `GITHUB_TOKEN` 或 `GH_TOKEN`）
 
 Node >= 18，脚本零运行时依赖；不要为了改清单引入新依赖。
 
 ## catalog 架构与规则
 
 - **真源分离**：每个应用作为独立文件存放于 `apps/<owner>/<repo>.json`（小写），PR 仅修改或新增对应的单个文件，彻底杜绝多 PR 并发合并时的 Git 冲突。
-- 根目录 `catalog.json` 为客户端直接读取的聚合产物，由 `scripts/build-catalog.mjs` 从 `apps/` 增量编译生成（静态字段以 `apps/` 为准，已有条目的 `stars` / `forks` / `default_version` 从现有 `catalog.json` 保留），按 `added_at` 升序、同日按 `id` 字典序排列。
-- 字段顺序固定：`id, name, owner, repo, icon, icon_bg, description, description_en, category, category_name, aliases, default_version, added_at, license, stars, forks, is_verified, homepage, install_dirs, search_subdirs, publishers, platforms, identifiers`。`install_dirs` / `search_subdirs` / `publishers` 为可选项（省略即可），其余为固定位置，不得乱序；校验脚本会拦截。
+- 根目录 `catalog.json` 为客户端直接读取的聚合产物，由 `scripts/build-catalog.mjs` 从 `apps/` 增量编译生成（静态字段以 `apps/` 为准，已有条目的 `stars` / `forks` / `default_version` / `released_at` 从现有 `catalog.json` 保留），按 `added_at` 升序、同日按 `id` 字典序排列。
+- 字段顺序固定：`id, name, owner, repo, icon, icon_bg, description, description_en, category, category_name, aliases, default_version, released_at, added_at, license, stars, forks, is_verified, homepage, install_dirs, search_subdirs, publishers, platforms, identifiers`。`released_at` / `install_dirs` / `search_subdirs` / `publishers` 为可选项（省略即可），其余为固定位置，不得乱序；校验脚本会拦截。
+- `released_at` 是 `default_version` 对应 Release 的 UTC 发布日期（`YYYY-MM-DD`），由保鲜脚本写入，不要手填；没有正式 Release 的仓库省略该字段。
 - `id` 必须是 `owner/repo` 小写；`added_at` 用 UTC `YYYY-MM-DD`；收录条目 `is_verified` 为 `true`。
 - `platforms` 不能为空；`identifiers` 只放各平台真实可执行名。
 - 中文简介写 `description`，英文原文写 `description_en`；分类键取自 `scripts/lib/catalog-shared.mjs` 的 `CATEGORIES`。

@@ -83,7 +83,7 @@ jobs:
           branch="chore/refresh-baseline"
           pr_url=$(gh pr list --repo "$REPO" --head "$branch" --state open \
             --json url --jq '.[0].url // ""')
-          body="每日自动保鲜：更新 catalog.json 的 stars / forks / default_version。由 refresh-catalog.yml 生成。"
+          body="每日自动保鲜：更新 catalog.json 的 stars / forks / default_version / released_at。由 refresh-catalog.yml 生成。"
           if [ -z "$pr_url" ]; then
             pr_url=$(gh pr create --repo "$REPO" --base main --head "$branch" \
               --title "chore(catalog): daily refresh of stars, forks, and releases" \
