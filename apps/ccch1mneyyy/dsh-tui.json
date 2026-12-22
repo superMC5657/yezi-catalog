@@ -1,0 +1,29 @@
+{
+  "id": "ccch1mneyyy/dsh-tui",
+  "name": "dsh-TUI",
+  "owner": "ccch1mneyyy",
+  "repo": "dsh-TUI",
+  "icon": "https://raw.githubusercontent.com/ccch1mneyyy/dsh-TUI/main/assets/plugin-icon.svg",
+  "icon_bg": "linear-gradient(135deg, #2563eb, #1d4ed8)",
+  "description": "DeepSeek Harness 的交互式终端界面，支持键盘和鼠标操作，可独立运行或通过 npm 安装。",
+  "description_en": "Interactive terminal interface for DeepSeek Harness with keyboard and mouse controls. Available as a standalone executable or an npm package.",
+  "category": "dev",
+  "category_name": "开发编程",
+  "aliases": ["dsh-tui", "DeepSeek Harness TUI"],
+  "default_version": "v0.21.3",
+  "released_at": "2026-12-15",
+  "added_at": "2026-12-08",
+  "license": "MIT",
+  "stars": 9307,
+  "forks": 440,
+  "is_verified": true,
+  "homepage": "https://dshtui.com/",
+  "platforms": ["windows", "macos", "linux"],
+  "identifiers": {
+    "windows": ["dsh-tui.exe", "dsh-tui.cmd"],
+    "linux": ["dsh-tui"],
+    "macos": ["dsh-tui"],
+    "android": [],
+    "ios": []
+  }
+}
