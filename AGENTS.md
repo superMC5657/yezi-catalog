@@ -20,6 +20,7 @@ Node >= 18，脚本零运行时依赖；不要为了改清单引入新依赖。
 - `released_at` 是 `default_version` 对应 Release 的 UTC 发布日期（`YYYY-MM-DD`），由保鲜脚本写入，不要手填；没有正式 Release 的仓库省略该字段。
 - `id` 必须是 `owner/repo` 小写；`added_at` 用 UTC `YYYY-MM-DD`；收录条目 `is_verified` 为 `true`。
 - `platforms` 不能为空；`identifiers` 只放各平台真实可执行名。
+- 一个仓库发布多个产品时（如 `android/*` 与桌面版混发），在 `scripts/lib/catalog-shared.mjs` 的 `RELEASE_TAG_PATTERNS` 登记该应用的 tag 规则，避免保鲜脚本取到别的产品的版本。
 - 中文简介写 `description`，英文原文写 `description_en`；分类键取自 `scripts/lib/catalog-shared.mjs` 的 `CATEGORIES`。
 - 能用脚本生成或追加就不要手写；写入后必须跑校验。
 
@@ -30,6 +31,7 @@ Node >= 18，脚本零运行时依赖；不要为了改清单引入新依赖。
 - `catalog-gate.yml`：对人工 PR 写 `catalog-ingest` commit status；bot PR 由 `issue-to-pr.yml` / `refresh-catalog.yml` 自己写。
 - `refresh-catalog.yml`：依赖定时 `build-catalog.yml` 成功后串联触发（或手动触发），刷新 stars / forks / release；走 PR + `catalog-ingest` 并经 `scripts/merge-pr.mjs` 安全合并。
 - `cleanup-closed-pr-branch.yml`：监听未合并关闭的自动化 PR（`pull_request_target: closed`），在校验同仓库、严格分支名白名单、无同仓库打开 PR 且 head SHA 未变化后，幂等删除远端残留分支。
+- `test.yml`：PR 或推送到 `main` 且改动 `scripts/` 时运行 `node --test`。
 
 ## 提交
 

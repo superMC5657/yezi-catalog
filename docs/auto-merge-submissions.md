@@ -50,6 +50,9 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
 | `build-catalog.yml` | 每天 00:00 UTC / 手动 | 执行 `node scripts/build-catalog.mjs` 将 `apps/` 增量编译生成根目录 `catalog.json` 并提交入库 |
 | `refresh-catalog.yml` | 定时 `Build Catalog` 成功后 / 手动 | 运行 `refresh-catalog.mjs` 更新 `stars` / `forks` / `default_version` / `released_at`（缺失时兜底补全 `license` / `description_en`，绝不改动 `added_at`），通过 PR + `catalog-ingest` 并经 `scripts/merge-pr.mjs` 安全合入 |
 | `cleanup-closed-pr-branch.yml` | 未合并关闭 PR 时（`pull_request_target`） | 校验同仓库、严格分支白名单（`catalog/issue-<N>` / `chore/refresh-baseline` / `chore/build-catalog-<ts>`）、无同仓库打开 PR 且 head SHA 未变化后，幂等删除残留远端分支 |
+| `test.yml` | PR / 推送到 `main` 且改动 `scripts/` | 只读权限运行脚本单测 `node --test` |
+
+> `cleanup-closed-pr-branch.yml` 使用 `pull_request_target`，GitHub 默认禁止公开仓库使用该事件；需在 **Settings → Actions → Policies** 为该工作流文件单独放行。
 
 ---
 
