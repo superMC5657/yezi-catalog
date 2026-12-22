@@ -80,6 +80,22 @@ export function reorderCatalogFields(item) {
   return ordered;
 }
 
+/**
+ * 更新已收录条目：新内容覆盖旧条目，保留原 added_at。
+ * released_at 是旧 default_version 的发布日期，版本变化后不得沿用，留给保鲜脚本重新写入。
+ */
+export function mergeUpdatedItem(existing, item) {
+  const merged = { ...existing, ...item, added_at: existing.added_at || item.added_at };
+  if (merged.default_version !== existing.default_version) delete merged.released_at;
+  return reorderCatalogFields(merged);
+}
+
+/** 转为 apps/ 真源条目：released_at 只存在于 catalog.json。 */
+export function toAppItem(item) {
+  const { released_at: _releasedAt, ...appItem } = item;
+  return reorderCatalogFields(appItem);
+}
+
 function usage() {
   console.error(
     [
@@ -860,12 +876,7 @@ async function main() {
 
   const next = catalog.map((entry) => {
     const change = updated.find((u) => itemCoord(entry) === itemCoord(u.item));
-    if (!change) return entry;
-    return reorderCatalogFields({
-      ...change.existing,
-      ...change.item,
-      added_at: change.existing.added_at || change.item.added_at,
-    });
+    return change ? mergeUpdatedItem(change.existing, change.item) : entry;
   });
   for (const item of added) next.push(item);
 
@@ -888,14 +899,10 @@ async function main() {
       const parts = item.id.toLowerCase().split('/');
       const ownerDir = path.join(appsDir, parts[0]);
       fs.mkdirSync(ownerDir, { recursive: true });
-      fs.writeFileSync(path.join(ownerDir, `${parts[1]}.json`), formatAppJson(reorderCatalogFields(item)), 'utf8');
+      fs.writeFileSync(path.join(ownerDir, `${parts[1]}.json`), formatAppJson(toAppItem(item)), 'utf8');
     }
     for (const u of updated) {
-      const updatedItem = reorderCatalogFields({
-        ...u.existing,
-        ...u.item,
-        added_at: u.existing.added_at || u.item.added_at,
-      });
+      const updatedItem = toAppItem(mergeUpdatedItem(u.existing, u.item));
       const parts = updatedItem.id.toLowerCase().split('/');
       const ownerDir = path.join(appsDir, parts[0]);
       fs.mkdirSync(ownerDir, { recursive: true });

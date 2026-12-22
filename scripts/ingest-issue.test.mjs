@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractPayload, isReputable, itemCoord, normalizeItem, reorderCatalogFields } from './ingest-issue.mjs';
+import {
+  extractPayload,
+  isReputable,
+  itemCoord,
+  mergeUpdatedItem,
+  normalizeItem,
+  reorderCatalogFields,
+  toAppItem,
+} from './ingest-issue.mjs';
 
 const FENCE = '```';
 
@@ -246,4 +254,24 @@ test('normalizeItem 在未提供 aliases 或提供空 aliases 时始终保留 al
   assert.ok(Array.isArray(withEmptyAliases.aliases));
   assert.deepEqual(withEmptyAliases.aliases, []);
   assert.ok(Object.keys(withEmptyAliases).includes('aliases'));
+});
+
+test('mergeUpdatedItem 仅在版本未变时保留 released_at，并保留原 added_at', () => {
+  const existing = {
+    id: 'a/b', name: 'Old', default_version: 'v1', released_at: '2026-04-06', added_at: '2026-09-10', publishers: ['Acme'],
+  };
+  const same = mergeUpdatedItem(existing, { id: 'a/b', name: 'New', default_version: 'v1', added_at: '2026-12-22' });
+  assert.deepEqual([same.name, same.released_at, same.added_at, same.publishers], ['New', '2026-04-06', '2026-09-10', ['Acme']]);
+  assert.deepEqual(Object.keys(same), ['id', 'name', 'default_version', 'released_at', 'added_at', 'publishers']);
+
+  const bumped = mergeUpdatedItem(existing, { id: 'a/b', name: 'New', default_version: 'v2', added_at: '2026-12-22' });
+  assert.equal(bumped.default_version, 'v2');
+  assert.equal('released_at' in bumped, false);
+  assert.equal(existing.released_at, '2026-04-06');
+});
+
+test('toAppItem 不把 released_at 写入 apps/ 且不改动原条目', () => {
+  const item = { id: 'a/b', default_version: 'v1', released_at: '2026-04-06', added_at: '2026-09-10' };
+  assert.deepEqual(toAppItem(item), { id: 'a/b', default_version: 'v1', added_at: '2026-09-10' });
+  assert.equal(item.released_at, '2026-04-06');
 });
