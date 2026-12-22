@@ -38,8 +38,8 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
 
 社区贡献者直接 Fork 仓库、新增或修改 `apps/<owner>/<repo>.json` 并发起 PR：
 
-- **`catalog-gate.yml`（必需门禁）**：使用 **base 分支的可信脚本**检出 PR 中变更的 `apps/` 目录，运行 `build-catalog.mjs`（内含全量 `validateCatalog` 校验），通过后写入 `catalog-ingest=success`（不执行外部 PR 自带的脚本，确保安全）。
-- **Fork PR 说明**：由于 GitHub 对 fork PR 的 `GITHUB_TOKEN` 只读，无法写入 commit status，需要维护者检查通过后 bypass 合并。
+- **`catalog-gate.yml`（必需门禁）**：经 `pull_request_target` 在 **base 分支的可信脚本**下运行，先通过 `scripts/apply-pr-apps.mjs` 校验并提取 PR 中 `apps/<owner>/<repo>.json` 的普通文件变更（拒绝符号链接、可执行文件、越权路径，绝不执行外部 PR 自带脚本），再运行 `build-catalog.mjs`（内含全量 `validateCatalog` 校验），通过后自动写入 `catalog-ingest=success`；也支持在 Actions 页通过 `workflow_dispatch` 填 PR 号手动补跑。
+- **Fork PR 说明**：外部 Fork PR 打开后会自动校验并标绿 `catalog-ingest`，无需维护者点击 Approve workflows 或 Bypass rules，审查确认后像 Issue PR 一样直接正常合并即可。
 
 ---
 
@@ -52,7 +52,7 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
 | `cleanup-closed-pr-branch.yml` | 未合并关闭 PR 时（`pull_request_target`） | 校验同仓库、严格分支白名单（`catalog/issue-<N>` / `chore/refresh-baseline` / `chore/build-catalog-<ts>`）、无同仓库打开 PR 且 head SHA 未变化后，幂等删除残留远端分支 |
 | `test.yml` | PR / 推送到 `main` 且改动 `scripts/` | 只读权限运行脚本单测 `node --test` |
 
-> `cleanup-closed-pr-branch.yml` 使用 `pull_request_target`，GitHub 默认禁止公开仓库使用该事件；需在 **Settings → Actions → Policies** 为该工作流文件单独放行。
+> `catalog-gate.yml` 与 `cleanup-closed-pr-branch.yml` 使用 `pull_request_target`，GitHub 默认禁止公开仓库使用该事件；需在 **Settings → Actions → Policies** 为这两个工作流文件放行。
 
 ---
 

@@ -1,81 +1,154 @@
 name: Catalog Gate
 
-# 为所有 PR 生成统一的 catalog-ingest commit status。
-# - 人工/同仓库 PR：本 workflow 校验 PR 变更的 apps/ 能否通过编译与规范检查后写 status；
-# - bot 收录 PR：pull_request run 会停在 approval-required，由 issue-to-pr.yml 自己写 status；
-# - fork PR：GITHUB_TOKEN 只读，无法写 status，需维护者 bypass 后手动合并。
+# 为所有人工 PR（含外部 Fork PR）生成统一的 catalog-ingest commit status。
+# - 使用 pull_request_target 在受信任的 base 分支上运行：仅检出 base 的脚本，
+#   经 scripts/apply-pr-apps.mjs 严格提取并校验 PR 中变更的 apps/<owner>/<repo>.json
+#   （拒绝符号链接/非常规文件/越权路径，不执行 PR 中的任何脚本或配置），
+#   再运行 build-catalog.mjs 校验并自动写入 catalog-ingest status。
+# - 外部 Fork PR 无需维护者点击 Approve workflows to run 或 Bypass rules，
+#   门禁自动标绿后即可像 Issue 收录 PR 一样直接正常合并。
+# - 公开仓库使用 pull_request_target 需在 Settings → Actions → Policies 放行本工作流文件。
 #
 # 规则集只需求 required status check: catalog-ingest。
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 要手动校验并上报状态的 PR 编号
+        required: true
+        type: string
 
-permissions:
-  contents: read
-  statuses: write
+permissions: {}
 
 concurrency:
-  group: catalog-gate-${{ github.event.pull_request.number }}
+  group: catalog-gate-${{ github.event.pull_request.number || github.event.inputs.pr_number }}
   cancel-in-progress: true
 
 jobs:
   gate:
     name: Catalog Gate
-    # bot PR（收录 / 每日 refresh）由对应 workflow 自己写 catalog-ingest；
-    # 这里跳过，避免 GITHUB_TOKEN 的 pull_request run 停在 approval-required 或合并后补跑失败。
-    if: github.event.pull_request.user.login != 'github-actions[bot]'
+    # bot / 自动化保鲜与编译 PR 由对应 workflow 自行写 catalog-ingest；这里跳过避免竞态。
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.user.login != 'github-actions[bot]' &&
+       !(github.event.pull_request.head.repo != null &&
+         github.event.pull_request.head.repo.id == github.event.repository.id &&
+         (github.event.pull_request.head.ref == 'chore/refresh-baseline' ||
+          startsWith(github.event.pull_request.head.ref, 'chore/build-catalog-'))))
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    env:
+      REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+      EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
     steps:
+      - name: Resolve PR metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid PR number: $PR_NUMBER"
+            exit 1
+          fi
+          pr_json=$(gh api "repos/$REPO/pulls/$PR_NUMBER")
+          state=$(printf '%s' "$pr_json" | jq -r '.state')
+          head_sha=$(printf '%s' "$pr_json" | jq -r '.head.sha')
+          base_ref=$(printf '%s' "$pr_json" | jq -r '.base.ref')
+
+          if [ "$state" != "open" ]; then
+            echo "PR #$PR_NUMBER is not open (state=$state); skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -n "$EVENT_HEAD_SHA" ] && [ "$head_sha" != "$EVENT_HEAD_SHA" ]; then
+            echo "PR #$PR_NUMBER head moved ($EVENT_HEAD_SHA -> $head_sha); skipping stale run."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
+          echo "base_ref=$base_ref" >> "$GITHUB_OUTPUT"
+
       - name: Checkout trusted base scripts
+        if: steps.meta.outputs.skip != 'true'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ steps.meta.outputs.base_ref }}
           fetch-depth: 1
 
       - name: Setup Node
+        if: steps.meta.outputs.skip != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Validate PR catalog with base scripts
         id: validate
+        if: steps.meta.outputs.skip != 'true'
+        env:
+          HEAD_SHA: ${{ steps.meta.outputs.head_sha }}
         run: |
-          set +e
-          git fetch --depth=1 origin "refs/pull/${{ github.event.pull_request.number }}/head"
-          changed_apps=$(git diff --name-only HEAD FETCH_HEAD -- apps/ 2>/dev/null || true)
-          if [ -n "$changed_apps" ]; then
-            git checkout FETCH_HEAD -- apps/
+          set -uo pipefail
+          # 仅拉取 PR head 提交并核对 SHA，防止 TOCTOU 竞争。
+          if ! git fetch --depth=1 origin "refs/pull/${PR_NUMBER}/head"; then
+            echo "::error::Failed to fetch PR #${PR_NUMBER} head."
+            echo "code=1" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          fetched_sha=$(git rev-parse FETCH_HEAD)
+          if [ "$fetched_sha" != "$HEAD_SHA" ]; then
+            echo "Fetched SHA ($fetched_sha) differs from expected ($HEAD_SHA); skipping stale run."
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "code=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! node scripts/apply-pr-apps.mjs --repo "$REPO" --pr "$PR_NUMBER" --head-sha "$HEAD_SHA"; then
+            echo "code=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           node scripts/build-catalog.mjs
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
       - name: Post success status
         if: >-
-          steps.validate.outputs.code == '0' &&
-          github.event.pull_request.head.repo.full_name == github.repository
+          steps.meta.outputs.skip != 'true' &&
+          steps.validate.outputs.stale != 'true' &&
+          steps.validate.outputs.code == '0'
         env:
-          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.meta.outputs.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh api -X POST "repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}" \
+          gh api -X POST "repos/$REPO/statuses/$HEAD_SHA" \
             -f state=success \
             -f context=catalog-ingest \
+            -f target_url="$RUN_URL" \
             -f description="catalog.json validated by gate"
 
       - name: Post failure status
         if: >-
-          steps.validate.outputs.code != '0' &&
-          github.event.pull_request.head.repo.full_name == github.repository
+          steps.meta.outputs.skip != 'true' &&
+          steps.validate.outputs.stale != 'true' &&
+          steps.validate.outputs.code != '0'
         env:
-          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.meta.outputs.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh api -X POST "repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}" \
+          gh api -X POST "repos/$REPO/statuses/$HEAD_SHA" \
             -f state=failure \
             -f context=catalog-ingest \
+            -f target_url="$RUN_URL" \
             -f description="catalog.json validation failed"
           exit 1
-
-      - name: Fork PR note
-        if: github.event.pull_request.head.repo.full_name != github.repository
-        run: |
-          echo "Fork PR: 只读 token 无法写 catalog-ingest status；请维护者 bypass 后手动合并。" >> "$GITHUB_STEP_SUMMARY"

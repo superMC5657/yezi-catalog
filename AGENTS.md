@@ -28,7 +28,7 @@ Node >= 18，脚本零运行时依赖；不要为了改清单引入新依赖。
 
 - `issue-to-pr.yml`：解析收录 Issue 的 `payload_json`，补全元数据与平台信息后生成 `apps/<owner>/<repo>.json` 并开 PR，写入 `catalog-ingest` 门禁状态；默认 `AUTO_MERGE_POLICY=manual` 由维护者/作者人工确认合并，触发自动合并时经 `scripts/merge-pr.mjs` 执行。
 - `build-catalog.yml`：每天 00:00 UTC（北京时间 08:00）定时或手动扫描 `apps/` 增量编译生成 `catalog.json` 并提交入库。
-- `catalog-gate.yml`：对人工 PR 写 `catalog-ingest` commit status；bot PR 由 `issue-to-pr.yml` / `refresh-catalog.yml` 自己写。
+- `catalog-gate.yml`：经 `pull_request_target` 在 base 分支受信任脚本下严格提取 PR 的 `apps/` 变更并运行校验，为所有人工 PR（含外部 Fork PR）自动写 `catalog-ingest` commit status（支持 `workflow_dispatch` 按 PR 号手动补跑）；bot / 自动化 PR 由 `issue-to-pr.yml` / `refresh-catalog.yml` 自己写。
 - `refresh-catalog.yml`：依赖定时 `build-catalog.yml` 成功后串联触发（或手动触发），刷新 stars / forks / release；走 PR + `catalog-ingest` 并经 `scripts/merge-pr.mjs` 安全合并。
 - `cleanup-closed-pr-branch.yml`：监听未合并关闭的自动化 PR（`pull_request_target: closed`），在校验同仓库、严格分支名白名单、无同仓库打开 PR 且 head SHA 未变化后，幂等删除远端残留分支。
 - `test.yml`：PR 或推送到 `main` 且改动 `scripts/` 时运行 `node --test`。
