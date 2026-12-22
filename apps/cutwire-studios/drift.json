@@ -22,7 +22,7 @@
     "windows": ["Drift.exe"],
     "linux": ["drift"],
     "macos": ["Drift.app"],
-    "android": ["org.drift"],
+    "android": ["org.cutwire.drift"],
     "ios": []
   }
 }

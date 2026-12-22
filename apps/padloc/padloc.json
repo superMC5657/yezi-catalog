@@ -22,7 +22,7 @@
     "windows": ["Padloc.exe"],
     "linux": ["padloc"],
     "macos": ["Padloc.app"],
-    "android": ["org.padloc"],
+    "android": ["app.padloc"],
     "ios": []
   }
 }

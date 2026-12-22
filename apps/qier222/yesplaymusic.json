@@ -3,7 +3,7 @@
   "name": "YesPlayMusic",
   "owner": "qier222",
   "repo": "YesPlayMusic",
-  "icon": "https://raw.githubusercontent.com/qier222/YesPlayMusic/main/assets/icons/png/24/3.0x/logo.png",
+  "icon": "https://raw.githubusercontent.com/qier222/YesPlayMusic/main/mygo/packaging/macos/app_icon_512.png",
   "icon_bg": "linear-gradient(135deg, #ec4899, #be185d)",
   "description": "高颜值的开源跨平台第三方网易云音乐播放器，界面清爽流畅并支持多种系统集成。",
   "description_en": "All your music, in one refined player. An open-source desktop music player for macOS, Windows, and Linux — with plugin support.",

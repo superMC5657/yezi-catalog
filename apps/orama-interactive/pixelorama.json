@@ -22,7 +22,7 @@
     "windows": ["Pixelorama.exe"],
     "linux": ["pixelorama"],
     "macos": ["Pixelorama.app"],
-    "android": ["org.pixelorama"],
+    "android": ["com.oramainteractive.pixelorama"],
     "ios": []
   }
 }

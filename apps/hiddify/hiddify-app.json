@@ -22,7 +22,7 @@
     "windows": ["Hiddify.exe"],
     "linux": ["hiddify"],
     "macos": ["Hiddify.app"],
-    "android": ["org.hiddify-app"],
+    "android": ["app.hiddify.com"],
     "ios": []
   }
 }

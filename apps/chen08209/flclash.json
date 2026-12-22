@@ -22,7 +22,7 @@
     "windows": ["FlClash.exe"],
     "linux": ["flclash"],
     "macos": ["FlClash.app"],
-    "android": ["org.flclash"],
+    "android": ["com.follow.clash"],
     "ios": []
   }
 }

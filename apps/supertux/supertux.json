@@ -22,7 +22,7 @@
     "windows": ["supertux.exe"],
     "linux": ["supertux"],
     "macos": ["supertux.app"],
-    "android": ["org.supertux"],
+    "android": ["org.supertux.supertux2"],
     "ios": []
   }
 }

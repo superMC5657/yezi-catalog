@@ -22,7 +22,7 @@
     "windows": ["flycast.exe"],
     "linux": ["flycast"],
     "macos": ["flycast.app"],
-    "android": ["org.flycast"],
+    "android": ["com.flycast.emulator"],
     "ios": []
   }
 }

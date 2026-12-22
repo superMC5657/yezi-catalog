@@ -22,7 +22,7 @@
     "windows": ["Gopeed.exe"],
     "linux": ["gopeed"],
     "macos": ["Gopeed.app"],
-    "android": ["com.gopeed"],
-    "ios": ["com.gopeed"]
+    "android": ["com.gopeed.gopeed"],
+    "ios": ["com.gopeed.gopeed"]
   }
 }

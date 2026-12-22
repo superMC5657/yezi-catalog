@@ -22,7 +22,7 @@
     "windows": ["Readest.exe"],
     "linux": ["readest"],
     "macos": ["Readest.app"],
-    "android": ["org.readest"],
+    "android": ["com.bilingify.readest"],
     "ios": []
   }
 }

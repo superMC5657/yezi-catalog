@@ -22,7 +22,7 @@
     "windows": ["AppFlowy.exe"],
     "linux": ["appflowy"],
     "macos": ["AppFlowy.app"],
-    "android": ["org.appflowy"],
+    "android": ["io.appflowy.appflowy"],
     "ios": []
   }
 }

@@ -22,7 +22,7 @@
     "windows": ["rustdesk.exe"],
     "linux": ["rustdesk"],
     "macos": ["RustDesk.app", "rustdesk"],
-    "android": ["com.carriez.flutter_rustdesk"],
+    "android": ["com.carriez.flutter_hbb"],
     "ios": ["com.carriez.rustdesk"]
   }
 }

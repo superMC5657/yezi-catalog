@@ -22,7 +22,7 @@
     "windows": ["VCMI_launcher.exe", "VCMI_client.exe"],
     "linux": ["vcmi"],
     "macos": ["vcmi.app"],
-    "android": ["org.vcmi"],
+    "android": ["is.xyz.vcmi"],
     "ios": ["org.vcmi"]
   }
 }

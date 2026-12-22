@@ -22,7 +22,7 @@
     "windows": ["anx_reader.exe", "Anx Reader.exe"],
     "linux": [],
     "macos": ["Anx Reader.app"],
-    "android": ["org.anx-reader"],
-    "ios": ["org.anx-reader"]
+    "android": ["com.anxcye.anx_reader"],
+    "ios": ["com.anxcye.anxReader"]
   }
 }

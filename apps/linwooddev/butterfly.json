@@ -22,7 +22,7 @@
     "windows": ["Butterfly.exe"],
     "linux": ["butterfly"],
     "macos": ["Butterfly.app"],
-    "android": ["org.butterfly"],
-    "ios": ["org.butterfly"]
+    "android": ["dev.linwood.butterfly"],
+    "ios": ["dev.linwood.butterfly"]
   }
 }

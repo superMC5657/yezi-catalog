@@ -22,7 +22,7 @@
     "windows": ["czkawka_gui.exe"],
     "linux": ["czkawka"],
     "macos": ["czkawka.app"],
-    "android": ["org.czkawka"],
+    "android": ["io.github.qarmin.cedinia"],
     "ios": []
   }
 }

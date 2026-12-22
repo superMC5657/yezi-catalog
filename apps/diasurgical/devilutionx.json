@@ -22,7 +22,7 @@
     "windows": ["DevilutionX.exe"],
     "linux": ["devilutionx"],
     "macos": ["DevilutionX.app"],
-    "android": ["org.devilutionx"],
-    "ios": ["org.devilutionx"]
+    "android": ["org.diasurgical.devilutionx"],
+    "ios": ["com.diasurgical.devilutionx"]
   }
 }

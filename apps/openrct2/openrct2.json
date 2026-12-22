@@ -22,7 +22,7 @@
     "windows": ["OpenRCT2.exe"],
     "linux": ["openrct2"],
     "macos": ["OpenRCT2.app"],
-    "android": ["org.openrct2"],
+    "android": ["io.openrct2"],
     "ios": []
   }
 }

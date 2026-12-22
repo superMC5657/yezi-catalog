@@ -3,7 +3,7 @@
   "name": "nomacs",
   "owner": "nomacs",
   "repo": "nomacs",
-  "icon": "https://raw.githubusercontent.com/nomacs/nomacs/master/ImageLounge/nomacs.svg",
+  "icon": "https://raw.githubusercontent.com/nomacs/nomacs/main/ImageLounge/nomacs.svg",
   "icon_bg": "linear-gradient(135deg, #8b5cf6, #6d28d9)",
   "description": "跨平台快速图片查看器，支持 RAW 与网络同步浏览。",
   "description_en": "nomacs is a free image viewer for windows, linux, and mac systems.",

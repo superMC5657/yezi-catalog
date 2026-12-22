@@ -22,7 +22,7 @@
     "windows": ["pegasus-fe.exe"],
     "linux": ["pegasus-frontend"],
     "macos": ["pegasus-frontend.app"],
-    "android": ["org.pegasus-frontend"],
+    "android": ["org.pegasus_frontend.android"],
     "ios": []
   }
 }

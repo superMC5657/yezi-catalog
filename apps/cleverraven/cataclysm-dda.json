@@ -22,7 +22,7 @@
     "windows": ["cataclysm-tiles.exe", "cataclysm.exe"],
     "linux": ["cataclysm-dda"],
     "macos": ["Cataclysm.app"],
-    "android": ["org.cataclysm-dda"],
+    "android": ["com.cleverraven.cataclysmdda"],
     "ios": []
   }
 }

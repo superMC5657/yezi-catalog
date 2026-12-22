@@ -22,7 +22,7 @@
     "windows": ["spotube.exe"],
     "linux": ["spotube"],
     "macos": ["spotube.app"],
-    "android": ["org.spotube"],
-    "ios": ["org.spotube"]
+    "android": ["org.spotube.spotube"],
+    "ios": ["org.spotube.spotube.Spotube"]
   }
 }

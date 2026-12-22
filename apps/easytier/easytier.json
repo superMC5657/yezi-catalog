@@ -22,7 +22,7 @@
     "windows": ["easytier-gui.exe"],
     "linux": ["easytier-gui"],
     "macos": ["EasyTier.app"],
-    "android": ["com.easytier.app"],
+    "android": ["com.kkrainbow.easytier"],
     "ios": []
   }
 }

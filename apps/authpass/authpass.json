@@ -22,7 +22,7 @@
     "windows": ["authpass.exe"],
     "linux": ["authpass"],
     "macos": [],
-    "android": ["org.authpass"],
+    "android": ["design.codeux.authpass"],
     "ios": []
   }
 }

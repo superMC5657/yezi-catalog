@@ -22,7 +22,7 @@
     "windows": ["Koodo-Reader.exe"],
     "linux": ["koodo-reader"],
     "macos": ["Koodo Reader.app"],
-    "android": ["org.koodo-reader"],
+    "android": ["com.koodoreader.expo"],
     "ios": []
   }
 }

@@ -22,7 +22,7 @@
     "windows": ["siyuan.exe"],
     "linux": ["siyuan"],
     "macos": ["siyuan.app"],
-    "android": ["org.siyuan"],
+    "android": ["org.b3log.siyuan"],
     "ios": []
   }
 }

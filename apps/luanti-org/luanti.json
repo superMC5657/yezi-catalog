@@ -22,7 +22,7 @@
     "windows": ["luanti.exe"],
     "linux": [],
     "macos": ["luanti.app"],
-    "android": ["org.luanti"],
+    "android": ["net.minetest.minetest"],
     "ios": []
   }
 }

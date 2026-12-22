@@ -22,7 +22,7 @@
     "windows": ["superProductivity.exe"],
     "linux": ["superproductivity", "super-productivity"],
     "macos": ["Super Productivity.app"],
-    "android": ["org.super-productivity"],
+    "android": ["com.superproductivity.superproductivity"],
     "ios": []
   }
 }

@@ -22,7 +22,7 @@
     "windows": ["julius.exe"],
     "linux": ["julius"],
     "macos": ["julius.app"],
-    "android": ["org.julius"],
+    "android": ["com.github.bvschaik.julius"],
     "ios": []
   }
 }

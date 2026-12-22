@@ -23,6 +23,6 @@
     "linux": ["ppsspp"],
     "macos": ["ppsspp.app"],
     "android": [],
-    "ios": ["org.ppsspp"]
+    "ios": ["org.ppsspp.ppsspp"]
   }
 }

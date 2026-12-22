@@ -22,7 +22,7 @@
     "windows": ["azahar.exe"],
     "linux": ["azahar"],
     "macos": ["azahar.app"],
-    "android": ["org.azahar"],
+    "android": ["org.azahar_emu.azahar"],
     "ios": []
   }
 }

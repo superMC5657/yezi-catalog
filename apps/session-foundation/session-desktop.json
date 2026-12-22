@@ -3,7 +3,7 @@
   "name": "Session",
   "owner": "session-foundation",
   "repo": "session-desktop",
-  "icon": "https://raw.githubusercontent.com/session-foundation/session-desktop/dev/build/icons/icon_1024x1024.png",
+  "icon": "https://raw.githubusercontent.com/session-foundation/session-desktop/dev/build/icons/1024x1024.png",
   "icon_bg": "linear-gradient(135deg, #0284c7, #0369a1)",
   "description": "无需手机号与账户的端到端加密即时通讯，匿名洋葱路由保护身份。",
   "description_en": "Session Desktop - A Decentralized, Onion Routed, Private Messenger",

@@ -22,7 +22,7 @@
     "windows": ["brave.exe"],
     "linux": ["brave-browser", "brave"],
     "macos": ["Brave Browser.app"],
-    "android": ["org.brave-browser"],
+    "android": ["com.brave.browser"],
     "ios": []
   }
 }

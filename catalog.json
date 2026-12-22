@@ -771,7 +771,7 @@
       "windows": ["rustdesk.exe"],
       "linux": ["rustdesk"],
       "macos": ["RustDesk.app", "rustdesk"],
-      "android": ["com.carriez.flutter_rustdesk"],
+      "android": ["com.carriez.flutter_hbb"],
       "ios": ["com.carriez.rustdesk"]
     }
   },
@@ -1365,8 +1365,8 @@
       "windows": ["anx_reader.exe", "Anx Reader.exe"],
       "linux": [],
       "macos": ["Anx Reader.app"],
-      "android": ["org.anx-reader"],
-      "ios": ["org.anx-reader"]
+      "android": ["com.anxcye.anx_reader"],
+      "ios": ["com.anxcye.anxReader"]
     }
   },
   {
@@ -1452,7 +1452,7 @@
       "windows": ["AppFlowy.exe"],
       "linux": ["appflowy"],
       "macos": ["AppFlowy.app"],
-      "android": ["org.appflowy"],
+      "android": ["io.appflowy.appflowy"],
       "ios": []
     }
   },
@@ -1597,7 +1597,7 @@
       "windows": ["authpass.exe"],
       "linux": ["authpass"],
       "macos": [],
-      "android": ["org.authpass"],
+      "android": ["design.codeux.authpass"],
       "ios": []
     }
   },
@@ -1626,7 +1626,7 @@
       "windows": ["azahar.exe"],
       "linux": ["azahar"],
       "macos": ["azahar.app"],
-      "android": ["org.azahar"],
+      "android": ["org.azahar_emu.azahar"],
       "ios": []
     }
   },
@@ -1887,7 +1887,7 @@
       "windows": ["brave.exe"],
       "linux": ["brave-browser", "brave"],
       "macos": ["Brave Browser.app"],
-      "android": ["org.brave-browser"],
+      "android": ["com.brave.browser"],
       "ios": []
     }
   },
@@ -1916,7 +1916,7 @@
       "windows": ["julius.exe"],
       "linux": ["julius"],
       "macos": ["julius.app"],
-      "android": ["org.julius"],
+      "android": ["com.github.bvschaik.julius"],
       "ios": []
     }
   },
@@ -2061,7 +2061,7 @@
       "windows": ["FlClash.exe"],
       "linux": ["flclash"],
       "macos": ["FlClash.app"],
-      "android": ["org.flclash"],
+      "android": ["com.follow.clash"],
       "ios": []
     }
   },
@@ -2119,7 +2119,7 @@
       "windows": ["cataclysm-tiles.exe", "cataclysm.exe"],
       "linux": ["cataclysm-dda"],
       "macos": ["Cataclysm.app"],
-      "android": ["org.cataclysm-dda"],
+      "android": ["com.cleverraven.cataclysmdda"],
       "ios": []
     }
   },
@@ -2554,8 +2554,8 @@
       "windows": ["DevilutionX.exe"],
       "linux": ["devilutionx"],
       "macos": ["DevilutionX.app"],
-      "android": ["org.devilutionx"],
-      "ios": ["org.devilutionx"]
+      "android": ["org.diasurgical.devilutionx"],
+      "ios": ["com.diasurgical.devilutionx"]
     }
   },
   {
@@ -2960,7 +2960,7 @@
       "windows": ["flycast.exe"],
       "linux": ["flycast"],
       "macos": ["flycast.app"],
-      "android": ["org.flycast"],
+      "android": ["com.flycast.emulator"],
       "ios": []
     }
   },
@@ -3624,7 +3624,7 @@
       "windows": ["Hiddify.exe"],
       "linux": ["hiddify"],
       "macos": ["Hiddify.app"],
-      "android": ["org.hiddify-app"],
+      "android": ["app.hiddify.com"],
       "ios": []
     }
   },
@@ -3683,7 +3683,7 @@
       "linux": ["ppsspp"],
       "macos": ["ppsspp.app"],
       "android": [],
-      "ios": ["org.ppsspp"]
+      "ios": ["org.ppsspp.ppsspp"]
     }
   },
   {
@@ -4315,7 +4315,7 @@
       "windows": ["Koodo-Reader.exe"],
       "linux": ["koodo-reader"],
       "macos": ["Koodo Reader.app"],
-      "android": ["org.koodo-reader"],
+      "android": ["com.koodoreader.expo"],
       "ios": []
     }
   },
@@ -4808,7 +4808,7 @@
       "windows": ["luanti.exe"],
       "linux": [],
       "macos": ["luanti.app"],
-      "android": ["org.luanti"],
+      "android": ["net.minetest.minetest"],
       "ios": []
     }
   },
@@ -5243,7 +5243,7 @@
       "windows": ["pegasus-fe.exe"],
       "linux": ["pegasus-frontend"],
       "macos": ["pegasus-frontend.app"],
-      "android": ["org.pegasus-frontend"],
+      "android": ["org.pegasus_frontend.android"],
       "ios": []
     }
   },
@@ -5368,7 +5368,7 @@
     "name": "mRemoteNG",
     "owner": "mRemoteNG",
     "repo": "mRemoteNG",
-    "icon": "https://raw.githubusercontent.com/mRemoteNG/mRemoteNG/develop/mRemoteNGDocumentation/logo.png",
+    "icon": "https://raw.githubusercontent.com/mRemoteNG/mRemoteNG/HEAD/mRemoteNGDocumentation/logo.png",
     "icon_bg": "linear-gradient(135deg, #0284c7, #0369a1)",
     "description": "标签式多协议远程连接管理器，支持 RDP/VNC/SSH 与凭据保存。",
     "description_en": "mRemoteNG is the next generation of mRemote, open source, tabbed, multi-protocol, remote connections manager.",
@@ -5433,12 +5433,12 @@
     "category": "security",
     "category_name": "安全加密",
     "aliases": ["vpn", "隐私", "wireguard"],
-    "default_version": "android/2026.14",
-    "released_at": "2026-12-16",
+    "default_version": "2026.6",
+    "released_at": "2026-11-25",
     "added_at": "2026-09-13",
     "license": "GPL-3.0",
-    "stars": 7934,
-    "forks": 601,
+    "stars": 7935,
+    "forks": 600,
     "is_verified": true,
     "homepage": "https://mullvad.net/",
     "platforms": ["windows", "macos", "linux"],
@@ -5745,7 +5745,7 @@
     "name": "nomacs",
     "owner": "nomacs",
     "repo": "nomacs",
-    "icon": "https://raw.githubusercontent.com/nomacs/nomacs/master/ImageLounge/nomacs.svg",
+    "icon": "https://raw.githubusercontent.com/nomacs/nomacs/main/ImageLounge/nomacs.svg",
     "icon_bg": "linear-gradient(135deg, #8b5cf6, #6d28d9)",
     "description": "跨平台快速图片查看器，支持 RAW 与网络同步浏览。",
     "description_en": "nomacs is a free image viewer for windows, linux, and mac systems.",
@@ -6171,7 +6171,7 @@
       "windows": ["OpenRCT2.exe"],
       "linux": ["openrct2"],
       "macos": ["OpenRCT2.app"],
-      "android": ["org.openrct2"],
+      "android": ["io.openrct2"],
       "ios": []
     }
   },
@@ -6316,7 +6316,7 @@
       "windows": ["Pixelorama.exe"],
       "linux": ["pixelorama"],
       "macos": ["Pixelorama.app"],
-      "android": ["org.pixelorama"],
+      "android": ["com.oramainteractive.pixelorama"],
       "ios": []
     }
   },
@@ -6403,7 +6403,7 @@
       "windows": ["Padloc.exe"],
       "linux": ["padloc"],
       "macos": ["Padloc.app"],
-      "android": ["org.padloc"],
+      "android": ["app.padloc"],
       "ios": []
     }
   },
@@ -6866,7 +6866,7 @@
       "windows": ["czkawka_gui.exe"],
       "linux": ["czkawka"],
       "macos": ["czkawka.app"],
-      "android": ["org.czkawka"],
+      "android": ["io.github.qarmin.cedinia"],
       "ios": []
     }
   },
@@ -7085,11 +7085,11 @@
     "category": "reading",
     "category_name": "阅读学习",
     "aliases": ["rss", "订阅", "阅读"],
-    "default_version": "iOS-7.4.1-7256",
-    "released_at": "2026-12-20",
+    "default_version": "mac-7.4.1",
+    "released_at": "2026-12-21",
     "added_at": "2026-09-13",
     "license": "MIT",
-    "stars": 10627,
+    "stars": 10629,
     "forks": 801,
     "is_verified": true,
     "homepage": "https://netnewswire.com/",
@@ -7214,7 +7214,7 @@
       "windows": ["Readest.exe"],
       "linux": ["readest"],
       "macos": ["Readest.app"],
-      "android": ["org.readest"],
+      "android": ["com.bilingify.readest"],
       "ios": []
     }
   },
@@ -7542,7 +7542,7 @@
     "name": "Session",
     "owner": "session-foundation",
     "repo": "session-desktop",
-    "icon": "https://raw.githubusercontent.com/session-foundation/session-desktop/dev/build/icons/icon_1024x1024.png",
+    "icon": "https://raw.githubusercontent.com/session-foundation/session-desktop/dev/build/icons/1024x1024.png",
     "icon_bg": "linear-gradient(135deg, #0284c7, #0369a1)",
     "description": "无需手机号与账户的端到端加密即时通讯，匿名洋葱路由保护身份。",
     "description_en": "Session Desktop - A Decentralized, Onion Routed, Private Messenger",
@@ -7649,7 +7649,7 @@
       "windows": ["siyuan.exe"],
       "linux": ["siyuan"],
       "macos": ["siyuan.app"],
-      "android": ["org.siyuan"],
+      "android": ["org.b3log.siyuan"],
       "ios": []
     }
   },
@@ -7939,7 +7939,7 @@
       "windows": ["superProductivity.exe"],
       "linux": ["superproductivity", "super-productivity"],
       "macos": ["Super Productivity.app"],
-      "android": ["org.super-productivity"],
+      "android": ["com.superproductivity.superproductivity"],
       "ios": []
     }
   },
@@ -7997,7 +7997,7 @@
       "windows": ["supertux.exe"],
       "linux": ["supertux"],
       "macos": ["supertux.app"],
-      "android": ["org.supertux"],
+      "android": ["org.supertux.supertux2"],
       "ios": []
     }
   },
@@ -8026,7 +8026,7 @@
       "windows": ["supertuxkart.exe"],
       "linux": ["supertuxkart"],
       "macos": ["SuperTuxKart.app"],
-      "android": ["org.stk-code"],
+      "android": ["org.supertuxkart.stk"],
       "ios": []
     }
   },
@@ -8171,7 +8171,7 @@
       "windows": ["tagspaces.exe", "TagSpaces.exe"],
       "linux": ["tagspaces"],
       "macos": ["tagspaces.app"],
-      "android": ["org.tagspaces"],
+      "android": ["org.tagspaces.mobileapp"],
       "ios": []
     }
   },
@@ -8200,8 +8200,8 @@
       "windows": ["spotube.exe"],
       "linux": ["spotube"],
       "macos": ["spotube.app"],
-      "android": ["org.spotube"],
-      "ios": ["org.spotube"]
+      "android": ["org.spotube.spotube"],
+      "ios": ["org.spotube.spotube.Spotube"]
     }
   },
   {
@@ -8635,7 +8635,7 @@
       "windows": ["VCMI_launcher.exe", "VCMI_client.exe"],
       "linux": ["vcmi"],
       "macos": ["vcmi.app"],
-      "android": ["org.vcmi"],
+      "android": ["is.xyz.vcmi"],
       "ios": ["org.vcmi"]
     }
   },
@@ -8780,7 +8780,7 @@
       "windows": ["Vita3K.exe"],
       "linux": ["vita3k"],
       "macos": ["Vita3K.app"],
-      "android": ["org.vita3k"],
+      "android": ["org.vita3k.emulator"],
       "ios": []
     }
   },
@@ -9561,7 +9561,7 @@
       "windows": ["crush.exe"],
       "linux": ["crush"],
       "macos": ["crush.app"],
-      "android": ["org.crush"],
+      "android": ["crush"],
       "ios": []
     }
   },
@@ -9590,7 +9590,7 @@
       "windows": ["Drift.exe"],
       "linux": ["drift"],
       "macos": ["Drift.app"],
-      "android": ["org.drift"],
+      "android": ["org.cutwire.drift"],
       "ios": []
     }
   },
@@ -9648,8 +9648,8 @@
       "windows": ["Butterfly.exe"],
       "linux": ["butterfly"],
       "macos": ["Butterfly.app"],
-      "android": ["org.butterfly"],
-      "ios": ["org.butterfly"]
+      "android": ["dev.linwood.butterfly"],
+      "ios": ["dev.linwood.butterfly"]
     }
   },
   {
@@ -9755,8 +9755,8 @@
     "released_at": "2026-12-22",
     "added_at": "2026-10-16",
     "license": "Apache-2.0",
-    "stars": 31523,
-    "forks": 3650,
+    "stars": 31527,
+    "forks": 3653,
     "is_verified": true,
     "homepage": "https://qwenlm.github.io/qwen-code-docs/en/users/overview",
     "platforms": ["windows", "macos", "linux"],
@@ -9851,7 +9851,7 @@
       "windows": [],
       "linux": [],
       "macos": [],
-      "android": ["org.streetcomplete"],
+      "android": ["de.westnordost.streetcomplete"],
       "ios": []
     }
   },
@@ -10663,7 +10663,7 @@
       "windows": ["easytier-gui.exe"],
       "linux": ["easytier-gui"],
       "macos": ["EasyTier.app"],
-      "android": ["com.easytier.app"],
+      "android": ["com.kkrainbow.easytier"],
       "ios": []
     }
   },
@@ -10708,11 +10708,11 @@
     "category": "security",
     "category_name": "安全加密",
     "aliases": ["ente", "加密备份", "端到端加密", "2fa", "隐私保护"],
-    "default_version": "locker-v1.0.15",
-    "released_at": "2026-12-21",
+    "default_version": "auth-v4.4.27",
+    "released_at": "2026-11-19",
     "added_at": "2026-12-04",
     "license": "AGPL-3.0",
-    "stars": 31230,
+    "stars": 31242,
     "forks": 2012,
     "is_verified": true,
     "homepage": "https://ente.com",
@@ -10953,8 +10953,8 @@
       "windows": ["Gopeed.exe"],
       "linux": ["gopeed"],
       "macos": ["Gopeed.app"],
-      "android": ["com.gopeed"],
-      "ios": ["com.gopeed"]
+      "android": ["com.gopeed.gopeed"],
+      "ios": ["com.gopeed.gopeed"]
     }
   },
   {
@@ -11745,7 +11745,7 @@
     "name": "YesPlayMusic",
     "owner": "qier222",
     "repo": "YesPlayMusic",
-    "icon": "https://raw.githubusercontent.com/qier222/YesPlayMusic/main/assets/icons/png/24/3.0x/logo.png",
+    "icon": "https://raw.githubusercontent.com/qier222/YesPlayMusic/main/mygo/packaging/macos/app_icon_512.png",
     "icon_bg": "linear-gradient(135deg, #ec4899, #be185d)",
     "description": "高颜值的开源跨平台第三方网易云音乐播放器，界面清爽流畅并支持多种系统集成。",
     "description_en": "All your music, in one refined player. An open-source desktop music player for macOS, Windows, and Linux — with plugin support.",
@@ -11977,7 +11977,7 @@
     "name": "Stirling PDF",
     "owner": "Stirling-Tools",
     "repo": "Stirling-PDF",
-    "icon": "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/main/frontend/src-tauri/icons/ios/AppIcon-512@2x.png",
+    "icon": "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/main/frontend/src-tauri/icons/linux/app-512.png",
     "icon_bg": "linear-gradient(135deg, #d97706, #b45309)",
     "description": "本地运行的全能型开源 PDF 工具箱，支持合并拆分、格式转换、OCR、签名与加密。",
     "description_en": "#1 PDF Application on GitHub that lets you edit PDFs on any device anywhere",

@@ -22,7 +22,7 @@
     "windows": ["Vita3K.exe"],
     "linux": ["vita3k"],
     "macos": ["Vita3K.app"],
-    "android": ["org.vita3k"],
+    "android": ["org.vita3k.emulator"],
     "ios": []
   }
 }

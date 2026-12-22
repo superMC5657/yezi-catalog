@@ -22,7 +22,7 @@
     "windows": ["crush.exe"],
     "linux": ["crush"],
     "macos": ["crush.app"],
-    "android": ["org.crush"],
+    "android": ["crush"],
     "ios": []
   }
 }

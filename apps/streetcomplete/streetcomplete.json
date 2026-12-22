@@ -22,7 +22,7 @@
     "windows": [],
     "linux": [],
     "macos": [],
-    "android": ["org.streetcomplete"],
+    "android": ["de.westnordost.streetcomplete"],
     "ios": []
   }
 }
