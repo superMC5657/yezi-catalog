@@ -25,15 +25,29 @@ import { fileURLToPath } from 'node:url';
 import {
   CATEGORIES,
   CATEGORY_GRADIENTS,
+  FIELD_ORDER,
+  MAX_ALIASES,
+  OPTIONAL_FIELDS,
+  PLATFORM_ORDER,
+  RELEASE_TAG_PATTERNS,
+  VALID_PLATFORMS,
+  compareCatalogItems,
   deducePlatformsAndIdentifiers,
   formatAppJson,
   formatCatalogJson,
   guessCategory,
+  isValidHttpUrl,
+  pickLatestMatching,
   probeRepoLogo,
+  reorderCatalogFields,
   resolveGitHubToken,
   todayAddedAt,
 } from './lib/catalog-shared.mjs';
-import { validateCatalog, FIELD_ORDER as CATALOG_FIELD_ORDER } from './validate-catalog.mjs';
+import { setOutputs } from './lib/github-actions.mjs';
+import { apiGet, digestIssueBody } from './lib/github-api.mjs';
+import { inspectImage } from './lib/icon-check.mjs';
+import { buildCatalogFromApps, loadExistingCatalogMap } from './build-catalog.mjs';
+import { validateCatalog } from './validate-catalog.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,43 +56,20 @@ const rootDir = path.resolve(__dirname, '..');
 const PAYLOAD_HEADING = '### payload_json';
 const MAX_ENTRIES = 50;
 const MAX_BODY_BYTES = 64 * 1024;
-const MAX_DESCRIPTION = 500;
-const MAX_ALIASES = 20;
 
-const IDENTIFIER_ORDER = ['windows', 'linux', 'macos', 'android', 'ios'];
-const VALID_PLATFORMS = new Set(IDENTIFIER_ORDER);
 const OSI_LICENSES = new Set([
   'MIT', 'Apache-2.0', 'GPL-2.0', 'GPL-3.0', 'LGPL-2.1', 'LGPL-3.0',
   'AGPL-3.0', 'MPL-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC',
   'Unlicense', 'Zlib', 'BSL-1.0', 'EPL-2.0', 'CC0-1.0', 'MS-PL',
 ]);
 
-// normalizeItem 时的字段白名单与磁盘顺序（丢弃 install_dirs/search_subdirs/publishers 等客户端预填字段）。
-const FIELD_ORDER = [
-  'id', 'name', 'owner', 'repo', 'icon', 'icon_bg',
-  'description', 'description_en', 'category', 'category_name',
-  'aliases', 'default_version', 'added_at', 'license',
-  'stars', 'forks', 'is_verified', 'homepage', 'platforms', 'identifiers',
-];
+// 收录字段白名单（同时是磁盘顺序）：丢弃客户端预填的可选字段与未登记字段。
+const INGEST_FIELDS = FIELD_ORDER.filter((field) => !OPTIONAL_FIELDS.has(field));
 
 const STRING_FIELDS = [
   'id', 'name', 'owner', 'repo', 'icon', 'description', 'description_en',
   'category', 'license', 'default_version', 'homepage',
 ];
-
-/**
- * 按 catalog.json 固定字段顺序重排对象键，避免对象展开或补全字段后破坏既定键序。
- */
-export function reorderCatalogFields(item) {
-  const ordered = {};
-  for (const key of CATALOG_FIELD_ORDER) {
-    if (Object.prototype.hasOwnProperty.call(item, key)) ordered[key] = item[key];
-  }
-  for (const key of Object.keys(item)) {
-    if (!Object.prototype.hasOwnProperty.call(ordered, key)) ordered[key] = item[key];
-  }
-  return ordered;
-}
 
 /**
  * 更新已收录条目：新内容覆盖旧条目，保留原 added_at。
@@ -96,6 +87,12 @@ export function toAppItem(item) {
   return reorderCatalogFields(appItem);
 }
 
+function writeAppFile(appsDir, item) {
+  const filePath = path.join(appsDir, `${item.id}.json`);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, formatAppJson(toAppItem(item)), 'utf8');
+}
+
 function usage() {
   console.error(
     [
@@ -103,14 +100,15 @@ function usage() {
       '  --issue <number>          读取该 Issue 正文（需 GITHUB_TOKEN/GH_TOKEN 或公开仓库）',
       '  --repo <owner/repo>       Issue 所在仓库；默认取 GITHUB_REPOSITORY',
       '  --body-file <path>        直接读取本地 Issue 正文（与 --issue 二选一）',
-      '  --catalog <path>          catalog.json 路径；默认仓库根目录',
+      '  --apps <dir>              apps/ 真源目录，读取与写入都在这里；默认仓库根 apps/',
+      '  --catalog <path>          catalog.json 路径，提供动态字段并接收编译结果；默认仓库根目录',
       '  --out <path>              写入机器可读结果 JSON',
       '  --pr-body <path>          写入 PR 正文',
       '  --pr-title <path>         写入 PR 标题',
       '  --comment <path>          写入 Issue 评论素材（成功/重复）',
       '  --failure-comment <path>  写入失败说明（Issue 评论用）',
       '  --write                   实际写入 apps/<owner>/<repo>.json 与 catalog.json（默认 dry-run）',
-      '  --update                  允许更新已收录条目（否则按重复处理）',
+      '  --update                  允许更新已收录条目（Issue 带 update 标签时自动启用，否则按重复处理）',
       '  --no-enrich               不调用 GitHub API / 不探测图标（离线测试用）',
       '  --dry-run                 只解析与校验，不写入文件（默认行为）',
     ].join('\n')
@@ -120,12 +118,13 @@ function usage() {
 function parseArgs(argv) {
   const args = {
     catalog: path.join(rootDir, 'catalog.json'),
+    apps: path.join(rootDir, 'apps'),
     write: false,
     update: false,
     enrich: true,
   };
   const valueFlags = new Set([
-    '--issue', '--repo', '--body-file', '--catalog', '--out',
+    '--issue', '--repo', '--body-file', '--catalog', '--apps', '--out',
     '--pr-body', '--pr-title', '--comment', '--failure-comment',
   ]);
 
@@ -170,31 +169,6 @@ function apiHeaders() {
   const token = resolveGitHubToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function apiGet(url, headers, { allow404 = false } = {}) {
-  let lastError = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const res = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
-      if (res.status === 404 && allow404) return null;
-      if (res.status === 429 || res.status >= 500) {
-        lastError = new Error(`GitHub API ${res.status}: ${url}`);
-        await sleep(1500 * (attempt + 1));
-        continue;
-      }
-      if (!res.ok) throw new Error(`GitHub API ${res.status}: ${url}`);
-      return await res.json();
-    } catch (err) {
-      lastError = err;
-      if (attempt < 2) await sleep(1500 * (attempt + 1));
-    }
-  }
-  throw lastError || new Error(`GitHub API 请求失败: ${url}`);
 }
 
 async function loadIssue(args) {
@@ -261,23 +235,20 @@ export function itemCoord(item) {
 
 function orderedIdentifiers(identifiers) {
   const ordered = {};
-  for (const key of IDENTIFIER_ORDER) ordered[key] = identifiers[key] || [];
+  for (const key of PLATFORM_ORDER) ordered[key] = identifiers[key] || [];
   return ordered;
 }
 
-function normalizeHomepage(value, fallback) {
-  let homepage = typeof value === 'string' ? value.trim() : '';
-  if (!homepage) homepage = typeof fallback === 'string' ? fallback.trim() : '';
-  if (!homepage) return undefined;
-  if (!/^https?:\/\//i.test(homepage)) homepage = `https://${homepage}`;
-  try {
-    const url = new URL(homepage);
-    if (!/^https?:$/.test(url.protocol)) return undefined;
-    return homepage;
-  } catch {
-    return typeof fallback === 'string' && /^https?:\/\//i.test(fallback) ? fallback : undefined;
-  }
+/** 规范化 http(s) URL：补协议头，必要时编码空白并把协议头转为小写；无法解析时返回 undefined。 */
+function normalizeHttpUrl(value) {
+  let url = typeof value === 'string' ? value.trim() : '';
+  if (!url) return undefined;
+  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  if (isValidHttpUrl(url)) return url;
+  return URL.canParse(url) ? new URL(url).href : undefined;
 }
+
+const toCount = (value) => Math.max(0, Math.trunc(Number(value)) || 0);
 
 /**
  * 纯归一化：把客户端 payload 变成 catalog.json 的磁盘形状。
@@ -328,9 +299,6 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
     throw new Error('缺少 description，且无法从上游仓库补齐');
   }
   item.description = item.description.trim();
-  if (item.description.length > MAX_DESCRIPTION) {
-    reasons.push(`description 超过 ${MAX_DESCRIPTION} 字符（${item.description.length}）`);
-  }
   if (item.description.length < 4) reasons.push('description 过短，建议人工补充');
   if (/<\/?[a-z][^>]*>/i.test(item.description)) reasons.push('description 含 HTML 标签');
 
@@ -386,12 +354,12 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
     reasons.push(`license '${item.license}' 不在 OSI 白名单，需人工确认`);
   }
 
-  item.stars = Number.isFinite(repo.stargazers_count) ? repo.stargazers_count : (Number(item.stars) || 0);
-  item.forks = Number.isFinite(repo.forks_count) ? repo.forks_count : (Number(item.forks) || 0);
+  item.stars = Number.isFinite(repo.stargazers_count) ? repo.stargazers_count : toCount(item.stars);
+  item.forks = Number.isFinite(repo.forks_count) ? repo.forks_count : toCount(item.forks);
 
-  const homepage = normalizeHomepage(raw.homepage, repo.homepage || repo.html_url);
-  if (homepage) item.homepage = homepage;
-  else delete item.homepage;
+  item.homepage = normalizeHttpUrl(raw.homepage)
+    || normalizeHttpUrl(repo.homepage)
+    || `https://github.com/${owner}/${repoName}`;
 
   const rawPlatforms = Array.isArray(raw.platforms)
     ? raw.platforms.filter((p) => {
@@ -405,14 +373,17 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
     : (deduced && deduced.platforms ? deduced.platforms : []);
   if (platforms.length === 0) throw new Error('无法推断 platforms（payload 为空且上游无 Release 资产）');
   item.platforms = platforms;
+  if (rawPlatforms.length === 0 && deduced?.guessed) {
+    reasons.push('无法从 Release 资产识别平台，已默认填入三大桌面端，需人工确认');
+  }
 
   const rawIdentifiers = raw.identifiers && typeof raw.identifiers === 'object' && !Array.isArray(raw.identifiers)
     ? raw.identifiers
     : {};
   const identifiers = {};
-  for (const platform of IDENTIFIER_ORDER) {
+  for (const platform of PLATFORM_ORDER) {
     const fromPayload = Array.isArray(rawIdentifiers[platform])
-      ? rawIdentifiers[platform].filter((v) => typeof v === 'string' && v.trim()).map((v) => v.trim())
+      ? [...new Set(rawIdentifiers[platform].filter((v) => typeof v === 'string').map((v) => v.trim()).filter(Boolean))]
       : [];
     const fromDeduced = deduced && deduced.identifiers && Array.isArray(deduced.identifiers[platform])
       ? deduced.identifiers[platform]
@@ -429,122 +400,48 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
   if (!item.icon) reasons.push('缺少可用图标');
 
   const ordered = {};
-  for (const key of FIELD_ORDER) {
+  for (const key of INGEST_FIELDS) {
     if (item[key] !== undefined && item[key] !== null && item[key] !== '') ordered[key] = item[key];
   }
   return ordered;
 }
 
-async function fetchRepoFacts(owner, repoName, headers) {
-  const repo = await apiGet(`https://api.github.com/repos/${owner}/${repoName}`, headers);
+/** 读取上游仓库事实；登记过 tag 规则的多产品仓库只取自身产品的 Release。 */
+export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
+  const base = `https://api.github.com/repos/${owner}/${repoName}`;
+  const repo = await apiGet(base, headers, options);
   if (!repo) throw new Error(`仓库不存在: ${owner}/${repoName}`);
   if (repo.archived) throw new Error(`仓库已归档: ${owner}/${repoName}`);
   if (repo.private) throw new Error(`仓库不是公开仓库: ${owner}/${repoName}`);
   if (repo.disabled) throw new Error(`仓库已禁用: ${owner}/${repoName}`);
 
-  const release = await apiGet(
-    `https://api.github.com/repos/${owner}/${repoName}/releases/latest`,
-    headers,
-    { allow404: true }
-  );
+  const tagPattern = RELEASE_TAG_PATTERNS[`${owner}/${repoName}`.toLowerCase()];
+  let release;
+  if (tagPattern) {
+    const releases = await apiGet(`${base}/releases?per_page=100`, headers, { ...options, allow404: true });
+    const candidates = (releases || []).map((r) => ({
+      tagName: r.tag_name,
+      publishedAt: r.published_at,
+      isDraft: r.draft,
+      isPrerelease: r.prerelease,
+      raw: r,
+    }));
+    release = pickLatestMatching(candidates, tagPattern)?.raw ?? null;
+  } else {
+    release = await apiGet(`${base}/releases/latest`, headers, { ...options, allow404: true });
+  }
   const deduced = deducePlatformsAndIdentifiers(repo.name || repoName, release?.assets || []);
   return { repo, release, deduced };
 }
 
-/**
- * 把 raw.githubusercontent / jsDelivr 的 URL 还原成 owner/repo/ref/path，
- * 优先用 GitHub Contents API 验证存在性与字节数，避免依赖 raw 域名可达性。
- */
-function parseGitHubIconUrl(url) {
-  try {
-    const u = new URL(url);
-    if (u.hostname === 'raw.githubusercontent.com') {
-      const parts = u.pathname.split('/').filter(Boolean);
-      // owner/repo/branch/path；branch 含 / 时无法可靠拆分，交给 fetch 兜底。
-      if (parts.length >= 4 && !parts[3].includes('%2F')) {
-        return { owner: parts[0], repo: parts[1], ref: parts[2], path: parts.slice(3).join('/') };
-      }
-    }
-    if (u.hostname === 'cdn.jsdelivr.net' && u.pathname.startsWith('/gh/')) {
-      const parts = u.pathname.split('/').filter(Boolean);
-      if (parts.length >= 4) {
-        const owner = parts[1];
-        const [repo, ref] = parts[2].split('@');
-        if (owner && repo && ref) {
-          return { owner, repo, ref, path: parts.slice(3).join('/') };
-        }
-      }
-    }
-  } catch {
-    // 非法 URL 交给上层处理
-  }
-  return null;
-}
-
-function isPrivateHost(hostname) {
-  const host = String(hostname || '').toLowerCase();
-  if (!host) return true;
-  if (host === 'localhost' || host.endsWith('.localhost') || host === '0.0.0.0' || host === '::1') return true;
-  if (/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host)) return true;
-  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
-  if (host.includes(':') && (host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80'))) return true;
-  return false;
-}
-
-/**
- * 三态图标检查：ok=true 可用；ok=false 明确不可用；ok=null 当前网络验证不了。
- * GitHub 托管的图标走 Contents API，避免本地/runner 对 raw 域名的网络差异。
- */
-async function inspectImage(url, headers) {
-  let parsed;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return { ok: false, reason: '非法 URL' };
-  }
-  if (parsed.protocol !== 'https:') return { ok: false, reason: '不是 https URL' };
-  if (isPrivateHost(parsed.hostname)) return { ok: false, reason: '拒绝内网/本机地址' };
-
-  const ghUrl = parseGitHubIconUrl(url);
-  if (ghUrl) {
-    const encodedPath = ghUrl.path.split('/').map(encodeURIComponent).join('/');
-    try {
-      const contents = await apiGet(
-        `https://api.github.com/repos/${ghUrl.owner}/${ghUrl.repo}/contents/${encodedPath}?ref=${encodeURIComponent(ghUrl.ref)}`,
-        headers,
-        { allow404: true }
-      );
-      if (contents) {
-        if (contents.type !== 'file') return { ok: false, reason: `不是文件（${contents.type}）` };
-        if (typeof contents.size === 'number' && contents.size < 300) {
-          return { ok: false, reason: `文件过小（${contents.size} B）` };
-        }
-        if (!/\.(png|jpe?g|webp|gif|svg|ico)$/i.test(ghUrl.path)) {
-          return { ok: false, reason: '不是图片扩展名' };
-        }
-        return { ok: true, bytes: contents.size || 0 };
-      }
-      // 404 可能只是 branch 名含 / 导致解析错误，继续用 fetch 兜底。
-    } catch (err) {
-      return { ok: null, reason: err.message };
-    }
-  }
-
-  try {
-    const res = await fetch(url, {
-      headers: { 'User-Agent': 'YeZi-Catalog/1.0' },
-      signal: AbortSignal.timeout(12000),
-    });
-    if (res.status !== 200) return { ok: false, reason: `HTTP ${res.status}` };
-    const type = res.headers.get('content-type') || '';
-    const isImage = type.startsWith('image/') || type.includes('octet-stream') || type.includes('svg');
-    if (!isImage) return { ok: false, reason: `content-type ${type || '(空)'}` };
-    const bytes = Buffer.from(await res.arrayBuffer());
-    if (bytes.length < 300) return { ok: false, reason: `文件过小（${bytes.length} B）` };
-    return { ok: true, bytes: bytes.length };
-  } catch (err) {
-    return { ok: null, reason: err.message };
-  }
+/** 更新时 payload 未提供平台，则沿用已收录的平台与标识符，不用推断结果覆盖人工核对过的数据。 */
+export function inheritPlatforms(raw, existing) {
+  if (!existing || (Array.isArray(raw.platforms) && raw.platforms.length > 0)) return raw;
+  return {
+    ...raw,
+    platforms: existing.platforms,
+    identifiers: { ...existing.identifiers, ...raw.identifiers },
+  };
 }
 
 async function prepareItem(raw, ctx) {
@@ -565,11 +462,9 @@ async function prepareItem(raw, ctx) {
     }
   }
 
-  let icon = typeof raw.icon === 'string' ? raw.icon.trim() : '';
-  if (icon && !/^https?:\/\//i.test(icon)) {
-    warnings.push(`icon 不是 http(s) URL，已尝试自动探测: ${icon}`);
-    icon = '';
-  }
+  const rawIcon = typeof raw.icon === 'string' ? raw.icon.trim() : '';
+  let icon = /^https?:\/\//i.test(rawIcon) ? normalizeHttpUrl(rawIcon) || '' : '';
+  if (rawIcon && !icon) warnings.push(`icon 不是 http(s) URL，已尝试自动探测: ${rawIcon}`);
   if (icon && ctx.enrich) {
     const checked = await inspectImage(icon, ctx.headers);
     if (checked.ok === false) {
@@ -696,7 +591,7 @@ function buildDuplicateComment(issue, skipped) {
 
 ${issueSourceLine(issue)}
 
-以下条目已经在 \`catalog.json\` 中：
+以下条目已收录在 \`apps/\` 中，\`catalog.json\` 会在每日编译后同步：
 
 ${lines}
 
@@ -723,6 +618,11 @@ function writeIfRequested(filePath, content) {
 }
 
 function writeResult(args, result) {
+  setOutputs({
+    action: result.action,
+    needs_review: result.needsReview,
+    ids: result.ids.join(', '),
+  });
   if (args.out) fs.writeFileSync(args.out, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
 }
 
@@ -765,21 +665,17 @@ async function main() {
     return;
   }
 
-  const catalogPath = path.resolve(args.catalog);
-  if (!fs.existsSync(catalogPath)) {
-    console.error(`❌ 未找到 catalog.json: ${catalogPath}`);
-    process.exitCode = 1;
-    return;
-  }
+  if ((issue.labels || []).some((label) => (label.name ?? label) === 'update')) args.update = true;
 
+  const catalogPath = path.resolve(args.catalog);
+  const appsDir = path.resolve(args.apps);
   let catalog;
   try {
-    catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+    // 以 apps/ 为准去重，当天已合入但尚未编译进 catalog.json 的应用也能识别。
+    if (!fs.existsSync(appsDir)) throw new Error(`目录不存在: ${appsDir}`);
+    catalog = buildCatalogFromApps(appsDir, loadExistingCatalogMap(catalogPath));
   } catch (err) {
-    return failWith(args, issue, [{ id: 'catalog.json', msg: `JSON 解析失败: ${err.message}` }]);
-  }
-  if (!Array.isArray(catalog)) {
-    return failWith(args, issue, [{ id: 'catalog.json', msg: '根节点必须是数组' }]);
+    return failWith(args, issue, [{ id: 'apps/', msg: `读取 apps/ 失败: ${err.message}` }]);
   }
 
   let parsed;
@@ -827,17 +723,18 @@ async function main() {
     }
     seen.add(coord);
 
+    const existing = known.get(coord);
+    if (existing && !args.update) {
+      skipped.push({ id: coord, reason: '已在清单中，未重复写入' });
+      continue;
+    }
+
     try {
-      const prepared = await prepareItem(raw, { enrich: args.enrich, headers, today });
+      const prepared = await prepareItem(inheritPlatforms(raw, existing), { enrich: args.enrich, headers, today });
       warnings.push(...prepared.warnings);
       reasons.push(...prepared.reasons);
 
-      const existing = known.get(coord);
       if (existing) {
-        if (!args.update) {
-          skipped.push({ id: coord, reason: '已在 catalog.json 中，未重复写入' });
-          continue;
-        }
         updated.push({ item: prepared.item, existing });
       } else {
         added.push(prepared.item);
@@ -856,8 +753,9 @@ async function main() {
     issue: issue.number || null,
     author: issue.user?.login || null,
     authorAssociation: issue.author_association || null,
+    bodyDigest: digestIssueBody(issue.body),
     ids: [],
-    needsReview: [...new Set(reasons)].length > 0,
+    needsReview: reasons.length > 0,
     reputationOk: repoMetas.length > 0 && repoMetas.every(isReputable),
     reasons: [...new Set(reasons)],
     warnings: [...new Set(warnings)],
@@ -879,6 +777,7 @@ async function main() {
     return change ? mergeUpdatedItem(change.existing, change.item) : entry;
   });
   for (const item of added) next.push(item);
+  next.sort(compareCatalogItems);
 
   const { errors: schemaErrors, warnings: schemaWarnings } = validateCatalog(next);
   warnings.push(...schemaWarnings.map((w) => `[${w.id}] ${w.msg}`));
@@ -894,20 +793,8 @@ async function main() {
   result.warnings = [...new Set(warnings)];
 
   if (args.write) {
-    const appsDir = path.join(rootDir, 'apps');
-    for (const item of added) {
-      const parts = item.id.toLowerCase().split('/');
-      const ownerDir = path.join(appsDir, parts[0]);
-      fs.mkdirSync(ownerDir, { recursive: true });
-      fs.writeFileSync(path.join(ownerDir, `${parts[1]}.json`), formatAppJson(toAppItem(item)), 'utf8');
-    }
-    for (const u of updated) {
-      const updatedItem = toAppItem(mergeUpdatedItem(u.existing, u.item));
-      const parts = updatedItem.id.toLowerCase().split('/');
-      const ownerDir = path.join(appsDir, parts[0]);
-      fs.mkdirSync(ownerDir, { recursive: true });
-      fs.writeFileSync(path.join(ownerDir, `${parts[1]}.json`), formatAppJson(updatedItem), 'utf8');
-    }
+    for (const item of added) writeAppFile(appsDir, item);
+    for (const u of updated) writeAppFile(appsDir, mergeUpdatedItem(u.existing, u.item));
     fs.writeFileSync(catalogPath, formatCatalogJson(next), 'utf8');
   }
 

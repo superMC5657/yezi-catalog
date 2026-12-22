@@ -14,8 +14,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RELEASE_TAG_PATTERNS, formatCatalogJson, resolveGitHubToken } from './lib/catalog-shared.mjs';
-import { reorderCatalogFields } from './ingest-issue.mjs';
+import {
+  RELEASE_TAG_PATTERNS,
+  formatCatalogJson,
+  pickLatestMatching,
+  reorderCatalogFields,
+  resolveGitHubToken,
+} from './lib/catalog-shared.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,8 +54,6 @@ export function buildBatchQuery(items) {
 fragment RepoFields on Repository {
   stargazerCount
   forkCount
-  description
-  licenseInfo { spdxId }
   latestRelease { tagName publishedAt }
 }`;
 }
@@ -62,29 +65,23 @@ export function toUtcDate(iso) {
 }
 
 /**
- * 选出条目对应的 Release：多产品仓库按登记的 tag 规则取最新正式版，其余取 latest。
+ * 选出条目对应的 Release：多产品仓库按登记的 tag 规则过滤后按 publishedAt 降序取最新正式版，其余取 latest。
  * null 表示确认没有正式版；多产品仓库只查最近一页，未匹配时返回 undefined，调用方保留原值。
  */
 export function pickRelease(item, repo) {
   const pattern = RELEASE_TAG_PATTERNS[coordKey(item)];
   if (!pattern) return repo.latestRelease;
-  return repo.releases?.nodes?.find((r) => !r.isDraft && !r.isPrerelease && pattern.test(r.tagName));
+  return pickLatestMatching(repo.releases?.nodes || [], pattern);
 }
 
 /**
  * 把单仓查询结果写入条目：只刷新动态字段（stars / forks / default_version / released_at），
- * 静态字段以 apps/ 为准，仅在缺失时兜底补全。
+ * 不改动任何由 apps/ 管理的静态字段（如 license / description_en），避免与每日 build-catalog 来回覆盖。
  * 没有正式 Release 时保留安装用的默认版本，撤销榜单日期。
  */
 export function applyRepoData(item, repo) {
   item.stars = repo.stargazerCount ?? item.stars;
   item.forks = repo.forkCount ?? item.forks;
-  if ((!item.license || item.license === 'Unknown') && repo.licenseInfo?.spdxId) {
-    item.license = repo.licenseInfo.spdxId;
-  }
-  if (!item.description_en && repo.description) {
-    item.description_en = repo.description;
-  }
   const release = pickRelease(item, repo);
   if (release === null) {
     delete item.released_at;

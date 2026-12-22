@@ -27,6 +27,7 @@ jobs:
       REPO: ${{ github.repository }}
       GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
       GITHUB_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
+      AUTO_MERGE_MODE: ${{ vars.AUTO_MERGE_MODE || 'direct' }}
 
     steps:
       - name: Checkout main
@@ -74,4 +75,6 @@ jobs:
             -f state=success \
             -f context=catalog-ingest \
             -f description="catalog.json validated by build"
-          gh pr merge "$pr_url" --repo "$REPO" --squash --delete-branch
+          # 必须等到真正合入才算成功：refresh-catalog.yml 会在本流程成功后读取 main 上的 catalog.json。
+          node scripts/merge-pr.mjs --pr "$pr_url" --repo "$REPO" --mode "$AUTO_MERGE_MODE" \
+            --head-sha "$sha" --delete-branch "$branch" --require-merged

@@ -2,11 +2,12 @@
  * catalog-shared.mjs
  *
  * YeZi 目录脚本共享库：
- * 供 ingest-issue.mjs、build-catalog.mjs 与 refresh-catalog.mjs 复用，
- * 包含分类定义、图标探测评分器、平台标识符推断与 JSON 排版格式化。
+ * 供 ingest / build / refresh / validate / apply-pr-apps 复用，
+ * 包含分类与字段定义、图标探测评分器、平台标识符推断与 JSON 排版格式化。
  */
 
 import path from 'node:path';
+import { MAX_IMAGE_BYTES, MIN_IMAGE_BYTES, encodeRepoPath, inspectImage } from './icon-check.mjs';
 
 export const CATEGORIES = [
   { key: 'system', name: '系统实用', desc: '系统增强、文件管理、快捷启动、压缩工具' },
@@ -34,16 +35,80 @@ export const CATEGORY_GRADIENTS = {
   games: 'linear-gradient(135deg, #e11d48, #be123c)',
 };
 
+/** 平台全集，兼作 identifiers 的键顺序。 */
+export const PLATFORM_ORDER = ['windows', 'linux', 'macos', 'android', 'ios'];
+export const VALID_PLATFORMS = new Set(PLATFORM_ORDER);
+export const VALID_CATEGORIES = new Set(CATEGORIES.map((c) => c.key));
+
+export const MAX_DESCRIPTION = 500;
+export const MAX_ALIASES = 20;
+
+// catalog.json 磁盘字段顺序（与 Rust CatalogItem 的序列化顺序对齐）。
+export const FIELD_ORDER = [
+  'id', 'name', 'owner', 'repo', 'icon', 'icon_bg',
+  'description', 'description_en', 'category', 'category_name',
+  'aliases', 'default_version', 'released_at', 'added_at', 'license',
+  'stars', 'forks', 'is_verified', 'homepage',
+  'install_dirs', 'search_subdirs', 'publishers',
+  'platforms', 'identifiers',
+];
+
+/** 可省略的字段，其余字段均为必填。 */
+export const OPTIONAL_FIELDS = new Set(['released_at', 'install_dirs', 'search_subdirs', 'publishers']);
+
+/** 清单排序：added_at 升序，同日按 id 字典序。 */
+export function compareCatalogItems(a, b) {
+  return (a.added_at || '').localeCompare(b.added_at || '') || (a.id || '').localeCompare(b.id || '');
+}
+
+/** 是否为 apps/ 内合法的相对路径：小写 <owner>/<repo>.json。 */
+export function isAppRelPath(relPath) {
+  return /^[a-z0-9-]+\/[a-z0-9._-]+\.json$/.test(relPath);
+}
+
+/** http(s) 协议头须为小写，且不得含未编码空白。 */
+export function isValidHttpUrl(value) {
+  return typeof value === 'string' && /^https?:\/\/\S+$/.test(value) && URL.canParse(value);
+}
+
+/**
+ * 按 catalog.json 固定字段顺序重排对象键，避免对象展开或补全字段后破坏既定键序。
+ */
+export function reorderCatalogFields(item) {
+  const ordered = {};
+  for (const key of FIELD_ORDER) {
+    if (Object.prototype.hasOwnProperty.call(item, key)) ordered[key] = item[key];
+  }
+  for (const key of Object.keys(item)) {
+    if (!Object.prototype.hasOwnProperty.call(ordered, key)) ordered[key] = item[key];
+  }
+  return ordered;
+}
+
 /**
  * 一个仓库发布多个产品时，GitHub 的 latest release 可能属于别的产品；
- * 这里按 id 登记收录应用自身的 tag 规则，保鲜时只取匹配的最新正式 Release。
+ * 这里按 id 登记收录应用自身的 tag 规则，保鲜与收录时只取匹配的最新正式 Release。
  */
 export const RELEASE_TAG_PATTERNS = {
+  'bitwarden/clients': /^desktop-v\d/, // 排除 cli-v*、browser-v*、web-v*
   'ente/ente': /^auth-v\d/, // 仓库内只有 Auth 提供桌面安装包，Photos 仅有 APK
+  'kong/insomnia': /^core@\d/, // 排除 inso@* 等 CLI/子包发布
   'mullvad/mullvadvpn-app': /^\d{4}\.\d+$/, // 排除 android/*、desktop/*
   'qwenlm/qwen-code': /^v\d/, // 排除 sdk-typescript-*、desktop-*
   'ranchero-software/netnewswire': /^mac-/, // 排除 iOS-*
+  'rssnext/folo': /^desktop\/v\d/, // 排除 mobile/v*
 };
+
+/**
+ * 从 { tagName, publishedAt, isDraft, isPrerelease } 列表中选出匹配 tag 规则、发布时间最新的正式版；
+ * 没有匹配时返回 undefined。
+ */
+export function pickLatestMatching(releases, pattern) {
+  const time = (release) => Date.parse(release.publishedAt) || 0;
+  return releases
+    .filter((r) => r && !r.isDraft && !r.isPrerelease && typeof r.tagName === 'string' && pattern.test(r.tagName))
+    .reduce((best, cur) => (best && time(best) >= time(cur) ? best : cur), undefined);
+}
 
 /**
  * 根据仓库简介与 topics 自动推断最贴切的软件分类。
@@ -111,8 +176,7 @@ export function scoreIconCandidate(filePath, size, repoName) {
     return -30;
   }
 
-  // 排除 Git LFS 指针文本文件 (~130 字节)
-  if (size && size < 300) {
+  if (size && (size < MIN_IMAGE_BYTES || size > MAX_IMAGE_BYTES)) {
     return -100;
   }
 
@@ -159,23 +223,10 @@ export function scoreIconCandidate(filePath, size, repoName) {
   return score;
 }
 
-/**
- * 拉取图片 URL 并校验响应为 ≥ 300 字节的有效图片（排除 Git LFS 指针等无效响应）。
- */
-export async function verifyImageBytes(url, timeoutMs = 10000) {
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'YeZi-Catalog/1.0' }, signal: AbortSignal.timeout(timeoutMs) });
-    if (res.status !== 200) return null;
-    const type = res.headers.get('content-type') || '';
-    const isImage = type.startsWith('image/') || type.includes('octet-stream') || type.includes('svg');
-    if (!isImage) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length < 300) return null;
-    return { bytes: buf.length, contentType: type };
-  } catch {
-    return null;
-  }
-}
+const GENERIC_ICON_SLUGS = new Set([
+  'app', 'apps', 'books', 'cli', 'client', 'clients', 'core', 'desktop',
+  'docs', 'gui', 'mobile', 'server', 'tools', 'tui', 'utils', 'web',
+]);
 
 /**
  * 由仓库名派生 Simple Icons slug 候选（小写、去分隔符等）
@@ -186,8 +237,8 @@ export function deriveSimpleIconSlugs(repoName) {
   const lower = repoName.toLowerCase().trim();
   const stripped = lower.replace(/[^a-z0-9]/g, '');
   const candidates = [];
-  if (stripped) candidates.push(stripped);
-  if (lower && lower !== stripped) candidates.push(lower);
+  if (stripped && !GENERIC_ICON_SLUGS.has(stripped)) candidates.push(stripped);
+  if (lower && lower !== stripped && !GENERIC_ICON_SLUGS.has(lower)) candidates.push(lower);
   return candidates;
 }
 
@@ -196,24 +247,14 @@ export function deriveSimpleIconSlugs(repoName) {
  * 返回 { url, source, size? }，source ∈ simple-icons | trees，未命中返回 null
  */
 export async function probeRepoLogo(owner, repo, headers, defaultBranch = 'HEAD') {
-  try {
-    const slugCandidates = deriveSimpleIconSlugs(repo);
-    for (const slug of slugCandidates) {
-      const cdnUrl = `https://cdn.simpleicons.org/${slug}`;
-      const verified = await verifyImageBytes(cdnUrl);
-      if (verified && (verified.contentType.includes('svg') || verified.contentType.startsWith('image/'))) {
-        return {
-          url: cdnUrl,
-          source: 'simple-icons',
-          size: verified.bytes,
-        };
-      }
-    }
-  } catch {
-    // Simple Icons 不可用时静默降级至 Git Trees 探测
+  // Simple Icons 不可用时静默降级至 Git Trees 探测。
+  for (const slug of deriveSimpleIconSlugs(repo)) {
+    const url = `https://cdn.simpleicons.org/${slug}`;
+    const checked = await inspectImage(url, headers);
+    if (checked.ok) return { url, source: 'simple-icons', size: checked.bytes };
   }
 
-  // Git Trees API 单次调用即可纵览全库且内置字节大小，size ≥ 300 可直接排除 LFS 指针，无需二次请求验证。
+  // Git Trees API 单次调用即可纵览全库且内置字节大小，scoreIconCandidate 会直接排除体积不合格的文件。
   try {
     const treeUrl = `https://api.github.com/repos/${owner}/${repo}/git/trees/${defaultBranch}?recursive=1`;
     const treeRes = await fetch(treeUrl, { headers, signal: AbortSignal.timeout(12000) });
@@ -223,12 +264,17 @@ export async function probeRepoLogo(owner, repo, headers, defaultBranch = 'HEAD'
         const scored = treeData.tree
           .filter((node) => node.type === 'blob' && typeof node.path === 'string')
           .map((node) => ({ path: node.path, score: scoreIconCandidate(node.path, node.size, repo), size: node.size }))
-          .filter((item) => item.score > 0 && (!item.size || item.size >= 300))
+          .filter((item) => item.score > 0)
           .sort((a, b) => b.score - a.score || (b.size || 0) - (a.size || 0));
 
         if (scored.length > 0) {
           const best = scored[0];
-          return { url: `https://raw.githubusercontent.com/${owner}/${repo}/${defaultBranch}/${best.path}`, source: 'trees', size: best.size };
+          const encodedBranch = encodeRepoPath(defaultBranch);
+          return {
+            url: `https://raw.githubusercontent.com/${owner}/${repo}/${encodedBranch}/${encodeRepoPath(best.path)}`,
+            source: 'trees',
+            size: best.size,
+          };
         }
       }
     }
@@ -240,8 +286,20 @@ export async function probeRepoLogo(owner, repo, headers, defaultBranch = 'HEAD'
 }
 
 /**
+ * 资产名是否为 macOS 产物。mac 需要独立成词或以驼峰出现，避免误命中 emacs / macro。
+ */
+function isMacAsset(name) {
+  const lower = name.toLowerCase();
+  return /\.(?:dmg|pkg)$|\.app\.(?:zip|tar\.\w+|tgz)$/.test(lower)
+    || /darwin|macos|(?:^|[^a-z])osx/.test(lower)
+    || /(?:^|[^a-z])mac(?:$|[^a-z]|arm|intel|x64|x86|universal|silicon)/.test(lower)
+    || /(?:Mac|OSX)(?![a-z])/.test(name);
+}
+
+/**
  * 根据 Release Asset 列表推断支持平台与各端标识符。
  * 安卓包名与 iOS Bundle ID 无法从资产名得知，留空交由人工补充，不做猜测。
+ * guessed=true 表示没有任何资产能识别出平台，结果只是默认的三大桌面端，需要人工确认。
  */
 export function deducePlatformsAndIdentifiers(repoName, assets) {
   const assetNames = (assets || []).map((a) => (a.name || '').toLowerCase());
@@ -261,7 +319,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   let linuxBinGuess = repoName.toLowerCase();
 
   const hasWinAsset = assetNames.some((n) =>
-    n.endsWith('.exe') || n.endsWith('.msi') || n.endsWith('.msix') || n.includes('win64') || n.includes('windows')
+    n.endsWith('.exe') || n.endsWith('.msi') || n.endsWith('.msix') || /(?<!dar)win64|windows/.test(n)
   );
   if (hasWinAsset || assetNames.length === 0) {
     platforms.add('windows');
@@ -273,9 +331,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
     identifiers.windows.push(winExeGuess);
   }
 
-  const hasMacAsset = assetNames.some((n) =>
-    n.endsWith('.dmg') || n.endsWith('.pkg') || n.includes('darwin') || n.includes('macos') || n.includes('mac')
-  );
+  const hasMacAsset = origAssetNames.some(isMacAsset);
   if (hasMacAsset || assetNames.length === 0) {
     platforms.add('macos');
     identifiers.macos.push(macAppGuess);
@@ -300,6 +356,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   }
 
   // 若均未匹配到具体资产，默认赋予三大主流桌面端
+  const guessed = assetNames.length === 0 || platforms.size === 0;
   if (platforms.size === 0) {
     platforms.add('windows');
     platforms.add('macos');
@@ -312,6 +369,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   return {
     platforms: Array.from(platforms),
     identifiers,
+    guessed,
   };
 }
 

@@ -11,7 +11,7 @@ on:
 
 concurrency:
   group: refresh-catalog
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -27,6 +27,7 @@ jobs:
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       REPO: ${{ github.repository }}
       GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
@@ -44,6 +45,9 @@ jobs:
 
       - name: Run Catalog Refresher
         run: node scripts/refresh-catalog.mjs
+
+      - name: Validate refreshed catalog
+        run: node scripts/validate-catalog.mjs
 
       - name: Commit changes
         id: commit
@@ -70,10 +74,6 @@ jobs:
           git push --force origin "HEAD:refs/heads/$branch"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - name: Validate refreshed catalog
-        if: steps.commit.outputs.changed == 'true'
-        run: node scripts/validate-catalog.mjs
 
       - name: Create or update pull request
         id: pr
@@ -103,17 +103,9 @@ jobs:
 
       - name: Merge refresh PR
         if: steps.commit.outputs.changed == 'true'
+        env:
+          PR_URL: ${{ steps.pr.outputs.url }}
+          HEAD_SHA: ${{ steps.push.outputs.sha }}
         run: |
-          set -euo pipefail
-          pr_url="${{ steps.pr.outputs.url }}"
-          merge_json=$(node scripts/merge-pr.mjs \
-            --pr "$pr_url" --repo "$REPO" --mode "$AUTO_MERGE_MODE" --head-sha "${{ steps.push.outputs.sha }}")
-          echo "merge-pr result: $merge_json"
-          merge_status=$(printf '%s' "$merge_json" | jq -r '.status // "failed"')
-          merge_state=$(printf '%s' "$merge_json" | jq -r '.mergeStateStatus // "UNKNOWN"')
-          reason=$(printf '%s' "$merge_json" | jq -r '.reason // ""')
-          if [ "$merge_status" = "auto_merge_enabled" ]; then
-            echo "已开启 refresh PR 自动合并（当前状态：${merge_state}）：$pr_url"
-          elif [ "$merge_status" != "merged" ]; then
-            echo "::warning::refresh PR 暂未合并（状态：${merge_state}，原因：${reason}）：$pr_url"
-          fi
+          node scripts/merge-pr.mjs --pr "$PR_URL" --repo "$REPO" \
+            --mode "$AUTO_MERGE_MODE" --head-sha "$HEAD_SHA"

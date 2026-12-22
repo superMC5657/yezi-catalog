@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deducePlatformsAndIdentifiers } from './lib/catalog-shared.mjs';
+import {
+  deducePlatformsAndIdentifiers,
+  deriveSimpleIconSlugs,
+  pickLatestMatching,
+} from './lib/catalog-shared.mjs';
 
 const deduce = (...names) => deducePlatformsAndIdentifiers('MyApp', names.map((name) => ({ name })));
 
@@ -15,4 +19,46 @@ test('移动端只推断平台，不猜测包名', () => {
   const { platforms, identifiers } = deduce('MyApp-1.2.0.apk', 'MyApp-1.2.0.ipa');
   assert.deepEqual(platforms, ['android', 'ios']);
   assert.deepEqual([identifiers.android, identifiers.ios], [[], []]);
+});
+
+test('macOS 资产识别不会误命中 emacs/macro 等子串', () => {
+  assert.deepEqual(deduce('emacs-29.4-linux-x86_64.AppImage').platforms, ['linux']);
+  assert.deepEqual(deduce('macro-tool-1.0-linux.deb').platforms, ['linux']);
+  assert.deepEqual(deduce('MyApp-1.0-mac-arm64.zip').platforms, ['macos']);
+});
+
+test('macOS 资产识别覆盖真实 Release 中的命名写法', () => {
+  for (const name of [
+    'ipscan-3.9.1-macArm64.zip', 'luanti_5.10.0-macos12.3_arm64.zip', 'Maccy.app.zip', 'MacMouseFixApp.zip',
+    'rclone-v1.68.2-osx-amd64.zip', 'AppMac.zip', 'tool-macosx.tar.gz', 'tool-macos64.tar.gz', 'tool-darwin64.tar.gz',
+  ]) {
+    const { platforms, identifiers, guessed } = deduce(name);
+    assert.deepEqual([platforms, identifiers.windows, guessed], [['macos'], [], false], name);
+  }
+});
+
+test('没有资产能识别出平台时标记 guessed，交由人工确认', () => {
+  assert.equal(deduce('source.tar.gz').guessed, true);
+  assert.equal(deduce().guessed, true);
+  assert.equal(deduce('MyApp.apk').guessed, false);
+});
+
+test('pickLatestMatching 按发布时间取匹配的正式版，忽略草稿、预发布与缺失日期', () => {
+  const release = (tagName, publishedAt, extra = {}) => ({ tagName, publishedAt, isDraft: false, isPrerelease: false, ...extra });
+  const releases = [
+    release('v1', null),
+    release('v2', '2026-12-01T00:00:00Z'),
+    release('v3', '2026-12-03T00:00:00Z', { isPrerelease: true }),
+    release('v4', '2026-12-04T00:00:00Z', { isDraft: true }),
+    release('sdk-9', '2026-12-05T00:00:00Z'),
+    null,
+  ];
+  assert.equal(pickLatestMatching(releases, /^v\d/).tagName, 'v2');
+  assert.equal(pickLatestMatching(releases, /^nope/), undefined);
+});
+
+test('deriveSimpleIconSlugs 跳过通用仓库名', () => {
+  assert.deepEqual(deriveSimpleIconSlugs('clients'), []);
+  assert.deepEqual(deriveSimpleIconSlugs('desktop'), []);
+  assert.deepEqual(deriveSimpleIconSlugs('SeriousSam-VK'), ['serioussamvk', 'serioussam-vk']);
 });

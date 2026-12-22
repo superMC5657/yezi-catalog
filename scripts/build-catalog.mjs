@@ -15,8 +15,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatCatalogJson } from './lib/catalog-shared.mjs';
-import { reorderCatalogFields } from './ingest-issue.mjs';
+import {
+  compareCatalogItems,
+  formatCatalogJson,
+  isAppRelPath,
+  reorderCatalogFields,
+} from './lib/catalog-shared.mjs';
 import { validateCatalog } from './validate-catalog.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -107,6 +111,11 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
   const seenIds = new Set();
 
   for (const filePath of appFiles) {
+    const relPath = path.relative(appsDir, filePath).split(path.sep).join('/');
+    if (!isAppRelPath(relPath)) {
+      throw new Error(`apps/ 下仅允许小写 <owner>/<repo>.json，检测到非法路径: ${relPath}`);
+    }
+
     let raw;
     try {
       raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -119,6 +128,10 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
     }
 
     const id = String(raw.id || '').toLowerCase();
+    const expectedRelPath = `${id}.json`;
+    if (!id || relPath !== expectedRelPath) {
+      throw new Error(`应用文件路径 [${relPath}] 与条目 id [${raw.id || '(空)'}] 不一致（应为 ${expectedRelPath}）`);
+    }
     if (seenIds.has(id)) {
       throw new Error(`发现重复应用 ID [${id}] 于文件: ${filePath}`);
     }
@@ -126,6 +139,9 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
 
     const prev = existingMap instanceof Map ? existingMap.get(id) : null;
     // apps/ 只提供静态字段，首次收录也不能自行声明发版时间。
+    if ('released_at' in raw) {
+      console.warn(`⚠️ [${id}] apps/${relPath} 包含 released_at 字段（已忽略，请勿在 apps/ 中填写）`);
+    }
     const { released_at: _ignored, ...merged } = raw;
     if (prev) {
       if (Number.isFinite(prev.stars)) merged.stars = prev.stars;
@@ -133,7 +149,7 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
       if (
         typeof prev.default_version === 'string' &&
         prev.default_version &&
-        !['latest', 'unknown'].includes(prev.default_version)
+        !['latest', 'unknown'].includes(prev.default_version.toLowerCase())
       ) {
         merged.default_version = prev.default_version;
       }
@@ -146,13 +162,7 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
     items.push(reorderCatalogFields(merged));
   }
 
-  items.sort((a, b) => {
-    const dateCmp = (a.added_at || '').localeCompare(b.added_at || '');
-    if (dateCmp !== 0) return dateCmp;
-    return (a.id || '').localeCompare(b.id || '');
-  });
-
-  return items;
+  return items.sort(compareCatalogItems);
 }
 
 export function main() {

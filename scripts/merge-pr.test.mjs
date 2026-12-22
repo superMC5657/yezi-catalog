@@ -113,3 +113,44 @@ test('CLEAN 直接合并恰逢变为 BEHIND 时降级启用 --auto', async () =>
   assert.equal(res.status, 'auto_merge_enabled');
   assert.ok(calls[3].includes('--auto'));
 });
+
+test('direct 模式只做直接合并：门禁未过或不可合并时失败，不尝试绕过', async () => {
+  for (const s of ['BLOCKED', 'BEHIND', 'DIRTY', 'DRAFT']) {
+    const { execGh, calls } = mockGh(Array.from({ length: 3 }, () => view({ mergeStateStatus: s })));
+    const res = await mergePr({ pr: '19', repo: 'o/r', mode: 'direct', headSha: 'sha1', pollIntervalMs: 0 }, { execGh, sleep });
+    assert.equal(res.status, 'failed', s);
+    assert.ok(calls.every((args) => args[1] === 'view'), s);
+  }
+  for (const s of ['CLEAN', 'UNSTABLE']) {
+    const { execGh, calls } = mockGh([view({ mergeStateStatus: s }), { status: 0, stdout: '', stderr: '' }]);
+    const res = await mergePr({ pr: '20', repo: 'o/r', mode: 'direct', headSha: 'sha1', pollIntervalMs: 0 }, { execGh, sleep });
+    assert.equal(res.status, 'merged', s);
+    assert.ok(!calls[1].includes('--auto'));
+  }
+});
+
+test('requireMerged 等待 auto-merge 真正合入，超时或 PR 被关闭不算成功', async () => {
+  const run = (after, waitPolls = 2) => {
+    const { execGh } = mockGh([
+      view({ mergeStateStatus: 'BEHIND' }),
+      { status: 0, stdout: '', stderr: '' },
+      view({ mergeStateStatus: 'BEHIND', autoMergeRequest: {} }),
+      ...after,
+    ]);
+    return mergePr({ pr: '21', repo: 'o/r', mode: 'native', headSha: 'sha1', requireMerged: true, waitPolls }, { execGh, sleep });
+  };
+  assert.equal((await run([view(), view({ state: 'MERGED' })])).status, 'merged');
+  assert.equal((await run([view(), view()])).status, 'auto_merge_enabled');
+  assert.equal((await run([view({ state: 'CLOSED' })])).status, 'failed');
+});
+
+test('deleteBranch 仅在合入后删除分支，删除失败不影响结果', async () => {
+  const opts = { pr: '22', repo: 'o/r', mode: 'direct', headSha: 'sha1', deleteBranch: 'chore/build-1', pollIntervalMs: 0 };
+  const merged = mockGh([view(), { status: 0, stdout: '', stderr: '' }, { status: 1, stdout: '', stderr: 'Reference does not exist' }]);
+  assert.equal((await mergePr(opts, { execGh: merged.execGh, sleep })).status, 'merged');
+  assert.deepEqual(merged.calls[2], ['api', '-X', 'DELETE', 'repos/o/r/git/refs/heads/chore/build-1']);
+
+  const refused = mockGh([view({ mergeStateStatus: 'DIRTY' })]);
+  assert.equal((await mergePr(opts, { execGh: refused.execGh, sleep })).status, 'failed');
+  assert.equal(refused.calls.length, 1);
+});

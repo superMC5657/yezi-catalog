@@ -43,7 +43,7 @@ jobs:
        contains(github.event.issue.body, '### payload_json') &&
        github.event.sender.login != 'github-actions[bot]' &&
        (github.event.action == 'opened' ||
-        (github.event.action == 'edited' && github.event.changes.body != null) ||
+        (github.event.action == 'edited' && github.event.changes.body != null && github.event.issue.state == 'open') ||
         (github.event.action == 'labeled' &&
          (github.event.label.name == 'auto-merge' ||
           github.event.label.name == 'retry' ||
@@ -60,6 +60,9 @@ jobs:
       AUTO_MERGE_MODE: ${{ vars.AUTO_MERGE_MODE || 'direct' }}
       AUTO_MERGE_POLICY: ${{ vars.AUTO_MERGE_POLICY || 'manual' }}
       DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+      INGEST_FILES: >-
+        --out result.json --pr-body pr-body.md --pr-title pr-title.txt
+        --comment comment.md --failure-comment failure.md
 
     steps:
       - name: Checkout main
@@ -82,43 +85,20 @@ jobs:
           gh label create update --repo "$REPO" --color 1D76DB \
             --description "Update an existing catalog entry" --force || true
           gh label create duplicate --repo "$REPO" --color CFD3D7 \
-            --description "Already present in catalog.json" --force || true
+            --description "Already present in the catalog" --force || true
 
       - name: Ingest issue
         id: ingest
         run: |
-          set +e
-          extra=""
-          if [ "$DRY_RUN" = "true" ]; then
-            extra="--dry-run"
-          else
-            extra="--write"
+          if ! [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid issue number: $ISSUE_NUMBER"
+            exit 1
           fi
-          if gh issue view "$ISSUE_NUMBER" --repo "$REPO" --json labels \
-              --jq '.labels[].name' 2>/dev/null | grep -qx update; then
-            extra="$extra --update"
-          fi
-
-          node scripts/ingest-issue.mjs \
-            --issue "$ISSUE_NUMBER" \
-            --repo "$REPO" \
-            --out result.json \
-            --pr-body pr-body.md \
-            --pr-title pr-title.txt \
-            --comment comment.md \
-            --failure-comment failure.md \
-            $extra
-          code=$?
+          mode=--write
+          if [ "$DRY_RUN" = "true" ]; then mode=--dry-run; fi
+          code=0
+          node scripts/ingest-issue.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" $INGEST_FILES "$mode" || code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          if [ -f result.json ]; then
-            echo "action=$(jq -r '.action // "error"' result.json)" >> "$GITHUB_OUTPUT"
-            # 注意：jq 的 // 会把 false 当成空值，这里必须显式判断 null。
-            echo "needs_review=$(jq -r 'if .needsReview == null then true else .needsReview end' result.json)" >> "$GITHUB_OUTPUT"
-            echo "reputation_ok=$(jq -r 'if .reputationOk == null then false else .reputationOk end' result.json)" >> "$GITHUB_OUTPUT"
-            echo "author_association=$(jq -r '.authorAssociation // ""' result.json)" >> "$GITHUB_OUTPUT"
-            echo "ids=$(jq -r '(.ids // []) | join(", ")' result.json)" >> "$GITHUB_OUTPUT"
-          fi
-          exit 0
 
       - name: Comment validation failure
         if: steps.ingest.outputs.code != '0'
@@ -153,204 +133,129 @@ jobs:
           gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file comment.md
           echo "dry_run=true；未写入文件、未建分支/PR。" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Validate written catalog
-        if: >-
-          steps.ingest.outputs.code == '0' &&
-          steps.ingest.outputs.action != 'duplicate' &&
-          steps.ingest.outputs.action != 'noop' &&
-          !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true')
-        run: node scripts/validate-catalog.mjs
-
-      - name: Commit and push branch
-        id: push
+      - name: Publish pull request
+        id: publish
         if: >-
           steps.ingest.outputs.code == '0' &&
           steps.ingest.outputs.action != 'duplicate' &&
           steps.ingest.outputs.action != 'noop' &&
           !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true')
         run: |
-          set -euo pipefail
-          branch="catalog/issue-${ISSUE_NUMBER}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch" origin/main
-          git add apps/
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git commit -m "$(cat pr-title.txt)"
-          # bot 独占分支：重复触发时强制覆盖，保证同一 Issue 只有一个 PR。
-          git push --force origin "HEAD:refs/heads/$branch"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          node scripts/publish-submission.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" \
+            --result result.json --title-file pr-title.txt --body-file pr-body.md
 
-      - name: Create or update pull request
-        id: pr
-        if: steps.push.outputs.changed == 'true'
+      - name: Comment unchanged result
+        if: steps.publish.outputs.changed == 'false'
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" \
+            --body "本次处理未在 \`apps/\` 中产生实际变更（目标配置与主分支内容完全一致），未创建或更新 PR。"
+
+      # main 在处理期间推进会让分支落后或冲突，此时基于最新 main 重新收录并发布。
+      # 重放后 changed=false 表示相同内容已先一步合入 main。
+      - name: Replay on latest main
+        id: replay
+        if: steps.publish.outputs.url != ''
+        env:
+          PR_URL: ${{ steps.publish.outputs.url }}
         run: |
           set -euo pipefail
-          branch="catalog/issue-${ISSUE_NUMBER}"
-          pr_url=$(gh pr list --repo "$REPO" --head "$branch" --state open \
-            --json url --jq '.[0].url // ""')
-          if [ -z "$pr_url" ]; then
-            if ! pr_url=$(gh pr create --repo "$REPO" --base main --head "$branch" \
-              --title "$(cat pr-title.txt)" --body-file pr-body.md); then
-              compare="https://github.com/${REPO}/compare/main...${branch}?expand=1"
-              gh issue comment "$ISSUE_NUMBER" --repo "$REPO" \
-                --body "分支 \`${branch}\` 已推送，但自动创建 PR 被仓库权限拦截。请手动创建：${compare}"
-              exit 0
-            fi
-          else
-            gh pr edit "$pr_url" --repo "$REPO" \
-              --title "$(cat pr-title.txt)" --body-file pr-body.md
-          fi
-          echo "url=$pr_url" >> "$GITHUB_OUTPUT"
-          echo "number=${pr_url##*/}" >> "$GITHUB_OUTPUT"
-
-      - name: Post catalog gate status
-        if: steps.pr.outputs.url != ''
-        run: |
-          # 规则集要求 catalog-ingest；bot PR 不会触发 pull_request workflow，
-          # 因此由本 workflow 在已验证的 head SHA 上直接写 commit status。
-          sha=$(git rev-parse HEAD)
-          gh api -X POST "repos/$REPO/statuses/$sha" \
-            -f state=success \
-            -f context=catalog-ingest \
-            -f description="catalog.json validated by ingest"
-
-      - name: Decide and merge
-        id: merge
-        if: steps.pr.outputs.url != ''
-        run: |
-          set -euo pipefail
-          assoc="${{ steps.ingest.outputs.author_association }}"
-          needs_review="${{ steps.ingest.outputs.needs_review }}"
-          reputation_ok="${{ steps.ingest.outputs.reputation_ok }}"
-          labels=$(gh issue view "$ISSUE_NUMBER" --repo "$REPO" --json labels \
-            --jq '.labels[].name' 2>/dev/null || true)
-
-          trusted=false
-          case "$assoc" in
-            OWNER|MEMBER|COLLABORATOR) trusted=true ;;
-          esac
-          forced=false
-          if echo "$labels" | grep -qx auto-merge; then
-            forced=true
-          fi
-
-          # 如果 main 已推进导致分支落后或冲突，重新基于最新 main 生成提交。
-          pr_url="${{ steps.pr.outputs.url }}"
           merge_state="UNKNOWN"
           for _ in 1 2 3 4; do
-            merge_state=$(gh pr view "$pr_url" --repo "$REPO" \
+            merge_state=$(gh pr view "$PR_URL" --repo "$REPO" \
               --json mergeStateStatus --jq '.mergeStateStatus // "UNKNOWN"' 2>/dev/null || echo "UNKNOWN")
-            if [ "$merge_state" != "UNKNOWN" ] && [ -n "$merge_state" ]; then
-              break
-            fi
+            if [ "$merge_state" != "UNKNOWN" ]; then break; fi
             sleep 2
           done
-          if [ "$merge_state" = "BEHIND" ] || [ "$merge_state" = "DIRTY" ]; then
-            echo "PR 分支基线落后或冲突，重新基于最新 main 追加..."
-            git fetch origin main
-            git checkout -f origin/main
-            extra="--write"
-            if echo "$labels" | grep -qx update; then
-              extra="$extra --update"
+          if [ "$merge_state" != "BEHIND" ] && [ "$merge_state" != "DIRTY" ]; then exit 0; fi
+
+          echo "PR 分支基线落后或冲突（$merge_state），基于最新 main 重放..."
+          git fetch origin main
+          git checkout -f --detach origin/main
+          node scripts/ingest-issue.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" $INGEST_FILES --write
+          node scripts/publish-submission.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" \
+            --result result.json --title-file pr-title.txt --body-file pr-body.md
+
+      - name: Decide merge
+        id: decide
+        if: steps.publish.outputs.url != '' && steps.replay.outputs.changed != 'false'
+        run: |
+          node scripts/decide-merge.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" \
+            --result result.json --policy "$AUTO_MERGE_POLICY"
+
+      - name: Merge
+        id: merge
+        if: steps.decide.outputs.can_merge == 'true'
+        env:
+          PR_URL: ${{ steps.publish.outputs.url }}
+          HEAD_SHA: ${{ steps.replay.outputs.sha || steps.publish.outputs.sha }}
+        run: |
+          node scripts/merge-pr.mjs --pr "$PR_URL" --repo "$REPO" \
+            --mode "$AUTO_MERGE_MODE" --head-sha "$HEAD_SHA"
+
+      - name: Update labels and issue state
+        if: steps.publish.outputs.url != ''
+        env:
+          PR_URL: ${{ steps.publish.outputs.url }}
+          ALREADY_IN_MAIN: ${{ steps.replay.outputs.changed == 'false' }}
+          ACTION: ${{ steps.replay.outputs.action || steps.ingest.outputs.action }}
+          NEEDS_REVIEW: ${{ steps.replay.outputs.needs_review || steps.ingest.outputs.needs_review }}
+          APPROVAL: ${{ steps.decide.outputs.approval }}
+          MERGE_STATUS: ${{ steps.merge.outputs.merge_status }}
+        run: |
+          edit_issue() { gh issue edit "$ISSUE_NUMBER" --repo "$REPO" "$@" || true; }
+          close_issue() { gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "$1" || true; }
+
+          if [ "$ALREADY_IN_MAIN" = "true" ]; then
+            gh pr close "$PR_URL" --repo "$REPO" --delete-branch || true
+            if [ "$ACTION" = "duplicate" ]; then
+              edit_issue --add-label duplicate
+              close_issue "not planned"
+            else
+              close_issue completed
             fi
-            node scripts/ingest-issue.mjs \
-              --issue "$ISSUE_NUMBER" \
-              --repo "$REPO" \
-              --out result.json \
-              --pr-body pr-body.md \
-              --pr-title pr-title.txt \
-              --comment comment.md \
-              --failure-comment failure.md \
-              $extra
-            node scripts/validate-catalog.mjs
-            branch="catalog/issue-${ISSUE_NUMBER}"
-            git checkout -B "$branch" origin/main
-            git add apps/
-            git commit -m "$(cat pr-title.txt)"
-            git push --force origin "HEAD:refs/heads/$branch"
-            sha=$(git rev-parse HEAD)
-            gh api -X POST "repos/$REPO/statuses/$sha" \
-              -f state=success \
-              -f context=catalog-ingest \
-              -f description="catalog.json validated by ingest"
+            exit 0
           fi
 
-          can_merge=false
-          if [ "$needs_review" = "false" ]; then
-            case "$AUTO_MERGE_POLICY" in
-              manual|none)
-                # 默认人工合并模式，只有显式贴 auto-merge 标签才自动合并
-                if [ "$forced" = "true" ]; then can_merge=true; fi
-                ;;
-              trusted)
-                if [ "$trusted" = "true" ] || [ "$forced" = "true" ]; then can_merge=true; fi
-                ;;
-              all)
-                if [ "$trusted" = "true" ] || [ "$reputation_ok" = "true" ] || [ "$forced" = "true" ]; then
-                  can_merge=true
-                fi
-                ;;
-              label)
-                if [ "$forced" = "true" ]; then can_merge=true; fi
-                ;;
-              *)
-                if [ "$forced" = "true" ]; then can_merge=true; fi
-                ;;
-            esac
-          fi
+          # 移除失效的批准，维护者复核后重新贴标签即可再次触发。
+          if [ "$APPROVAL" = "stale" ]; then edit_issue --remove-label auto-merge; fi
 
-          merge_status="skipped"
-          merged=false
-          last_merge_state="$merge_state"
-          if [ "$can_merge" = "true" ]; then
-            merge_json=$(node scripts/merge-pr.mjs \
-              --pr "$pr_url" --repo "$REPO" --mode "$AUTO_MERGE_MODE" --head-sha "$(git rev-parse HEAD)")
-            echo "merge-pr result: $merge_json"
-            merge_status=$(printf '%s' "$merge_json" | jq -r '.status // "failed"')
-            merged=$(printf '%s' "$merge_json" | jq -r 'if .merged == true then "true" else "false" end')
-            last_merge_state=$(printf '%s' "$merge_json" | jq -r '.mergeStateStatus // "UNKNOWN"')
-          fi
-
-          if [ "$merge_status" = "merged" ]; then
-            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
-              --remove-label needs-review || true
-            # GITHUB_TOKEN 合并时 Closes #N 不一定会触发自动关闭，显式兜底。
-            gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason completed || true
-          elif [ "$merge_status" = "auto_merge_enabled" ]; then
-            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
-              --remove-label needs-review || true
-          else
-            if [ "$merge_status" = "failed" ]; then
-              echo "::warning::自动合并未完成（mergeStateStatus=${last_merge_state}）：$pr_url"
-            fi
-            # 未自动合并时：仅当数据存在待审查原因（如非 OSI/低星/缺图标等）时才贴 needs-review 标签
-            if [ "$needs_review" = "true" ]; then
-              gh pr edit "$pr_url" --repo "$REPO" \
-                --add-label needs-review || true
-              gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
-                --add-label needs-review || true
-            fi
-          fi
-          echo "merge_status=$merge_status" >> "$GITHUB_OUTPUT"
-          echo "merge_state=$last_merge_state" >> "$GITHUB_OUTPUT"
-          echo "merged=$merged" >> "$GITHUB_OUTPUT"
+          case "$MERGE_STATUS" in
+            merged)
+              edit_issue --remove-label needs-review
+              # GITHUB_TOKEN 合并时 Closes #N 不一定会触发自动关闭，显式兜底。
+              close_issue completed
+              ;;
+            auto_merge_enabled)
+              edit_issue --remove-label needs-review
+              ;;
+            *)
+              if [ "$NEEDS_REVIEW" = "true" ]; then
+                gh pr edit "$PR_URL" --repo "$REPO" --add-label needs-review || true
+                edit_issue --add-label needs-review
+              fi
+              ;;
+          esac
 
       - name: Comment result
-        if: always() && steps.pr.outputs.url != ''
+        if: always() && steps.publish.outputs.url != ''
+        env:
+          PR_URL: ${{ steps.publish.outputs.url }}
+          JOB_STATUS: ${{ job.status }}
+          ALREADY_IN_MAIN: ${{ steps.replay.outputs.changed == 'false' }}
+          NEEDS_REVIEW: ${{ steps.replay.outputs.needs_review || steps.ingest.outputs.needs_review }}
+          APPROVAL: ${{ steps.decide.outputs.approval }}
+          MERGE_STATUS: ${{ steps.merge.outputs.merge_status }}
+          MERGE_STATE: ${{ steps.merge.outputs.merge_state }}
         run: |
           {
             cat comment.md
-            echo
-            echo "PR: ${{ steps.pr.outputs.url }}"
-            echo
-            if [ "${{ steps.merge.outcome }}" = "failure" ]; then
+            printf '\nPR: %s\n\n' "$PR_URL"
+            if [ "$JOB_STATUS" != "success" ]; then
               echo "⚠️ 自动合并步骤执行异常，请维护者查看 Actions 日志与 PR 状态后手动处理。"
+            elif [ "$ALREADY_IN_MAIN" = "true" ]; then
+              echo "ℹ️ 处理期间相同内容已先一步合入 main，本 PR 不再需要，已关闭。"
             else
-              case "${{ steps.merge.outputs.merge_status }}" in
+              case "$MERGE_STATUS" in
                 merged)
                   echo "✅ 已自动合并到 main。"
                   ;;
@@ -358,22 +263,32 @@ jobs:
                   echo "⏳ 已开启自动合并（Auto-merge），将在门禁与分支基线就绪后自动合入 main 并关闭本 Issue。"
                   ;;
                 failed)
-                  echo "⚠️ 自动合并未能完成（当前状态：\`${{ steps.merge.outputs.merge_state }}\`），请维护者查看 PR 状态后手动处理。"
+                  echo "⚠️ 自动合并未能完成（当前状态：\`$MERGE_STATE\`），请维护者查看 PR 状态后手动处理。"
                   ;;
                 *)
-                  if [ "${{ steps.ingest.outputs.needs_review }}" = "true" ]; then
+                  if [ "$NEEDS_REVIEW" = "true" ]; then
                     echo "⏳ 已生成 PR，部分字段存在疑问（已标记 \`needs-review\`），请维护者核对后合并。"
                   else
                     echo "✅ 数据格式与合规校验已通过，已生成 PR，请维护者/作者核对后合并。"
                   fi
                   ;;
               esac
+              if [ "$APPROVAL" = "stale" ]; then
+                printf '\n%s\n' "🔁 Issue 正文在贴 \`auto-merge\` 标签后有修改，原批准已失效并移除标签；请维护者复核后重新贴标签。"
+              fi
             fi
           } > final-comment.md
           gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file final-comment.md
 
       - name: Summary
         if: always()
+        env:
+          ACTION: ${{ steps.replay.outputs.action || steps.ingest.outputs.action }}
+          IDS: ${{ steps.ingest.outputs.ids }}
+          NEEDS_REVIEW: ${{ steps.replay.outputs.needs_review || steps.ingest.outputs.needs_review }}
+          PR_URL: ${{ steps.publish.outputs.url }}
+          APPROVAL: ${{ steps.decide.outputs.approval }}
+          MERGE_STATUS: ${{ steps.merge.outputs.merge_status }}
         run: |
           {
             echo "### 收录处理"
@@ -381,10 +296,10 @@ jobs:
             echo "| 项 | 值 |"
             echo "| --- | --- |"
             echo "| Issue | #${ISSUE_NUMBER} |"
-            echo "| Action | ${{ steps.ingest.outputs.action }} |"
-            echo "| IDs | ${{ steps.ingest.outputs.ids }} |"
-            echo "| Needs review | ${{ steps.ingest.outputs.needs_review }} |"
-            echo "| PR | ${{ steps.pr.outputs.url }} |"
-            echo "| Merge status | ${{ steps.merge.outputs.merge_status }} |"
-            echo "| Merged | ${{ steps.merge.outputs.merged }} |"
+            echo "| Action | ${ACTION} |"
+            echo "| IDs | ${IDS} |"
+            echo "| Needs review | ${NEEDS_REVIEW} |"
+            echo "| PR | ${PR_URL} |"
+            echo "| Approval | ${APPROVAL} |"
+            echo "| Merge status | ${MERGE_STATUS} |"
           } >> "$GITHUB_STEP_SUMMARY"

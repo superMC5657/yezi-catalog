@@ -1,15 +1,22 @@
 #!/usr/bin/env node
-// 安全执行 PR 自动合并：轮询等待状态稳定，native 模式仅在确认 CLEAN 时直接合并，
-// 绝不对非 CLEAN 错误回退直接合并（防止管理员 PAT 绕过 ruleset），并复查真实 state。
+// 安全执行 PR 自动合并：轮询等待状态稳定后按模式合并，并复查真实 state。
+// - native：CLEAN 直接合并，BLOCKED / BEHIND 启用原生 auto-merge，其余状态失败；
+// - direct：只做直接合并，门禁未通过（BLOCKED / BEHIND）或不可合并（DIRTY / DRAFT）时失败。
+// 两种模式都不会绕过 ruleset 强行合并。结果写入 GITHUB_OUTPUT：merge_status / merge_state / merged。
 
-import { spawnSync } from 'node:child_process';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { execCommand } from './lib/exec.mjs';
+import { annotate, setOutputs } from './lib/github-actions.mjs';
 
 const MAX_POLLS = 6;
 const POLL_MS = 3000;
 const BLOCKED_RETRIES = 2;
+const WAIT_POLLS = 30;
+const WAIT_MS = 10_000;
+const DIRECT_REFUSED_STATES = new Set(['BLOCKED', 'BEHIND', 'DIRTY', 'DRAFT']);
 
-const ok = (status, prState, mergeStateStatus, reason) => ({
+const mergeResult = (status, prState, mergeStateStatus, reason) => ({
   status,
   merged: status === 'merged',
   prState,
@@ -17,10 +24,7 @@ const ok = (status, prState, mergeStateStatus, reason) => ({
   reason,
 });
 
-function defaultExecGh(args) {
-  const res = spawnSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  return { status: res.status ?? 1, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
-}
+const defaultExecGh = (args) => execCommand('gh', args);
 
 const defaultSleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
@@ -51,39 +55,37 @@ function mergeArgs(pr, repo, { auto = false, headSha = '' }) {
 
 function directMerge(execGh, opts, mergeState) {
   const res = execGh(mergeArgs(opts.pr, opts.repo, { headSha: opts.headSha }));
-  if (res.status === 0) return ok('merged', 'MERGED', mergeState, `direct merge (${mergeState})`);
+  if (res.status === 0) return mergeResult('merged', 'MERGED', mergeState, `direct merge (${mergeState})`);
   const err = (res.stderr || res.stdout || 'gh pr merge failed').trim();
   if (/already merged/i.test(err)) {
     const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return ok('merged', 'MERGED', post.mergeStateStatus, 'already merged');
+    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'already merged');
   }
-  return ok('failed', 'OPEN', mergeState, `direct merge failed: ${err}`);
+  return mergeResult('failed', 'OPEN', mergeState, `direct merge failed: ${err}`);
 }
 
 function autoMerge(execGh, opts, snap) {
-  if (snap.autoMergeEnabled) return ok('auto_merge_enabled', snap.state, snap.mergeStateStatus, 'auto-merge already enabled');
+  if (snap.autoMergeEnabled) return mergeResult('auto_merge_enabled', snap.state, snap.mergeStateStatus, 'auto-merge already enabled');
   const res = execGh(mergeArgs(opts.pr, opts.repo, { auto: true, headSha: opts.headSha }));
   if (res.status === 0) {
     const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return ok('merged', 'MERGED', post.mergeStateStatus, 'merged via auto-merge');
-    return ok('auto_merge_enabled', post.ok ? post.state : 'OPEN', post.ok ? post.mergeStateStatus : snap.mergeStateStatus, 'auto-merge enabled');
+    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'merged via auto-merge');
+    return mergeResult('auto_merge_enabled', post.ok ? post.state : 'OPEN', post.ok ? post.mergeStateStatus : snap.mergeStateStatus, 'auto-merge enabled');
   }
   const err = (res.stderr || res.stdout || 'gh pr merge --auto failed').trim();
   if (/already merged/i.test(err)) {
     const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return ok('merged', 'MERGED', post.mergeStateStatus, 'already merged');
+    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'already merged');
   }
   if (/in clean status/i.test(err)) {
     const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return ok('merged', 'MERGED', post.mergeStateStatus, 'merged before fallback');
+    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'merged before fallback');
     if (post.ok && post.state === 'OPEN' && post.mergeStateStatus === 'CLEAN') return directMerge(execGh, opts, 'CLEAN');
   }
-  return ok('failed', snap.state, snap.mergeStateStatus, `auto-merge failed: ${err}`);
+  return mergeResult('failed', snap.state, snap.mergeStateStatus, `auto-merge failed: ${err}`);
 }
 
-export async function mergePr(opts, deps = {}) {
-  const execGh = deps.execGh || defaultExecGh;
-  const sleep = deps.sleep || defaultSleep;
+async function attemptMerge(opts, execGh, sleep) {
   const maxPolls = opts.maxPolls ?? MAX_POLLS;
   const pollMs = opts.pollIntervalMs ?? POLL_MS;
 
@@ -104,30 +106,64 @@ export async function mergePr(opts, deps = {}) {
     break;
   }
 
-  if (!snap.ok) return ok('failed', 'UNKNOWN', 'UNKNOWN', snap.error);
-  if (snap.state === 'MERGED') return ok('merged', 'MERGED', snap.mergeStateStatus, 'already merged');
-  if (snap.state !== 'OPEN') return ok('failed', snap.state, snap.mergeStateStatus, `PR state=${snap.state}`);
+  if (!snap.ok) return mergeResult('failed', 'UNKNOWN', 'UNKNOWN', snap.error);
+  if (snap.state === 'MERGED') return mergeResult('merged', 'MERGED', snap.mergeStateStatus, 'already merged');
+  if (snap.state !== 'OPEN') return mergeResult('failed', snap.state, snap.mergeStateStatus, `PR state=${snap.state}`);
   if (opts.headSha && snap.headRefOid !== opts.headSha) {
-    return ok('failed', snap.state, snap.mergeStateStatus, `head SHA mismatch (${snap.headRefOid})`);
+    return mergeResult('failed', snap.state, snap.mergeStateStatus, `head SHA mismatch (${snap.headRefOid})`);
   }
-  if (opts.mode === 'direct') return directMerge(execGh, opts, snap.mergeStateStatus);
+  if (opts.mode === 'direct') {
+    if (DIRECT_REFUSED_STATES.has(snap.mergeStateStatus)) {
+      return mergeResult('failed', snap.state, snap.mergeStateStatus, `unsafe mergeStateStatus=${snap.mergeStateStatus}`);
+    }
+    return directMerge(execGh, opts, snap.mergeStateStatus);
+  }
 
   if (snap.mergeStateStatus === 'CLEAN') {
     const res = directMerge(execGh, opts, 'CLEAN');
     if (res.merged) return res;
     const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return ok('merged', 'MERGED', post.mergeStateStatus, 'merged concurrently');
+    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'merged concurrently');
     if (post.ok && post.state === 'OPEN' && (post.mergeStateStatus === 'BLOCKED' || post.mergeStateStatus === 'BEHIND')) {
       return autoMerge(execGh, opts, post);
     }
     return res;
   }
   if (snap.mergeStateStatus === 'BLOCKED' || snap.mergeStateStatus === 'BEHIND') return autoMerge(execGh, opts, snap);
-  return ok('failed', snap.state, snap.mergeStateStatus, `unsafe mergeStateStatus=${snap.mergeStateStatus}`);
+  return mergeResult('failed', snap.state, snap.mergeStateStatus, `unsafe mergeStateStatus=${snap.mergeStateStatus}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const argv = process.argv.slice(2);
+/** 等待已启用的 auto-merge 真正合入；超时则原样返回 pending。 */
+async function waitUntilMerged(opts, execGh, sleep, pending) {
+  for (let i = 0; i < (opts.waitPolls ?? WAIT_POLLS); i += 1) {
+    await sleep(opts.waitIntervalMs ?? WAIT_MS);
+    const snap = viewPr(execGh, opts.pr, opts.repo);
+    if (!snap.ok || snap.state === 'OPEN') continue;
+    if (snap.state === 'MERGED') return mergeResult('merged', 'MERGED', snap.mergeStateStatus, 'merged via auto-merge');
+    return mergeResult('failed', snap.state, snap.mergeStateStatus, `PR state=${snap.state}`);
+  }
+  return pending;
+}
+
+/**
+ * 合并 PR。
+ * - requireMerged：启用 auto-merge 后继续等待真正合入；
+ * - deleteBranch：合入后删除该远端分支（仓库已自动删除时忽略报错）。
+ */
+export async function mergePr(opts, deps = {}) {
+  const execGh = deps.execGh || defaultExecGh;
+  const sleep = deps.sleep || defaultSleep;
+  let result = await attemptMerge(opts, execGh, sleep);
+  if (opts.requireMerged && result.status === 'auto_merge_enabled') {
+    result = await waitUntilMerged(opts, execGh, sleep, result);
+  }
+  if (opts.deleteBranch && result.merged) {
+    execGh(['api', '-X', 'DELETE', `repos/${opts.repo}/git/refs/heads/${opts.deleteBranch}`]);
+  }
+  return result;
+}
+
+async function main(argv) {
   const get = (flag, fallback = '') => {
     const idx = argv.indexOf(flag);
     return idx >= 0 ? argv[idx + 1] ?? fallback : fallback;
@@ -137,15 +173,28 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     repo: get('--repo', process.env.GITHUB_REPOSITORY || ''),
     mode: get('--mode', 'direct'),
     headSha: get('--head-sha'),
+    deleteBranch: get('--delete-branch'),
+    requireMerged: argv.includes('--require-merged'),
   };
   if (!opts.pr || !opts.repo || (opts.mode !== 'native' && opts.mode !== 'direct')) {
-    console.error('用法: node scripts/merge-pr.mjs --pr <url|num> --repo <owner/repo> --mode <native|direct> [--head-sha <sha>]');
-    process.exit(1);
+    throw new Error(
+      '用法: node scripts/merge-pr.mjs --pr <url|num> --repo <owner/repo> --mode <native|direct> '
+        + '[--head-sha <sha>] [--delete-branch <branch>] [--require-merged]'
+    );
   }
-  mergePr(opts)
-    .then((res) => console.log(JSON.stringify(res)))
-    .catch((err) => {
-      console.error(err.message);
-      process.exit(1);
-    });
+  const result = await mergePr(opts);
+  console.log(JSON.stringify(result));
+  setOutputs({ merge_status: result.status, merge_state: result.mergeStateStatus, merged: result.merged });
+
+  const accepted = result.merged || (!opts.requireMerged && result.status === 'auto_merge_enabled');
+  if (accepted) return;
+  annotate(opts.requireMerged ? 'error' : 'warning', `PR 未合入（${result.mergeStateStatus}，${result.reason}）：${opts.pr}`);
+  if (opts.requireMerged) process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main(process.argv.slice(2)).catch((err) => {
+    console.error(err.message);
+    process.exitCode = 1;
+  });
 }

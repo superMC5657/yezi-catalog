@@ -154,3 +154,18 @@ test('released_at 只随同一版本保留，包括 tag 就叫 latest 的滚动�
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('buildCatalogFromApps 拒绝文件路径与内部 id 不一致或非法路径', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-cat-mismatch-'));
+  try {
+    const dir = path.join(tmp, 'apps', 'fake-owner');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'fake-repo.json'),
+      JSON.stringify({ id: 'real-owner/real-repo', name: 'Real', added_at: '2026-10-01' })
+    );
+    assert.throws(() => buildCatalogFromApps(path.join(tmp, 'apps')), /路径.*不一致/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

@@ -11,6 +11,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  CATEGORIES,
+  FIELD_ORDER,
+  MAX_ALIASES,
+  MAX_DESCRIPTION,
+  OPTIONAL_FIELDS,
+  VALID_CATEGORIES,
+  VALID_PLATFORMS,
+  isValidHttpUrl,
+} from './lib/catalog-shared.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,22 +30,9 @@ const catalogPath = process.env.CATALOG_PATH
   ? path.resolve(process.env.CATALOG_PATH)
   : path.join(rootDir, 'catalog.json');
 
-export const VALID_PLATFORMS = new Set(['windows', 'linux', 'macos', 'android', 'ios']);
-export const VALID_CATEGORIES = new Set([
-  'system', 'network', 'media', 'security', 'dev', 'graphics', 'office', 'reading', 'ops', 'games'
-]);
-
-// catalog.json 磁盘字段顺序（与 Rust CatalogItem 的序列化顺序对齐）。
-// released_at / install_dirs / search_subdirs / publishers 为可选字段，省略时不影响顺序。
-export const FIELD_ORDER = [
-  'id', 'name', 'owner', 'repo', 'icon', 'icon_bg',
-  'description', 'description_en', 'category', 'category_name',
-  'aliases', 'default_version', 'released_at', 'added_at', 'license',
-  'stars', 'forks', 'is_verified', 'homepage',
-  'install_dirs', 'search_subdirs', 'publishers',
-  'platforms', 'identifiers',
-];
 const KNOWN_FIELDS = new Set(FIELD_ORDER);
+const REQUIRED_FIELDS = FIELD_ORDER.filter((field) => !OPTIONAL_FIELDS.has(field));
+const CATEGORY_NAME_BY_KEY = new Map(CATEGORIES.map((c) => [c.key, c.name]));
 
 /**
  * 校验整份 catalog（纯函数）。
@@ -63,8 +60,7 @@ export function validateCatalog(catalog) {
       continue;
     }
 
-    const requiredFields = ['id', 'name', 'category', 'description', 'description_en', 'owner', 'repo', 'icon', 'platforms', 'identifiers', 'added_at', 'aliases'];
-    for (const field of requiredFields) {
+    for (const field of REQUIRED_FIELDS) {
       if (item[field] === undefined || item[field] === null || item[field] === '') {
         reportError(item, `缺少必填字段 '${field}'`);
       }
@@ -83,11 +79,13 @@ export function validateCatalog(catalog) {
       warnings.push({ id: item.id, msg: `包含未登记字段: ${unknownFields.join(', ')}（如为客户端扩展字段，请同步 FIELD_ORDER）` });
     }
 
-    // 缺失已由 requiredFields 覆盖，此处仅校验类型与非空白。
+    // 缺失已由 REQUIRED_FIELDS 覆盖，此处仅校验类型、非空白与长度。
     for (const field of ['description', 'description_en']) {
       const value = item[field];
       if (value !== undefined && value !== null && value !== '' && (typeof value !== 'string' || !value.trim())) {
         reportError(item, `'${field}' 必须是非空字符串`);
+      } else if (typeof value === 'string' && value.length > MAX_DESCRIPTION) {
+        reportError(item, `'${field}' 超过 ${MAX_DESCRIPTION} 字符（${value.length}）`);
       }
     }
 
@@ -139,6 +137,9 @@ export function validateCatalog(catalog) {
       if (!Array.isArray(item.aliases)) {
         reportError(item, `'aliases' 必须是一个数组`);
       } else {
+        if (item.aliases.length > MAX_ALIASES) {
+          reportError(item, `'aliases' 超过 ${MAX_ALIASES} 个（${item.aliases.length}）`);
+        }
         const seenAliases = new Set([String(item.id ?? '').toLowerCase()]);
         for (const alias of item.aliases) {
           if (typeof alias !== 'string' || !alias.trim()) {
@@ -170,10 +171,34 @@ export function validateCatalog(catalog) {
       }
     }
 
-    if (item.category && !VALID_CATEGORIES.has(item.category)) {
-      warnings.push({ id: item.id, msg: `分类 '${item.category}' 不属于标准分类集合 (${Array.from(VALID_CATEGORIES).join(', ')})` });
+    if (item.category) {
+      if (!VALID_CATEGORIES.has(item.category)) {
+        reportError(item, `分类 '${item.category}' 不属于标准分类集合 (${Array.from(VALID_CATEGORIES).join(', ')})`);
+      } else if (item.category_name !== undefined && item.category_name !== CATEGORY_NAME_BY_KEY.get(item.category)) {
+        reportError(item, `'category_name' 应为 '${CATEGORY_NAME_BY_KEY.get(item.category)}'，实际为 '${item.category_name}'`);
+      }
     }
 
+    if (item.stars !== undefined && (!Number.isInteger(item.stars) || item.stars < 0)) {
+      reportError(item, `'stars' 必须是非负整数`);
+    }
+    if (item.forks !== undefined && (!Number.isInteger(item.forks) || item.forks < 0)) {
+      reportError(item, `'forks' 必须是非负整数`);
+    }
+    if (item.is_verified !== undefined && item.is_verified !== true) {
+      reportError(item, `'is_verified' 必须为 true`);
+    }
+    for (const optArrayField of ['install_dirs', 'search_subdirs', 'publishers']) {
+      if (item[optArrayField] === undefined) continue;
+      if (
+        !Array.isArray(item[optArrayField]) ||
+        item[optArrayField].some((v) => typeof v !== 'string' || !v.trim())
+      ) {
+        reportError(item, `'${optArrayField}' 必须是非空字符串数组`);
+      }
+    }
+
+    const platformSet = new Set();
     if (Array.isArray(item.platforms)) {
       if (item.platforms.length === 0) {
         reportError(item, `'platforms' 列表不能为空`);
@@ -181,6 +206,10 @@ export function validateCatalog(catalog) {
       for (const p of item.platforms) {
         if (!VALID_PLATFORMS.has(p)) {
           reportError(item, `'platforms' 包含无效平台 '${p}' (仅支持: ${Array.from(VALID_PLATFORMS).join(', ')})`);
+        } else if (platformSet.has(p)) {
+          reportError(item, `'platforms' 包含重复平台 '${p}'`);
+        } else {
+          platformSet.add(p);
         }
       }
     } else {
@@ -191,17 +220,36 @@ export function validateCatalog(catalog) {
       for (const [platform, ids] of Object.entries(item.identifiers)) {
         if (!VALID_PLATFORMS.has(platform)) {
           reportError(item, `'identifiers' 包含无效平台键 '${platform}'`);
+          continue;
         }
         if (!Array.isArray(ids)) {
           reportError(item, `'identifiers.${platform}' 必须是一个数组`);
+          continue;
+        }
+        if (ids.length > 0 && platformSet.size > 0 && !platformSet.has(platform)) {
+          reportError(item, `'identifiers.${platform}' 非空，但 '${platform}' 未列在 'platforms' 中`);
+        }
+        const seenExact = new Set();
+        for (const exe of ids) {
+          if (typeof exe !== 'string' || !exe.trim() || exe !== exe.trim()) {
+            reportError(item, `'identifiers.${platform}' 包含无效标识符（必须为无首尾空白的非空字符串）`);
+            continue;
+          }
+          if (seenExact.has(exe)) {
+            reportError(item, `'identifiers.${platform}' 包含重复标识符 '${exe}'`);
+          }
+          seenExact.add(exe);
         }
       }
     } else {
       reportError(item, `'identifiers' 必须是一个平台对象映射`);
     }
 
-    if (item.icon && !/^https?:\/\//.test(item.icon)) {
-      reportError(item, `'icon' 必须是以 http:// 或 https:// 开头的合法 URL`);
+    if (item.icon && !(isValidHttpUrl(item.icon) && item.icon.startsWith('https://'))) {
+      reportError(item, `'icon' 必须是合法的 https:// URL（且不得含未编码空白）`);
+    }
+    if (item.homepage && !isValidHttpUrl(item.homepage)) {
+      reportError(item, `'homepage' 必须是合法的 http:// 或 https:// URL（且不得含未编码空白）`);
     }
   }
 

@@ -128,3 +128,25 @@ test('applyPrApps: 遇到符号链接条目时拒绝并抛错', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('applyPrApps: 拒绝人工 PR 直接修改或重命名 catalog.json', () => {
+  const root = mkTempRoot();
+  try {
+    for (const fileEntry of [
+      { filename: 'catalog.json', status: 'modified' },
+      { filename: 'catalog.json', status: 'added' },
+      { filename: 'apps/a/b.json', previous_filename: 'catalog.json', status: 'renamed' },
+    ]) {
+      assert.throws(
+        () =>
+          applyPrApps(
+            { repo: 'superMC5657/yezi-catalog', prNumber: '1000', headSha: HEAD_SHA, rootDir: root },
+            { exec: () => { throw new Error('should not exec'); }, files: [fileEntry] }
+          ),
+        /不允许在人工 PR 中直接修改 catalog\.json/
+      );
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

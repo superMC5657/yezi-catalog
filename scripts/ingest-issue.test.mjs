@@ -1,14 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   extractPayload,
+  fetchRepoFacts,
+  inheritPlatforms,
   isReputable,
   itemCoord,
   mergeUpdatedItem,
   normalizeItem,
-  reorderCatalogFields,
   toAppItem,
 } from './ingest-issue.mjs';
+import { reorderCatalogFields } from './lib/catalog-shared.mjs';
 
 const FENCE = '```';
 
@@ -62,9 +69,10 @@ test('extractPayload 缺失小节 / 坏 JSON 明确报错', () => {
   assert.throws(() => extractPayload(bodyWith('{ nope ')), /不是合法 JSON/);
 });
 
-test('itemCoord 优先用 id，其次 owner/repo', () => {
+test('itemCoord 优先用显式 owner/repo，其次回退 id', () => {
   assert.equal(itemCoord({ id: 'Owner/Repo' }), 'owner/repo');
   assert.equal(itemCoord({ owner: 'Owner', repo: 'Repo.git' }), 'owner/repo');
+  assert.equal(itemCoord({ id: 'spoofed/other', owner: 'Real', repo: 'App' }), 'real/app');
   assert.equal(itemCoord({ name: 'x' }), null);
 });
 
@@ -274,4 +282,96 @@ test('toAppItem 不把 released_at 写入 apps/ 且不改动原条目', () => {
   const item = { id: 'a/b', default_version: 'v1', released_at: '2026-04-06', added_at: '2026-09-10' };
   assert.deepEqual(toAppItem(item), { id: 'a/b', default_version: 'v1', added_at: '2026-09-10' });
   assert.equal(item.released_at, '2026-04-06');
+});
+
+const payload = (overrides = {}) => ({
+  owner: 'debpalash', repo: 'voicestudio', name: 'VoiceStudio', description: '本地声音克隆工具',
+  description_en: 'Local voice cloning', category: 'media', icon: 'https://example.com/icon.png', ...overrides,
+});
+
+test('normalizeItem 清洗重复标识符与不规范 homepage，避免整个 Issue 校验失败', () => {
+  const normalize = (overrides) => normalizeItem(payload(overrides), '2026-10-21', FACTS);
+  const item = normalize({ platforms: ['windows'], identifiers: { windows: ['A.exe', ' A.exe ', 'B.exe'] } });
+  assert.deepEqual(item.identifiers.windows, ['A.exe', 'B.exe']);
+  assert.equal(normalize({ homepage: 'https://example.com/my app' }).homepage, 'https://example.com/my%20app');
+  assert.equal(normalize({ homepage: 'HTTPS://example.com/x' }).homepage, 'https://example.com/x');
+  assert.equal(normalize({ homepage: 'http://[bad' }).homepage, 'https://voicestudio.sh');
+  assert.equal(normalizeItem(payload({ platforms: ['windows'] }), '2026-10-21').homepage, 'https://github.com/debpalash/voicestudio');
+});
+
+test('normalizeItem 平台只能靠猜时要求人工确认，payload 已提供平台则不受影响', () => {
+  const facts = { ...FACTS, deduced: { ...FACTS.deduced, guessed: true } };
+  const reasonsFor = (overrides) => {
+    const reasons = [];
+    normalizeItem(payload(overrides), '2026-10-21', facts, [], reasons);
+    return reasons;
+  };
+  assert.ok(reasonsFor({}).some((r) => r.includes('无法从 Release 资产识别平台')));
+  assert.deepEqual(reasonsFor({ platforms: ['windows'] }), []);
+});
+
+test('inheritPlatforms 更新时沿用已收录的平台，显式提供时以 payload 为准', () => {
+  const existing = { platforms: ['android'], identifiers: { android: ['org.acme.app'] } };
+  assert.deepEqual(inheritPlatforms({ id: 'a/b' }, existing), { id: 'a/b', ...existing });
+  assert.deepEqual(inheritPlatforms({ platforms: ['windows'] }, existing), { platforms: ['windows'] });
+  assert.deepEqual(inheritPlatforms({ id: 'a/b' }, undefined), { id: 'a/b' });
+});
+
+test('fetchRepoFacts 多产品仓库只取匹配 tag 规则的最新正式版', async () => {
+  const release = (tag_name, published_at, extra = {}) => ({
+    tag_name, published_at, draft: false, prerelease: false, assets: [{ name: 'App.dmg' }], ...extra,
+  });
+  const urls = [];
+  const fetchImpl = async (url) => {
+    urls.push(url);
+    if (!url.includes('/releases')) return Response.json({ name: 'clients' });
+    if (url.endsWith('/latest')) return Response.json(release('v9', '2026-12-01T00:00:00Z'));
+    return Response.json([
+      release('cli-v3', '2026-12-05T00:00:00Z'),
+      release('desktop-v3', '2026-12-04T00:00:00Z', { prerelease: true }),
+      release('desktop-v1', '2026-12-01T00:00:00Z'),
+      release('desktop-v2', '2026-12-02T00:00:00Z'),
+    ]);
+  };
+  const patterned = await fetchRepoFacts('Bitwarden', 'clients', {}, { fetchImpl });
+  assert.equal(patterned.release.tag_name, 'desktop-v2');
+  assert.deepEqual(patterned.deduced.platforms, ['macos']);
+  const plain = await fetchRepoFacts('acme', 'app', {}, { fetchImpl });
+  assert.equal(plain.release.tag_name, 'v9');
+  assert.ok(urls.at(-1).endsWith('/repos/acme/app/releases/latest'));
+});
+
+test('命令行收录以 apps/ 去重，更新时读写同一目录', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ingest-cli-'));
+  try {
+    const file = (name) => path.join(tmp, name);
+    const run = (entry, ...flags) => {
+      fs.writeFileSync(file('issue.md'), bodyWith(JSON.stringify(entry)));
+      const res = spawnSync(process.execPath, [
+        fileURLToPath(new URL('./ingest-issue.mjs', import.meta.url)),
+        '--body-file', file('issue.md'), '--apps', file('apps'), '--catalog', file('catalog.json'),
+        '--out', file('result.json'), '--comment', file('comment.md'), '--no-enrich', '--write', ...flags,
+      ], { encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: file('output.txt') } });
+      assert.equal(res.status, 0, res.stderr);
+      return JSON.parse(fs.readFileSync(file('result.json'), 'utf8'));
+    };
+    const readApp = () => JSON.parse(fs.readFileSync(path.join(tmp, 'apps', 'debpalash', 'voicestudio.json'), 'utf8'));
+    fs.mkdirSync(file('apps'));
+
+    const entry = payload({ platforms: ['android'], identifiers: { android: ['org.acme.voice'] } });
+    assert.equal(run(entry).action, 'add');
+    assert.equal(readApp().id, 'debpalash/voicestudio');
+
+    // 模拟当天已合入 apps/、但 catalog.json 尚未编译的窗口。
+    fs.writeFileSync(file('catalog.json'), '[]\n');
+    assert.equal(run(entry).action, 'duplicate');
+    assert.match(fs.readFileSync(file('comment.md'), 'utf8'), /已收录在 `apps\/` 中/);
+    assert.match(fs.readFileSync(file('output.txt'), 'utf8'), /^action=duplicate$/m);
+
+    assert.equal(run(payload({ description: '更新后的简介' }), '--update').action, 'update');
+    assert.equal(readApp().description, '更新后的简介');
+    assert.deepEqual([readApp().platforms, readApp().identifiers.android], [['android'], ['org.acme.voice']]);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

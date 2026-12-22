@@ -8,24 +8,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { isAppRelPath } from './lib/catalog-shared.mjs';
+import { execCommand } from './lib/exec.mjs';
 
-export const APP_PATH_RE = /^apps\/[a-z0-9-]+\/[a-z0-9._-]+\.json$/;
 const TREE_BLOB_RE = /^100644 blob ([0-9a-f]{40})\t(.+)$/;
 
-function defaultExec(cmd, args, opts = {}) {
-  const res = spawnSync(cmd, args, {
-    cwd: opts.cwd,
-    encoding: opts.encoding ?? 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-    maxBuffer: 32 * 1024 * 1024,
-  });
-  return { status: res.status ?? 1, stdout: res.stdout, stderr: res.stderr };
-}
-
 export function assertSafeAppPath(filePath, rootDir = process.cwd()) {
-  if (typeof filePath !== 'string' || !APP_PATH_RE.test(filePath)) {
+  if (typeof filePath !== 'string' || !filePath.startsWith('apps/') || !isAppRelPath(filePath.slice('apps/'.length))) {
     throw new Error(`apps/ 下仅允许小写 apps/<owner>/<repo>.json 文件，检测到非法路径: ${filePath}`);
   }
   const appsRoot = path.resolve(rootDir, 'apps');
@@ -45,7 +35,7 @@ export function parseBlobTreeLine(line, expectedPath) {
   return match[1];
 }
 
-export function fetchPrFiles(repo, prNumber, exec = defaultExec) {
+export function fetchPrFiles(repo, prNumber, exec = execCommand) {
   const res = exec('gh', ['api', '--paginate', '--slurp', `repos/${repo}/pulls/${prNumber}/files`]);
   if (res.status !== 0) {
     throw new Error(`读取 PR #${prNumber} 文件列表失败: ${(res.stderr || res.stdout || '').trim()}`);
@@ -68,7 +58,7 @@ export function applyPrApps({ repo, prNumber, headSha, rootDir = process.cwd() }
     throw new Error(`非法 head SHA: ${headSha}`);
   }
 
-  const exec = deps.exec || defaultExec;
+  const exec = deps.exec || execCommand;
   const files = deps.files ?? fetchPrFiles(repo, prNumber, exec);
   const applied = [];
   const removed = [];
@@ -97,6 +87,9 @@ export function applyPrApps({ repo, prNumber, headSha, rootDir = process.cwd() }
 
   for (const entry of files) {
     if (!entry || typeof entry !== 'object') continue;
+    if (entry.filename === 'catalog.json' || entry.previous_filename === 'catalog.json') {
+      throw new Error('不允许在人工 PR 中直接修改 catalog.json，请仅修改 apps/<owner>/<repo>.json（catalog.json 由每日构建自动编译）');
+    }
     if (entry.status === 'renamed' && typeof entry.previous_filename === 'string' && entry.previous_filename.startsWith('apps/')) {
       removeFile(entry.previous_filename);
     }

@@ -86,3 +86,40 @@ test('released_at 可省略；存在时须为合法日期且位于 default_versi
   assert.ok(validateCatalog([{ ...ordered, released_at: '2026/12/21' }]).errors.some((e) => e.msg.includes('released_at')));
   assert.ok(validateCatalog([makeItem({ released_at: '2026-12-21' })]).errors.some((e) => e.msg.includes('字段顺序不符')));
 });
+
+test('收紧校验：非法分类、category_name 错配、重复平台、越权标识符与含空格 URL 均报错', () => {
+  assert.ok(validateCatalog([makeItem({ category: 'unknown' })]).errors.some((e) => e.msg.includes('标准分类集合')));
+  assert.ok(validateCatalog([makeItem({ category_name: '网络工具' })]).errors.some((e) => e.msg.includes('category_name')));
+  assert.ok(validateCatalog([makeItem({ platforms: ['windows', 'windows'] })]).errors.some((e) => e.msg.includes('重复平台')));
+  assert.ok(
+    validateCatalog([makeItem({ identifiers: { windows: ['demo.exe'], macos: ['Demo.app'] } })]).errors.some((e) =>
+      e.msg.includes('未列在')
+    )
+  );
+  assert.ok(
+    validateCatalog([makeItem({ identifiers: { windows: ['demo.exe', 'demo.exe'] } })]).errors.some((e) =>
+      e.msg.includes('重复标识符')
+    )
+  );
+  assert.ok(validateCatalog([makeItem({ icon: 'https://example.com/my icon.png' })]).errors.some((e) => e.msg.includes('icon')));
+  assert.ok(validateCatalog([makeItem({ icon: 'http://example.com/icon.png' })]).errors.some((e) => e.msg.includes('https://')));
+  assert.ok(validateCatalog([makeItem({ is_verified: false })]).errors.some((e) => e.msg.includes('is_verified')));
+  assert.ok(validateCatalog([makeItem({ homepage: 'not-a-url' })]).errors.some((e) => e.msg.includes('homepage')));
+  assert.ok(validateCatalog([makeItem({ stars: -1 })]).errors.some((e) => e.msg.includes('stars')));
+});
+
+test('简介与别名不得超过文档规定的上限', () => {
+  const errorsOf = (overrides) => validateCatalog([makeItem(overrides)]).errors.map((e) => e.msg);
+  const aliases = (n) => Array.from({ length: n }, (_, i) => `alias-${i}`);
+  assert.deepEqual(errorsOf({ description: '长'.repeat(500), aliases: aliases(20) }), []);
+  assert.ok(errorsOf({ description: '长'.repeat(501) }).some((m) => m.includes('超过 500 字符')));
+  assert.ok(errorsOf({ description_en: 'x'.repeat(501) }).some((m) => m.includes('超过 500 字符')));
+  assert.ok(errorsOf({ aliases: aliases(21) }).some((m) => m.includes('超过 20 个')));
+});
+
+test('除可选字段外都必填', () => {
+  for (const field of ['category_name', 'license', 'stars', 'is_verified', 'homepage']) {
+    const { [field]: _omitted, ...item } = makeItem();
+    assert.ok(validateCatalog([item]).errors.some((e) => e.msg.includes(`缺少必填字段 '${field}'`)), field);
+  }
+});

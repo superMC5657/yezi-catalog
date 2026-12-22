@@ -44,10 +44,12 @@ test('applyRepoData 成对更新版本与发布日期，不覆盖静态字段', 
   assert.equal(item.description_en, 'Demo');
 });
 
-test('applyRepoData 仅在缺失时兜底协议与英文简介', () => {
+test('applyRepoData 绝不改写 apps/ 静态字段（license / description_en），避免与每日 build-catalog 冲突', () => {
   const item = applyRepoData(makeItem(1, { license: 'Unknown', description_en: '' }), makeRepo());
-  assert.equal(item.license, 'MIT');
-  assert.equal(item.description_en, 'Upstream');
+  assert.equal(item.license, 'Unknown');
+  assert.equal(item.description_en, '');
+  assert.equal(item.stars, 10);
+  assert.equal(item.default_version, 'v2');
 });
 
 test('applyRepoData 无正式 Release 时只保留默认版本；新版本缺发布时间时不沿用旧日期', () => {
@@ -131,14 +133,15 @@ test('refreshCatalog 分批请求，失败批次保留原数据，限流后停�
   assert.equal(catalog[BATCH_SIZE * 2].default_version, 'v1');
 });
 
-test('多产品仓库只取匹配 tag 规则的最新正式版，其余仓库取 latest', () => {
+test('多产品仓库只取匹配 tag 规则且 publishedAt 最新的正式版，其余仓库取 latest', () => {
   const mullvad = { owner: 'mullvad', repo: 'mullvadvpn-app', default_version: 'android/2026.12', released_at: '2026-01-01' };
   const release = (tagName, extra = {}) => ({ tagName, publishedAt: '2026-12-01T00:00:00Z', isDraft: false, isPrerelease: false, ...extra });
   const repo = makeRepo({
     latestRelease: release('android/2026.14'),
     releases: { nodes: [
       release('android/2026.14'), release('2026.8', { isDraft: true }), release('2026.7-beta1', { isPrerelease: true }),
-      release('2026.6'), release('2026.5'),
+      release('2026.5', { publishedAt: '2026-11-15T00:00:00Z' }),
+      release('2026.6', { publishedAt: '2026-12-10T00:00:00Z' }),
     ] },
   });
   assert.equal(pickRelease(mullvad, repo).tagName, '2026.6');
