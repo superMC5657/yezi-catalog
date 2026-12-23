@@ -1,0 +1,28 @@
+{
+  "id": "yekz/dsh-pocket-app",
+  "name": "DSH Pocket",
+  "owner": "yekz",
+  "repo": "dsh-pocket-app",
+  "icon": "https://raw.githubusercontent.com/yekz/dsh-pocket-app/main/app/src-tauri/icons/icon.png",
+  "icon_bg": "linear-gradient(135deg, #2563eb, #1d4ed8)",
+  "description": "DeepSeek Harness（DSH）的手机与桌面远程客户端：安卓原生壳和桌面端看会话、发消息、点审批、管文件、多机地址簿，内网优先，无需公网 IP。",
+  "description_en": "Remote client for DeepSeek Harness (DSH) on Android and desktop: follow sessions, send messages, approve tool calls, and manage files, with a multi-computer address book and LAN-first routing. No public IP required.",
+  "category": "dev",
+  "category_name": "开发编程",
+  "aliases": ["DSH Pocket", "dsh-pocket", "dshpocket", "DSH 手机端", "DeepSeek Harness 客户端"],
+  "default_version": "app-v4.0.30",
+  "added_at": "2026-12-23",
+  "license": "LicenseRef-MITNC-1.0",
+  "stars": 1,
+  "forks": 0,
+  "is_verified": true,
+  "homepage": "https://github.com/yekz/dsh-pocket-app",
+  "platforms": ["windows", "macos", "android"],
+  "identifiers": {
+    "windows": ["dsh-pocket-app.exe"],
+    "linux": [],
+    "macos": ["DSH Pocket.app"],
+    "android": ["com.yekz.dshpocket"],
+    "ios": []
+  }
+}
