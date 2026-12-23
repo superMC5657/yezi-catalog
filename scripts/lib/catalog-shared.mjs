@@ -43,6 +43,9 @@ export const VALID_CATEGORIES = new Set(CATEGORIES.map((c) => c.key));
 export const MAX_DESCRIPTION = 500;
 export const MAX_ALIASES = 20;
 
+export const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
+export const isValidCount = (value) => Number.isInteger(value) && value >= 0;
+
 // catalog.json 磁盘字段顺序（与 Rust CatalogItem 的序列化顺序对齐）。
 export const FIELD_ORDER = [
   'id', 'name', 'owner', 'repo', 'icon', 'icon_bg',
@@ -98,6 +101,12 @@ export const RELEASE_TAG_PATTERNS = {
   'ranchero-software/netnewswire': /^mac-/, // 排除 iOS-*
   'rssnext/folo': /^desktop\/v\d/, // 排除 mobile/v*
 };
+
+/** 注册了多产品规则的仓库必须指定对应产品的 tag，不能使用仓库级 latest。 */
+export function isValidAppVersion(id, version) {
+  const pattern = Object.hasOwn(RELEASE_TAG_PATTERNS, id) && RELEASE_TAG_PATTERNS[id];
+  return isNonEmptyString(version) && (!pattern || pattern.test(version));
+}
 
 /**
  * 从 { tagName, publishedAt, isDraft, isPrerelease } 列表中选出匹配 tag 规则、发布时间最新的正式版；

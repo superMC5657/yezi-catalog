@@ -36,6 +36,8 @@ import {
   formatAppJson,
   formatCatalogJson,
   guessCategory,
+  isNonEmptyString,
+  isValidAppVersion,
   isValidHttpUrl,
   pickLatestMatching,
   probeRepoLogo,
@@ -44,7 +46,7 @@ import {
   todayAddedAt,
 } from './lib/catalog-shared.mjs';
 import { setOutputs } from './lib/github-actions.mjs';
-import { apiGet, digestIssueBody } from './lib/github-api.mjs';
+import { apiGet, digestIssueBody, hasUpdateLabel } from './lib/github-api.mjs';
 import { inspectImage } from './lib/icon-check.mjs';
 import { buildCatalogFromApps, loadExistingCatalogMap } from './build-catalog.mjs';
 import { validateCatalog } from './validate-catalog.mjs';
@@ -335,8 +337,15 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
   }
 
   const apiVersion = release && typeof release.tag_name === 'string' ? release.tag_name.trim() : '';
-  if (!item.default_version || item.default_version === 'latest') {
-    item.default_version = apiVersion || item.default_version || 'latest';
+  if (apiVersion) {
+    item.default_version = apiVersion;
+  } else if (RELEASE_TAG_PATTERNS[item.id] && !isValidAppVersion(item.id, item.default_version)) {
+    if (!isValidAppVersion(item.id, facts.existingVersion)) {
+      throw new Error('未找到符合该应用 Release tag 规则的版本，请提供对应产品的 default_version');
+    }
+    item.default_version = facts.existingVersion;
+  } else if (!item.default_version) {
+    item.default_version = 'latest';
   }
   if (item.default_version === 'latest') warnings.push('default_version 仍为 latest，等待 refresh 脚本刷新');
 
@@ -434,14 +443,19 @@ export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
   return { repo, release, deduced };
 }
 
-/** 更新时 payload 未提供平台，则沿用已收录的平台与标识符，不用推断结果覆盖人工核对过的数据。 */
+/** 更新时只用有效输入覆盖已核对的标识符，空数组是客户端占位值。 */
 export function inheritPlatforms(raw, existing) {
-  if (!existing || (Array.isArray(raw.platforms) && raw.platforms.length > 0)) return raw;
-  return {
-    ...raw,
-    platforms: existing.platforms,
-    identifiers: { ...existing.identifiers, ...raw.identifiers },
-  };
+  if (!existing) return raw;
+  const platforms = Array.isArray(raw.platforms) && raw.platforms.some((p) => VALID_PLATFORMS.has(p))
+    ? raw.platforms : existing.platforms;
+  const identifiers = { ...raw.identifiers };
+  for (const platform of platforms) {
+    const ids = identifiers[platform];
+    if (existing.identifiers?.[platform]?.length && !(Array.isArray(ids) && ids.some(isNonEmptyString))) {
+      identifiers[platform] = existing.identifiers[platform];
+    }
+  }
+  return { ...raw, platforms, identifiers };
 }
 
 async function prepareItem(raw, ctx) {
@@ -492,7 +506,7 @@ async function prepareItem(raw, ctx) {
     }
   }
 
-  const item = normalizeItem({ ...raw, icon }, ctx.today, facts, warnings, reasons);
+  const item = normalizeItem({ ...raw, icon }, ctx.today, { ...facts, existingVersion: ctx.existingVersion }, warnings, reasons);
   const repoMeta = ctx.enrich
     ? {
       stars: facts.repo.stargazers_count,
@@ -665,7 +679,7 @@ async function main() {
     return;
   }
 
-  if ((issue.labels || []).some((label) => (label.name ?? label) === 'update')) args.update = true;
+  if (hasUpdateLabel(issue)) args.update = true;
 
   const catalogPath = path.resolve(args.catalog);
   const appsDir = path.resolve(args.apps);
@@ -730,7 +744,9 @@ async function main() {
     }
 
     try {
-      const prepared = await prepareItem(inheritPlatforms(raw, existing), { enrich: args.enrich, headers, today });
+      const prepared = await prepareItem(inheritPlatforms(raw, existing), {
+        enrich: args.enrich, headers, today, existingVersion: existing?.default_version,
+      });
       warnings.push(...prepared.warnings);
       reasons.push(...prepared.reasons);
 
@@ -754,6 +770,7 @@ async function main() {
     author: issue.user?.login || null,
     authorAssociation: issue.author_association || null,
     bodyDigest: digestIssueBody(issue.body),
+    update: args.update,
     ids: [],
     needsReview: reasons.length > 0,
     reputationOk: repoMetas.length > 0 && repoMetas.every(isReputable),

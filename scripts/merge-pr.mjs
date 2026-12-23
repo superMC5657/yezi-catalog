@@ -4,17 +4,19 @@
 // - direct：只做直接合并，门禁未通过（BLOCKED / BEHIND）或不可合并（DIRTY / DRAFT）时失败。
 // 两种模式都不会绕过 ruleset 强行合并。结果写入 GITHUB_OUTPUT：merge_status / merge_state / merged。
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execCommand } from './lib/exec.mjs';
 import { annotate, setOutputs } from './lib/github-actions.mjs';
+import { evaluateSubmission } from './decide-merge.mjs';
 
 const MAX_POLLS = 6;
 const POLL_MS = 3000;
 const BLOCKED_RETRIES = 2;
 const WAIT_POLLS = 30;
 const WAIT_MS = 10_000;
-const DIRECT_REFUSED_STATES = new Set(['BLOCKED', 'BEHIND', 'DIRTY', 'DRAFT']);
+const DIRECT_ALLOWED_STATES = new Set(['CLEAN', 'UNSTABLE']);
 
 const mergeResult = (status, prState, mergeStateStatus, reason) => ({
   status,
@@ -53,13 +55,31 @@ function mergeArgs(pr, repo, { auto = false, headSha = '' }) {
   return args;
 }
 
-function directMerge(execGh, opts, mergeState) {
+// 每次读取状态都先核对 head，包括已经合并、命令失败后的复查与等待期间。
+function snapshotResult(opts, snap) {
+  if (!snap.ok) return mergeResult('failed', 'UNKNOWN', 'UNKNOWN', snap.error);
+  if (opts.headSha && snap.headRefOid !== opts.headSha) {
+    return mergeResult('failed', snap.state, snap.mergeStateStatus, `head SHA mismatch (${snap.headRefOid})`);
+  }
+  if (snap.state === 'MERGED') return mergeResult('merged', 'MERGED', snap.mergeStateStatus, 'confirmed merged');
+  if (snap.state !== 'OPEN') return mergeResult('failed', snap.state, snap.mergeStateStatus, `PR state=${snap.state}`);
+  return null;
+}
+
+function directMerge(execGh, opts, mergeState, allowAuto = false) {
   const res = execGh(mergeArgs(opts.pr, opts.repo, { headSha: opts.headSha }));
-  if (res.status === 0) return mergeResult('merged', 'MERGED', mergeState, `direct merge (${mergeState})`);
   const err = (res.stderr || res.stdout || 'gh pr merge failed').trim();
-  if (/already merged/i.test(err)) {
+  if (res.status === 0 || /already merged/i.test(err)) {
+    return snapshotResult(opts, viewPr(execGh, opts.pr, opts.repo))
+      ?? mergeResult('failed', 'OPEN', mergeState, 'merge not confirmed');
+  }
+  if (allowAuto) {
     const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'already merged');
+    const confirmed = snapshotResult(opts, post);
+    if (confirmed) return confirmed;
+    if (post.mergeStateStatus === 'BLOCKED' || post.mergeStateStatus === 'BEHIND') {
+      return autoMerge(execGh, opts, post);
+    }
   }
   return mergeResult('failed', 'OPEN', mergeState, `direct merge failed: ${err}`);
 }
@@ -67,25 +87,20 @@ function directMerge(execGh, opts, mergeState) {
 function autoMerge(execGh, opts, snap) {
   if (snap.autoMergeEnabled) return mergeResult('auto_merge_enabled', snap.state, snap.mergeStateStatus, 'auto-merge already enabled');
   const res = execGh(mergeArgs(opts.pr, opts.repo, { auto: true, headSha: opts.headSha }));
-  if (res.status === 0) {
-    const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'merged via auto-merge');
-    return mergeResult('auto_merge_enabled', post.ok ? post.state : 'OPEN', post.ok ? post.mergeStateStatus : snap.mergeStateStatus, 'auto-merge enabled');
-  }
   const err = (res.stderr || res.stdout || 'gh pr merge --auto failed').trim();
-  if (/already merged/i.test(err)) {
+  if (res.status === 0 || /already merged|in clean status/i.test(err)) {
     const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'already merged');
-  }
-  if (/in clean status/i.test(err)) {
-    const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'merged before fallback');
-    if (post.ok && post.state === 'OPEN' && post.mergeStateStatus === 'CLEAN') return directMerge(execGh, opts, 'CLEAN');
+    const result = snapshotResult(opts, post);
+    if (result) return result;
+    if (res.status === 0 || post.autoMergeEnabled) {
+      return mergeResult('auto_merge_enabled', post.state, post.mergeStateStatus, 'auto-merge enabled');
+    }
+    if (/in clean status/i.test(err) && post.mergeStateStatus === 'CLEAN') return directMerge(execGh, opts, 'CLEAN');
   }
   return mergeResult('failed', snap.state, snap.mergeStateStatus, `auto-merge failed: ${err}`);
 }
 
-async function attemptMerge(opts, execGh, sleep) {
+async function attemptMerge(opts, execGh, sleep, verifySubmission) {
   const maxPolls = opts.maxPolls ?? MAX_POLLS;
   const pollMs = opts.pollIntervalMs ?? POLL_MS;
 
@@ -106,29 +121,21 @@ async function attemptMerge(opts, execGh, sleep) {
     break;
   }
 
-  if (!snap.ok) return mergeResult('failed', 'UNKNOWN', 'UNKNOWN', snap.error);
-  if (snap.state === 'MERGED') return mergeResult('merged', 'MERGED', snap.mergeStateStatus, 'already merged');
-  if (snap.state !== 'OPEN') return mergeResult('failed', snap.state, snap.mergeStateStatus, `PR state=${snap.state}`);
-  if (opts.headSha && snap.headRefOid !== opts.headSha) {
-    return mergeResult('failed', snap.state, snap.mergeStateStatus, `head SHA mismatch (${snap.headRefOid})`);
+  const result = snapshotResult(opts, snap);
+  if (result) return result;
+  // GitHub 可能长时间返回 UNKNOWN / BLOCKED。轮询结束后再次核对正文和批准。
+  if (opts.submission) {
+    const { approval, canMerge } = await verifySubmission(opts.repo, opts.submission.issue, opts.submission, opts.policy);
+    if (!canMerge) return mergeResult('superseded', snap.state, snap.mergeStateStatus, `approval=${approval}`);
   }
   if (opts.mode === 'direct') {
-    if (DIRECT_REFUSED_STATES.has(snap.mergeStateStatus)) {
+    if (!DIRECT_ALLOWED_STATES.has(snap.mergeStateStatus)) {
       return mergeResult('failed', snap.state, snap.mergeStateStatus, `unsafe mergeStateStatus=${snap.mergeStateStatus}`);
     }
     return directMerge(execGh, opts, snap.mergeStateStatus);
   }
 
-  if (snap.mergeStateStatus === 'CLEAN') {
-    const res = directMerge(execGh, opts, 'CLEAN');
-    if (res.merged) return res;
-    const post = viewPr(execGh, opts.pr, opts.repo);
-    if (post.ok && post.state === 'MERGED') return mergeResult('merged', 'MERGED', post.mergeStateStatus, 'merged concurrently');
-    if (post.ok && post.state === 'OPEN' && (post.mergeStateStatus === 'BLOCKED' || post.mergeStateStatus === 'BEHIND')) {
-      return autoMerge(execGh, opts, post);
-    }
-    return res;
-  }
+  if (snap.mergeStateStatus === 'CLEAN') return directMerge(execGh, opts, 'CLEAN', true);
   if (snap.mergeStateStatus === 'BLOCKED' || snap.mergeStateStatus === 'BEHIND') return autoMerge(execGh, opts, snap);
   return mergeResult('failed', snap.state, snap.mergeStateStatus, `unsafe mergeStateStatus=${snap.mergeStateStatus}`);
 }
@@ -138,9 +145,9 @@ async function waitUntilMerged(opts, execGh, sleep, pending) {
   for (let i = 0; i < (opts.waitPolls ?? WAIT_POLLS); i += 1) {
     await sleep(opts.waitIntervalMs ?? WAIT_MS);
     const snap = viewPr(execGh, opts.pr, opts.repo);
-    if (!snap.ok || snap.state === 'OPEN') continue;
-    if (snap.state === 'MERGED') return mergeResult('merged', 'MERGED', snap.mergeStateStatus, 'merged via auto-merge');
-    return mergeResult('failed', snap.state, snap.mergeStateStatus, `PR state=${snap.state}`);
+    if (!snap.ok) continue;
+    const result = snapshotResult(opts, snap);
+    if (result) return result;
   }
   return pending;
 }
@@ -153,7 +160,7 @@ async function waitUntilMerged(opts, execGh, sleep, pending) {
 export async function mergePr(opts, deps = {}) {
   const execGh = deps.execGh || defaultExecGh;
   const sleep = deps.sleep || defaultSleep;
-  let result = await attemptMerge(opts, execGh, sleep);
+  let result = await attemptMerge(opts, execGh, sleep, deps.verifySubmission ?? evaluateSubmission);
   if (opts.requireMerged && result.status === 'auto_merge_enabled') {
     result = await waitUntilMerged(opts, execGh, sleep, result);
   }
@@ -175,11 +182,13 @@ async function main(argv) {
     headSha: get('--head-sha'),
     deleteBranch: get('--delete-branch'),
     requireMerged: argv.includes('--require-merged'),
+    submission: get('--submission') ? JSON.parse(fs.readFileSync(get('--submission'), 'utf8')) : null,
+    policy: get('--policy', 'manual'),
   };
   if (!opts.pr || !opts.repo || (opts.mode !== 'native' && opts.mode !== 'direct')) {
     throw new Error(
       '用法: node scripts/merge-pr.mjs --pr <url|num> --repo <owner/repo> --mode <native|direct> '
-        + '[--head-sha <sha>] [--delete-branch <branch>] [--require-merged]'
+        + '[--head-sha <sha>] [--delete-branch <branch>] [--require-merged] [--submission <json> --policy <policy>]'
     );
   }
   const result = await mergePr(opts);

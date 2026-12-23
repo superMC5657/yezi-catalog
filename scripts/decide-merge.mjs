@@ -9,7 +9,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execCommand } from './lib/exec.mjs';
 import { setOutputs } from './lib/github-actions.mjs';
-import { digestIssueBody } from './lib/github-api.mjs';
+import { digestIssueBody, hasUpdateLabel, matchesSubmission } from './lib/github-api.mjs';
+import { disableSubmissionAutoMerge, invalidateSubmissionStatus } from './publish-submission.mjs';
 
 const APPROVAL_LABEL = 'auto-merge';
 const TRUSTED_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
@@ -28,8 +29,9 @@ const ISSUE_QUERY = `query($owner: String!, $name: String!, $number: Int!) {
   }
 }`;
 
-/** 批准状态：none 没有标签；stale 标签早于最近一次编辑，或正文与收录时不同；current 有效。 */
+/** 先判断本轮任务是否过期，避免旧任务撤销新正文的批准或按其他策略合并。 */
 export function checkApproval(issue, ingestedDigest) {
+  if (digestIssueBody(issue.body) !== ingestedDigest) return 'superseded';
   if (!issue.labels.nodes.some((label) => label.name === APPROVAL_LABEL)) return 'none';
   const labeledTimes = issue.timelineItems.nodes
     .filter((event) => event?.label?.name === APPROVAL_LABEL)
@@ -37,18 +39,34 @@ export function checkApproval(issue, ingestedDigest) {
   // 查不到贴标签的时间就无法证明批准有效，按失效处理。
   if (labeledTimes.length === 0) return 'stale';
   const editedAt = issue.lastEditedAt ? Date.parse(issue.lastEditedAt) : -Infinity;
-  const isCurrent = Math.max(...labeledTimes) > editedAt && digestIssueBody(issue.body) === ingestedDigest;
-  return isCurrent ? 'current' : 'stale';
+  return Math.max(...labeledTimes) > editedAt ? 'current' : 'stale';
 }
 
 /** 有效批准直接放行；否则按 AUTO_MERGE_POLICY 判定，needs-review 一律不自动合并。 */
 export function decideMerge({ approval, policy, needsReview, authorAssociation, reputationOk }) {
+  if (approval === 'superseded') return false;
   if (approval === 'current') return true;
   if (needsReview !== false) return false;
   const trusted = TRUSTED_ASSOCIATIONS.has(authorAssociation);
   if (policy === 'trusted') return trusted;
   if (policy === 'all') return trusted || reputationOk === true;
   return false;
+}
+
+/** 在解析正文之前处理编辑，即使 payload 被删除、损坏或不再产生 PR 也要执行。 */
+export async function invalidateApproval(repo, number, deps = {}) {
+  const exec = deps.exec ?? execCommand;
+  const pr = disableSubmissionAutoMerge({ repo, issue: number }, { exec });
+  // 只依据实时正文和最近一次贴标签时间，不能依据排队时的旧事件移除新批准。
+  const issue = await fetchIssue(repo, number, deps);
+  const liveDigest = digestIssueBody(issue.body);
+  invalidateSubmissionStatus(repo, number, pr, { bodyDigest: liveDigest, update: hasUpdateLabel(issue) }, deps);
+  const approval = checkApproval(issue, liveDigest);
+  if (approval === 'stale') {
+    const res = exec('gh', ['issue', 'edit', String(number), '--repo', repo, '--remove-label', APPROVAL_LABEL]);
+    if (res.status !== 0) throw new Error(`移除过期批准失败: ${res.stderr || res.stdout}`);
+  }
+  return approval;
 }
 
 export async function fetchIssue(repo, number, { exec = execCommand, retryDelayMs = 2000 } = {}) {
@@ -68,16 +86,26 @@ export async function fetchIssue(repo, number, { exec = execCommand, retryDelayM
   throw new Error(`读取 Issue #${number} 的批准状态失败: ${error}`);
 }
 
+export async function evaluateSubmission(repo, number, result, policy, deps) {
+  const issue = await fetchIssue(repo, number, deps);
+  const approval = matchesSubmission(issue, result) ? checkApproval(issue, result.bodyDigest) : 'superseded';
+  return { approval, canMerge: decideMerge({ ...result, approval, policy }) };
+}
+
 async function main(argv) {
   const get = (flag) => argv[argv.indexOf(flag) + 1];
+  if (argv.includes('--invalidate') && argv.includes('--issue') && /^\d+$/.test(get('--issue')) && argv.includes('--repo')) {
+    const approval = await invalidateApproval(get('--repo'), get('--issue'), { updateChanged: argv.includes('--update-changed') });
+    setOutputs({ removed: approval === 'stale' });
+    return;
+  }
   for (const flag of ['--issue', '--repo', '--result', '--policy']) {
     if (!argv.includes(flag) || !get(flag)) {
       throw new Error('用法: node scripts/decide-merge.mjs --issue <n> --repo <owner/repo> --result <result.json> --policy <manual|trusted|all>');
     }
   }
   const result = JSON.parse(fs.readFileSync(get('--result'), 'utf8'));
-  const approval = checkApproval(await fetchIssue(get('--repo'), get('--issue')), result.bodyDigest);
-  const canMerge = decideMerge({ ...result, approval, policy: get('--policy') });
+  const { approval, canMerge } = await evaluateSubmission(get('--repo'), get('--issue'), result, get('--policy'));
   console.log(`approval=${approval} policy=${get('--policy')} needsReview=${result.needsReview} -> can_merge=${canMerge}`);
   setOutputs({ can_merge: canMerge, approval });
 }

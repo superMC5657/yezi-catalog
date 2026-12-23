@@ -313,8 +313,17 @@ test('normalizeItem 平台只能靠猜时要求人工确认，payload 已提供�
 test('inheritPlatforms 更新时沿用已收录的平台，显式提供时以 payload 为准', () => {
   const existing = { platforms: ['android'], identifiers: { android: ['org.acme.app'] } };
   assert.deepEqual(inheritPlatforms({ id: 'a/b' }, existing), { id: 'a/b', ...existing });
-  assert.deepEqual(inheritPlatforms({ platforms: ['windows'] }, existing), { platforms: ['windows'] });
+  assert.deepEqual(inheritPlatforms({ platforms: ['windows'] }, existing), { platforms: ['windows'], identifiers: {} });
   assert.deepEqual(inheritPlatforms({ id: 'a/b' }, undefined), { id: 'a/b' });
+});
+
+test('更新时空标识符不覆盖已有值，有效输入仍可修正已有值', () => {
+  const existing = { platforms: ['macos'], identifiers: { macos: ['Real.app'] } };
+  for (const macos of [[], ['   ', 42], null, undefined, ['New.app']]) {
+    const raw = inheritPlatforms(payload({ identifiers: { macos } }), existing);
+    const item = normalizeItem(raw, '2026-10-21', FACTS);
+    assert.deepEqual(item.identifiers.macos, macos?.[0] === 'New.app' ? ['New.app'] : ['Real.app']);
+  }
 });
 
 test('fetchRepoFacts 多产品仓库只取匹配 tag 规则的最新正式版', async () => {
@@ -336,6 +345,11 @@ test('fetchRepoFacts 多产品仓库只取匹配 tag 规则的最新正式版', 
   const patterned = await fetchRepoFacts('Bitwarden', 'clients', {}, { fetchImpl });
   assert.equal(patterned.release.tag_name, 'desktop-v2');
   assert.deepEqual(patterned.deduced.platforms, ['macos']);
+  const raw = payload({ owner: 'Bitwarden', repo: 'clients', default_version: 'cli-v4' });
+  assert.equal(normalizeItem(raw, '2026-12-05', patterned).default_version, 'desktop-v2');
+  const missing = { ...patterned, release: null };
+  assert.throws(() => normalizeItem(raw, '2026-12-05', missing), /default_version/);
+  assert.equal(normalizeItem(raw, '2026-12-05', { ...missing, existingVersion: 'desktop-v1' }).default_version, 'desktop-v1');
   const plain = await fetchRepoFacts('acme', 'app', {}, { fetchImpl });
   assert.equal(plain.release.tag_name, 'v9');
   assert.ok(urls.at(-1).endsWith('/repos/acme/app/releases/latest'));

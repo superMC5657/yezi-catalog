@@ -79,10 +79,11 @@ jobs:
 
           same_repo=$(printf '%s' "$pr_json" | jq -r '.head.repo.full_name == .base.repo.full_name')
           head_ref=$(printf '%s' "$pr_json" | jq -r '.head.ref')
-          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && [ "$same_repo" = "true" ] && [[ "$head_ref" == catalog/issue-* ]]; then
+          if [ "$same_repo" = "true" ] && [[ "$head_ref" == catalog/issue-* ]]; then
+            echo "issue_branch=true" >> "$GITHUB_OUTPUT"
             gate_state=$(gh api "repos/$REPO/commits/$head_sha/status" \
               --jq '[.statuses[] | select(.context == "catalog-ingest") | .state][0] // ""')
-            if [ "$gate_state" = "success" ]; then
+            if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && [ "$gate_state" = "success" ]; then
               echo "PR #$PR_NUMBER head $head_sha 已由收录流程校验，跳过。"
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -133,8 +134,10 @@ jobs:
             exit 0
           fi
 
-          node scripts/build-catalog.mjs
-          echo "code=$?" >> "$GITHUB_OUTPUT"
+          # runner 默认启用 bash -e，先保留退出码，让后续步骤有机会回写失败状态。
+          code=0
+          node scripts/build-catalog.mjs || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
 
       - name: Post success status
         if: >-
@@ -142,9 +145,19 @@ jobs:
           steps.validate.outputs.stale != 'true' &&
           steps.validate.outputs.code == '0'
         env:
+          ISSUE_BRANCH: ${{ steps.meta.outputs.issue_branch }}
           HEAD_SHA: ${{ steps.meta.outputs.head_sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          # 手动补跑或重新打开 PR 只能证明格式正确，不能让已过期的投稿重新变绿。
+          if [ "$ISSUE_BRANCH" = "true" ]; then
+            stale=$(gh api "repos/$REPO/commits/$HEAD_SHA/statuses?per_page=100" \
+              --jq 'any(.[]; .context == "catalog-ingest" and .state == "failure" and (.description == "Issue body changed; waiting for a new submission" or .description == "Issue submission changed; waiting for a new submission"))')
+            if [ "$stale" = "true" ]; then
+              echo "::error::Issue 正文或 update 标签已变动，请重新收录或推送人工修正。"
+              exit 1
+            fi
+          fi
           gh api -X POST "repos/$REPO/statuses/$HEAD_SHA" \
             -f state=success \
             -f context=catalog-ingest \

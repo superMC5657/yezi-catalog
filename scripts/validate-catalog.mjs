@@ -19,6 +19,9 @@ import {
   OPTIONAL_FIELDS,
   VALID_CATEGORIES,
   VALID_PLATFORMS,
+  isNonEmptyString,
+  isValidAppVersion,
+  isValidCount,
   isValidHttpUrl,
 } from './lib/catalog-shared.mjs';
 
@@ -32,6 +35,10 @@ const catalogPath = process.env.CATALOG_PATH
 
 const KNOWN_FIELDS = new Set(FIELD_ORDER);
 const REQUIRED_FIELDS = FIELD_ORDER.filter((field) => !OPTIONAL_FIELDS.has(field));
+const STRING_FIELDS = new Set([
+  'id', 'name', 'owner', 'repo', 'icon', 'icon_bg', 'category', 'category_name',
+  'default_version', 'license', 'homepage',
+]);
 const CATEGORY_NAME_BY_KEY = new Map(CATEGORIES.map((c) => [c.key, c.name]));
 
 /**
@@ -63,6 +70,8 @@ export function validateCatalog(catalog) {
     for (const field of REQUIRED_FIELDS) {
       if (item[field] === undefined || item[field] === null || item[field] === '') {
         reportError(item, `缺少必填字段 '${field}'`);
+      } else if (STRING_FIELDS.has(field) && !isNonEmptyString(item[field])) {
+        reportError(item, `'${field}' 必须是非空字符串`);
       }
     }
 
@@ -155,7 +164,10 @@ export function validateCatalog(catalog) {
       }
     }
 
-    if (item.id) {
+    if (isNonEmptyString(item.id)) {
+      if (isNonEmptyString(item.default_version) && !isValidAppVersion(item.id, item.default_version)) {
+        reportError(item, `'default_version' 不符合该应用的 Release tag 规则（${item.default_version}）`);
+      }
       if (seenIds.has(item.id.toLowerCase())) {
         reportError(item, `应用 ID '${item.id}' 重复出现`);
       }
@@ -163,7 +175,7 @@ export function validateCatalog(catalog) {
       if (!/^[a-z0-9-]+\/[a-z0-9._-]+$/.test(item.id)) {
         reportError(item, `ID '${item.id}' 格式不合法 (必须为小写 owner/repo)`);
       }
-      if (item.owner && item.repo) {
+      if (isNonEmptyString(item.owner) && isNonEmptyString(item.repo)) {
         const canonical = `${item.owner}/${item.repo}`.toLowerCase();
         if (item.id !== canonical) {
           reportError(item, `ID '${item.id}' 与 owner/repo 不一致 (应为 '${canonical}')`);
@@ -171,7 +183,7 @@ export function validateCatalog(catalog) {
       }
     }
 
-    if (item.category) {
+    if (isNonEmptyString(item.category)) {
       if (!VALID_CATEGORIES.has(item.category)) {
         reportError(item, `分类 '${item.category}' 不属于标准分类集合 (${Array.from(VALID_CATEGORIES).join(', ')})`);
       } else if (item.category_name !== undefined && item.category_name !== CATEGORY_NAME_BY_KEY.get(item.category)) {
@@ -179,10 +191,10 @@ export function validateCatalog(catalog) {
       }
     }
 
-    if (item.stars !== undefined && (!Number.isInteger(item.stars) || item.stars < 0)) {
+    if (item.stars !== undefined && !isValidCount(item.stars)) {
       reportError(item, `'stars' 必须是非负整数`);
     }
-    if (item.forks !== undefined && (!Number.isInteger(item.forks) || item.forks < 0)) {
+    if (item.forks !== undefined && !isValidCount(item.forks)) {
       reportError(item, `'forks' 必须是非负整数`);
     }
     if (item.is_verified !== undefined && item.is_verified !== true) {
@@ -245,10 +257,10 @@ export function validateCatalog(catalog) {
       reportError(item, `'identifiers' 必须是一个平台对象映射`);
     }
 
-    if (item.icon && !(isValidHttpUrl(item.icon) && item.icon.startsWith('https://'))) {
+    if (isNonEmptyString(item.icon) && !(isValidHttpUrl(item.icon) && item.icon.startsWith('https://'))) {
       reportError(item, `'icon' 必须是合法的 https:// URL（且不得含未编码空白）`);
     }
-    if (item.homepage && !isValidHttpUrl(item.homepage)) {
+    if (isNonEmptyString(item.homepage) && !isValidHttpUrl(item.homepage)) {
       reportError(item, `'homepage' 必须是合法的 http:// 或 https:// URL（且不得含未编码空白）`);
     }
   }

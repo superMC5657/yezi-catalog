@@ -10,7 +10,7 @@
   "category": "security",
   "category_name": "安全加密",
   "aliases": ["ente", "加密备份", "端到端加密", "2fa", "隐私保护"],
-  "default_version": "ente-cli-v0.4.7",
+  "default_version": "auth-v4.4.27",
   "added_at": "2026-12-04",
   "license": "AGPL-3.0",
   "stars": 30780,

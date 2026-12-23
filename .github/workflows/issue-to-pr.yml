@@ -10,7 +10,7 @@ name: Issue to Catalog PR
 
 on:
   issues:
-    types: [opened, edited, labeled]
+    types: [opened, edited, labeled, unlabeled]
   workflow_dispatch:
     inputs:
       issue_number:
@@ -28,26 +28,62 @@ permissions:
   pull-requests: write
   statuses: write
 
-concurrency:
-  # 全局串行处理收录申请，避免并发创建 PR 产生 catalog.json 尾部追加竞争。
-  group: catalog-ingest
-  cancel-in-progress: false
-
 jobs:
-  ingest:
-    name: Ingest submission
+  # 撤掉 update 时仅撤销旧结果，不按重复投稿重新处理或关闭 Issue。
+  invalidate:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.issue != null &&
-       github.event.issue.body != null &&
-       contains(github.event.issue.body, '### payload_json') &&
-       github.event.sender.login != 'github-actions[bot]' &&
-       (github.event.action == 'opened' ||
-        (github.event.action == 'edited' && github.event.changes.body != null && github.event.issue.state == 'open') ||
-        (github.event.action == 'labeled' &&
-         (github.event.label.name == 'auto-merge' ||
-          github.event.label.name == 'retry' ||
-          github.event.label.name == 'update'))))
+      (github.event.action == 'edited' && github.event.changes.body != null &&
+       (contains(github.event.changes.body.from, '### payload_json') ||
+        contains(github.event.issue.body, '### payload_json'))) ||
+      ((github.event.action == 'labeled' || github.event.action == 'unlabeled') &&
+       github.event.label.name == 'update' && contains(github.event.issue.body, '### payload_json'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      removed: ${{ steps.revoke.outputs.removed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: revoke
+        env:
+          GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          UPDATE_CHANGED: ${{ github.event.label.name == 'update' }}
+        run: |
+          flags=()
+          if [ "$UPDATE_CHANGED" = "true" ]; then flags+=(--update-changed); fi
+          node scripts/decide-merge.mjs --invalidate --issue "$ISSUE_NUMBER" --repo "$REPO" "${flags[@]}"
+
+  ingest:
+    needs: invalidate
+    name: Ingest submission
+    # 同一个 Issue 串行，其他投稿不应挤掉排队中的正文编辑。
+    concurrency:
+      group: catalog-ingest-${{ github.event.issue.number || github.event.inputs.issue_number }}
+      cancel-in-progress: false
+    if: >-
+      (needs.invalidate.result == 'success' || needs.invalidate.result == 'skipped') && !cancelled() &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.issue != null &&
+        contains(github.event.issue.body, '### payload_json') &&
+        github.event.sender.login != 'github-actions[bot]' &&
+        (github.event.action == 'opened' ||
+         (github.event.action == 'edited' && github.event.changes.body != null && github.event.issue.state == 'open') ||
+         (github.event.action == 'labeled' &&
+          (github.event.label.name == 'auto-merge' ||
+           github.event.label.name == 'retry' ||
+           github.event.label.name == 'update')))))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -110,11 +146,20 @@ jobs:
           gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label needs-review || true
           exit 1
 
-      - name: Handle duplicate or no-op
+      # 排队期间撤掉 update 的旧任务不得把更新申请当重复投稿关闭。
+      - name: Check duplicate against current issue
+        id: duplicate
         if: >-
           steps.ingest.outputs.code == '0' &&
+          github.event.label.name != 'update' &&
           (steps.ingest.outputs.action == 'duplicate' ||
            steps.ingest.outputs.action == 'noop')
+        run: |
+          node scripts/decide-merge.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" \
+            --result result.json --policy manual
+
+      - name: Handle duplicate or no-op
+        if: steps.duplicate.outputs.approval != '' && steps.duplicate.outputs.approval != 'superseded'
         run: |
           gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file comment.md
           if [ "${{ steps.ingest.outputs.action }}" = "duplicate" ]; then
@@ -156,6 +201,7 @@ jobs:
         id: replay
         if: steps.publish.outputs.url != ''
         env:
+          ORIGINAL_SHA: ${{ steps.publish.outputs.sha }}
           PR_URL: ${{ steps.publish.outputs.url }}
         run: |
           set -euo pipefail
@@ -169,44 +215,51 @@ jobs:
           if [ "$merge_state" != "BEHIND" ] && [ "$merge_state" != "DIRTY" ]; then exit 0; fi
 
           echo "PR 分支基线落后或冲突（$merge_state），基于最新 main 重放..."
+          cp result.json previous-result.json
           git fetch origin main
           git checkout -f --detach origin/main
           node scripts/ingest-issue.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" $INGEST_FILES --write
           node scripts/publish-submission.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" \
+            --previous-result previous-result.json --previous-sha "$ORIGINAL_SHA" --previous-url "$PR_URL" \
             --result result.json --title-file pr-title.txt --body-file pr-body.md
 
       - name: Decide merge
         id: decide
-        if: steps.publish.outputs.url != '' && steps.replay.outputs.changed != 'false'
+        if: steps.publish.outputs.url != '' && steps.replay.outputs.blocked != 'true'
         run: |
           node scripts/decide-merge.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" \
             --result result.json --policy "$AUTO_MERGE_POLICY"
 
       - name: Merge
         id: merge
-        if: steps.decide.outputs.can_merge == 'true'
+        if: steps.decide.outputs.can_merge == 'true' && steps.replay.outputs.changed != 'false'
         env:
           PR_URL: ${{ steps.publish.outputs.url }}
           HEAD_SHA: ${{ steps.replay.outputs.sha || steps.publish.outputs.sha }}
         run: |
           node scripts/merge-pr.mjs --pr "$PR_URL" --repo "$REPO" \
-            --mode "$AUTO_MERGE_MODE" --head-sha "$HEAD_SHA"
+            --mode "$AUTO_MERGE_MODE" --head-sha "$HEAD_SHA" \
+            --submission result.json --policy "$AUTO_MERGE_POLICY"
 
       - name: Update labels and issue state
-        if: steps.publish.outputs.url != ''
+        if: steps.publish.outputs.url != '' && steps.replay.outputs.blocked != 'true' && steps.decide.outputs.approval != 'superseded' && steps.merge.outputs.merge_status != 'superseded'
         env:
+          ORIGINAL_SHA: ${{ steps.publish.outputs.sha }}
           PR_URL: ${{ steps.publish.outputs.url }}
           ALREADY_IN_MAIN: ${{ steps.replay.outputs.changed == 'false' }}
           ACTION: ${{ steps.replay.outputs.action || steps.ingest.outputs.action }}
           NEEDS_REVIEW: ${{ steps.replay.outputs.needs_review || steps.ingest.outputs.needs_review }}
-          APPROVAL: ${{ steps.decide.outputs.approval }}
           MERGE_STATUS: ${{ steps.merge.outputs.merge_status }}
         run: |
           edit_issue() { gh issue edit "$ISSUE_NUMBER" --repo "$REPO" "$@" || true; }
           close_issue() { gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "$1" || true; }
 
           if [ "$ALREADY_IN_MAIN" = "true" ]; then
-            gh pr close "$PR_URL" --repo "$REPO" --delete-branch || true
+            # 仅关闭和清理仍指向本轮提交的 PR 和分支。
+            test "$(gh pr view "$PR_URL" --repo "$REPO" --json headRefOid --jq .headRefOid)" = "$ORIGINAL_SHA"
+            gh pr close "$PR_URL" --repo "$REPO"
+            ref="refs/heads/catalog/issue-$ISSUE_NUMBER"
+            git push --force-with-lease="$ref:$ORIGINAL_SHA" origin ":$ref" || echo "::warning::分支已变动或已清理"
             if [ "$ACTION" = "duplicate" ]; then
               edit_issue --add-label duplicate
               close_issue "not planned"
@@ -215,9 +268,6 @@ jobs:
             fi
             exit 0
           fi
-
-          # 移除失效的批准，维护者复核后重新贴标签即可再次触发。
-          if [ "$APPROVAL" = "stale" ]; then edit_issue --remove-label auto-merge; fi
 
           case "$MERGE_STATUS" in
             merged)
@@ -237,13 +287,13 @@ jobs:
           esac
 
       - name: Comment result
-        if: always() && steps.publish.outputs.url != ''
+        if: always() && steps.publish.outputs.url != '' && steps.replay.outputs.blocked != 'true' && steps.decide.outputs.approval != 'superseded' && steps.merge.outputs.merge_status != 'superseded'
         env:
           PR_URL: ${{ steps.publish.outputs.url }}
           JOB_STATUS: ${{ job.status }}
           ALREADY_IN_MAIN: ${{ steps.replay.outputs.changed == 'false' }}
           NEEDS_REVIEW: ${{ steps.replay.outputs.needs_review || steps.ingest.outputs.needs_review }}
-          APPROVAL: ${{ steps.decide.outputs.approval }}
+          REMOVED: ${{ needs.invalidate.outputs.removed }}
           MERGE_STATUS: ${{ steps.merge.outputs.merge_status }}
           MERGE_STATE: ${{ steps.merge.outputs.merge_state }}
         run: |
@@ -273,7 +323,7 @@ jobs:
                   fi
                   ;;
               esac
-              if [ "$APPROVAL" = "stale" ]; then
+              if [ "$REMOVED" = "true" ]; then
                 printf '\n%s\n' "🔁 Issue 正文在贴 \`auto-merge\` 标签后有修改，原批准已失效并移除标签；请维护者复核后重新贴标签。"
               fi
             fi

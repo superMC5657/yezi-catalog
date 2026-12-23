@@ -117,6 +117,15 @@ test('简介与别名不得超过文档规定的上限', () => {
   assert.ok(errorsOf({ aliases: aliases(21) }).some((m) => m.includes('超过 20 个')));
 });
 
+test('必填字符串不接受布尔值、数字、空白或容器', () => {
+  for (const field of ['id', 'owner', 'repo', 'name', 'icon', 'icon_bg', 'category', 'category_name', 'license', 'homepage', 'default_version']) {
+    for (const value of [false, 0, true, 7, '  ', [], {}]) {
+      const { errors } = validateCatalog([makeItem({ [field]: value })]);
+      assert.ok(errors.some((e) => e.msg.includes(field)), field);
+    }
+  }
+});
+
 test('除可选字段外都必填', () => {
   for (const field of ['category_name', 'license', 'stars', 'is_verified', 'homepage']) {
     const { [field]: _omitted, ...item } = makeItem();

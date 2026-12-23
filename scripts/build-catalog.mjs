@@ -19,6 +19,8 @@ import {
   compareCatalogItems,
   formatCatalogJson,
   isAppRelPath,
+  isValidAppVersion,
+  isValidCount,
   reorderCatalogFields,
 } from './lib/catalog-shared.mjs';
 import { validateCatalog } from './validate-catalog.mjs';
@@ -144,11 +146,13 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
     }
     const { released_at: _ignored, ...merged } = raw;
     if (prev) {
-      if (Number.isFinite(prev.stars)) merged.stars = prev.stars;
-      if (Number.isFinite(prev.forks)) merged.forks = prev.forks;
+      // 不用旧清单掩盖源文件缺失或非法的值，交给全量校验统一报错。
+      for (const key of ['stars', 'forks']) {
+        if (isValidCount(raw[key]) && isValidCount(prev[key])) merged[key] = prev[key];
+      }
       if (
-        typeof prev.default_version === 'string' &&
-        prev.default_version &&
+        isValidAppVersion(id, raw.default_version) &&
+        isValidAppVersion(id, prev.default_version) &&
         !['latest', 'unknown'].includes(prev.default_version.toLowerCase())
       ) {
         merged.default_version = prev.default_version;

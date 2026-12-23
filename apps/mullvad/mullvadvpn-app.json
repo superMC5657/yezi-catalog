@@ -10,7 +10,7 @@
   "category": "security",
   "category_name": "安全加密",
   "aliases": ["vpn", "隐私", "wireguard"],
-  "default_version": "android/2026.12",
+  "default_version": "2026.6",
   "added_at": "2026-09-13",
   "license": "GPL-3.0",
   "stars": 7779,

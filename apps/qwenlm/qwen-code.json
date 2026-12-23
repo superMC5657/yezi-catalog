@@ -10,7 +10,7 @@
   "category": "dev",
   "category_name": "开发编程",
   "aliases": ["ai编程", "agent", "qwen", "通义", "编程助手"],
-  "default_version": "sdk-typescript-v0.1.33",
+  "default_version": "v0.31.0",
   "added_at": "2026-10-16",
   "license": "Apache-2.0",
   "stars": 30388,

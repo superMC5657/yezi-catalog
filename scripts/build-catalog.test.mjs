@@ -4,6 +4,49 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { buildCatalogFromApps, collectAppFiles, loadExistingCatalogMap, parseArgs } from './build-catalog.mjs';
+import { validateCatalog } from './validate-catalog.mjs';
+
+test('有无历史清单均拒绝源文件中缺失或非法的动态字段', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'build-cat-source-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const app = {
+    id: 'a/b', name: 'Demo', owner: 'a', repo: 'b', icon: 'https://example.com/icon.png', icon_bg: '#fff',
+    description: '测试应用', description_en: 'Test app', category: 'dev', category_name: '开发编程',
+    aliases: [], default_version: 'v1', added_at: '2026-01-01', license: 'MIT', stars: 10, forks: 0,
+    is_verified: true, homepage: 'https://example.com', platforms: ['linux'], identifiers: { linux: ['demo'] },
+  };
+  fs.mkdirSync(path.join(dir, app.id.split('/')[0]));
+  for (const [field, value] of [['stars', -1], ['forks', '0'], ['default_version', false]]) {
+    for (const invalid of [value, undefined]) {
+      fs.writeFileSync(path.join(dir, app.id + '.json'), JSON.stringify({ ...app, [field]: invalid }));
+      for (const map of [new Map(), new Map([[app.id, app]])]) {
+        const { errors } = validateCatalog(buildCatalogFromApps(dir, map));
+        assert.equal(errors.length, 1);
+        assert.ok(errors[0].msg.includes(field));
+      }
+    }
+  }
+});
+
+test('多产品版本在增量、冷编译和直接校验中使用同一规则', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'build-cat-tags-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'bitwarden'));
+  const id = 'bitwarden/clients';
+  const file = path.join(dir, id + '.json');
+  const write = (default_version) => fs.writeFileSync(file, JSON.stringify({ id, default_version }));
+  for (const version of ['cli-v4', 'latest', 'unknown']) {
+    write(version);
+    for (const map of [new Map(), new Map([[id, { default_version: 'desktop-v2' }]])]) {
+      const entries = buildCatalogFromApps(dir, map);
+      assert.equal(entries[0].default_version, version);
+      assert.ok(validateCatalog(entries).errors.some((e) => e.msg.includes('Release tag')));
+    }
+  }
+  write('desktop-v1');
+  const badHistory = new Map([[id, { default_version: 'cli-v4', released_at: '2026-10-01' }]]);
+  assert.deepEqual(buildCatalogFromApps(dir, badHistory), [{ id, default_version: 'desktop-v1' }]);
+});
 
 test('parseArgs 解析参数', () => {
   const args = parseArgs(['--apps', 'test/apps', '--out', 'test/catalog.json', '--check']);

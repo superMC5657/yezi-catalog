@@ -23,3 +23,14 @@ export async function apiGet(url, headers, { allow404 = false, fetchImpl = fetch
 export function digestIssueBody(body) {
   return createHash('sha256').update(String(body ?? ''), 'utf8').digest('hex');
 }
+
+/** 兼容 REST 的标签数组和 GraphQL 的 labels.nodes。 */
+export function hasUpdateLabel(issue) {
+  const labels = issue.labels?.nodes ?? issue.labels ?? [];
+  return labels.some((label) => (label?.name ?? label) === 'update');
+}
+
+export function matchesSubmission(issue, { bodyDigest, update }) {
+  return digestIssueBody(issue.body) === bodyDigest &&
+    (update === undefined || hasUpdateLabel(issue) === update);
+}
