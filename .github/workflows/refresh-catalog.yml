@@ -49,8 +49,8 @@ jobs:
       - name: Validate refreshed catalog
         run: node scripts/validate-catalog.mjs
 
-      - name: Commit changes
-        id: commit
+      - name: Commit and push refreshed catalog
+        id: push
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -58,24 +58,23 @@ jobs:
           git add catalog.json
           if git diff --staged --quiet; then
             echo "No changes in catalog.json"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git commit -m "chore(catalog): automated refresh of stars, forks, and releases [skip ci]"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Push refresh branch
-        id: push
-        if: steps.commit.outputs.changed == 'true'
-        run: |
-          set -euo pipefail
+          if git push origin main; then
+            echo "Direct push to main succeeded."
+            exit 0
+          fi
+
+          echo "Direct push to main failed, falling back to PR."
           git checkout -B "$BRANCH"
           git push --force origin "HEAD:refs/heads/$BRANCH"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "pr_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Create or update pull request
         id: pr
-        if: steps.commit.outputs.changed == 'true'
+        if: steps.push.outputs.pr_sha != ''
         run: |
           set -euo pipefail
           pr_url=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open \
@@ -91,18 +90,18 @@ jobs:
           echo "url=$pr_url" >> "$GITHUB_OUTPUT"
 
       - name: Post catalog gate status
-        if: steps.commit.outputs.changed == 'true'
+        if: steps.push.outputs.pr_sha != ''
         run: |
-          gh api -X POST "repos/$REPO/statuses/${{ steps.push.outputs.sha }}" \
+          gh api -X POST "repos/$REPO/statuses/${{ steps.push.outputs.pr_sha }}" \
             -f state=success \
             -f context=catalog-ingest \
             -f description="catalog.json validated by refresh"
 
       - name: Merge refresh PR
-        if: steps.commit.outputs.changed == 'true'
+        if: steps.push.outputs.pr_sha != ''
         env:
           PR_URL: ${{ steps.pr.outputs.url }}
-          HEAD_SHA: ${{ steps.push.outputs.sha }}
+          HEAD_SHA: ${{ steps.push.outputs.pr_sha }}
         run: |
           node scripts/merge-pr.mjs --pr "$PR_URL" --repo "$REPO" \
             --mode "$AUTO_MERGE_MODE" --head-sha "$HEAD_SHA"

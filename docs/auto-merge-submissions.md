@@ -52,7 +52,7 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
 | 工作流 | 触发时机 | 职责 |
 | --- | --- | --- |
 | `build-catalog.yml` | 每天 00:00 UTC / 手动 | 执行 `node scripts/build-catalog.mjs` 将 `apps/` 增量编译生成根目录 `catalog.json` 并提交入库；直推受限时改走 PR，并确认合入的 head SHA 与构建提交相同才算成功（启用原生自动合并后每 10 秒检查一次，最多 30 次），避免保鲜读到旧清单 |
-| `refresh-catalog.yml` | 定时 `Build Catalog` 成功后 / 手动 | 运行 `refresh-catalog.mjs` 仅刷新动态字段 `stars` / `forks` / `default_version` / `released_at`（不改动由 `apps/` 管理的静态字段，绝不改动 `added_at`），校验通过后再推送分支并经 `scripts/merge-pr.mjs` 安全合入 |
+| `refresh-catalog.yml` | 定时 `Build Catalog` 成功后 / 手动 | 运行 `refresh-catalog.mjs` 仅刷新动态字段 `stars` / `forks` / `default_version` / `released_at`（不改动由 `apps/` 管理的静态字段，绝不改动 `added_at`）。校验通过且有变更时优先直推 `main`，推送失败才创建或更新保鲜 PR，写入 `catalog-ingest` 并通过 `scripts/merge-pr.mjs` 尝试合并 |
 | `cleanup-closed-pr-branch.yml` | 未合并关闭 PR 时（`pull_request_target`） | 校验同仓库、严格分支白名单（`catalog/issue-<N>` / `chore/refresh-baseline` / `chore/build-catalog-<ts>`）、无同仓库打开 PR 且 head SHA 未变化后，幂等删除残留远端分支 |
 | `test.yml` | PR 或推送到 `main` 时改动 `scripts/`、`package.json` 或 `test.yml`，也可手动触发 | 只读权限运行脚本单测 `node --test` |
 
