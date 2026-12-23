@@ -38,12 +38,17 @@ test('macOS 资产识别覆盖真实 Release 中的命名写法', () => {
 });
 
 test('没有资产能识别出平台时标记 guessed，交由人工确认', () => {
-  assert.equal(deduce('source.tar.gz').guessed, true);
-  assert.equal(deduce().guessed, true);
+  const fallback = deduce();
+  assert.equal(fallback.guessed, true);
+  assert.deepEqual(fallback.platforms, ['windows', 'macos', 'linux']);
+  assert.deepEqual(fallback.identifiers, {
+    windows: ['MyApp.exe'], linux: ['myapp'], macos: ['MyApp.app'], android: [], ios: [],
+  });
+  assert.deepEqual(deduce('source.tar.gz'), fallback);
   assert.equal(deduce('MyApp.apk').guessed, false);
 });
 
-test('pickLatestMatching 按发布时间取匹配的正式版，忽略草稿、预发布与缺失日期', () => {
+test('pickLatestMatching 按发布时间取匹配的正式版，排除草稿和预发布，缺失日期按时间戳 0 处理', () => {
   const release = (tagName, publishedAt, extra = {}) => ({ tagName, publishedAt, isDraft: false, isPrerelease: false, ...extra });
   const releases = [
     release('v1', null),

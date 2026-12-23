@@ -15,20 +15,23 @@
 
 ---
 
-## 🚀 提交新应用步骤 (Step-by-Step)
+## 通过 Issue 提交（推荐）
+
+在 YeZi 客户端点击「提交收录申请」，填写并提交预填的 GitHub Issue 即可，无需 Fork。也可以按 [README 中的示例](./README.md) 手动填写 `payload_json`。
+
+工作流会补齐元数据并校验。若收到错误提示，直接修改未关闭的 Issue 正文即可重新处理。已有应用默认按重复投稿处理，需要更新时请联系维护者添加 `update` 标签。
+
+## 手动提交 PR
 
 ### 1. Fork 本仓库并创建分支
+
 ```bash
 git checkout -b add-my-app
 ```
 
 ### 2. 添加应用配置
 
-#### 方式 A：通过 Issue 提交（推荐，客户端一键收录）
-参见下方第 5 节「通过 Issue 提交」，由 `issue-to-pr.yml` 自动补全元数据并创建 PR。
-
-#### 方式 B：手动新增 `apps/<owner>/<repo>.json`
-在 `apps/<owner>/<repo>.json`（全小写路径）中新建应用清单文件，填入基础信息：
+在 `apps/<owner>/<repo>.json` 新建文件，路径和 `id` 均使用小写。以下是完整示例。
 
 ```json
 {
@@ -39,7 +42,7 @@ git checkout -b add-my-app
   "icon": "https://raw.githubusercontent.com/owner/repo/main/logo.png",
   "icon_bg": "linear-gradient(135deg, #2563eb, #1d4ed8)",
   "description": "应用一句话中文简介",
-  "description_en": "One-line English description (defaults to upstream GitHub repo description)",
+  "description_en": "One-line English description of the app",
   "category": "dev",
   "category_name": "开发编程",
   "aliases": ["appname", "keyword"],
@@ -61,9 +64,12 @@ git checkout -b add-my-app
 }
 ```
 
-> 手动新增时，`added_at` 请填写提交当天的 UTC 日期（`YYYY-MM-DD` 格式）；合入 `main` 后，将在每日 `00:00 UTC`（或由维护者手动触发）通过 `build-catalog.yml` 编译生成根目录 `catalog.json`。
+`added_at` 填写提交当天的 UTC 日期（`YYYY-MM-DD`）。请勿在 `apps/` 中填写 `released_at`，保鲜脚本会根据版本写入该日期。
 
-#### 可选分类 (`category`):
+#### 分类 (`category`)
+
+请选择下列一个分类，并按 [`CATEGORIES`](./scripts/lib/catalog-shared.mjs) 填写对应的 `category_name`。
+
 - `system`: 系统增强、文件管理、快捷启动器、压缩工具
 - `network`: 远程桌面、局域网互传、网络工具、下载器
 - `media`: 影音播放、录屏推流、媒体转码
@@ -76,38 +82,17 @@ git checkout -b add-my-app
 - `games`: 开源游戏引擎、游戏模拟器、游戏启动器
 
 ### 3. 本地验证
-在提交 PR 之前，请在终端运行编译与校验脚本（使用临时输出文件，**不要提交根目录 `catalog.json`**）：
+
+在仓库根目录运行以下命令。编译脚本会同时校验全部应用。请使用仓库外的新临时文件，避免沿用旧清单的动态字段。
 
 ```bash
-node scripts/build-catalog.mjs --out /tmp/catalog.json
-CATALOG_PATH=/tmp/catalog.json node scripts/validate-catalog.mjs
+node scripts/build-catalog.mjs --out "$(mktemp -d)/catalog.json"
 ```
 
-若输出 `✅ 校验通过！` 则说明数据格式符合规范。
-
 ### 4. 提交 Pull Request
-仅提交 `apps/<owner>/<repo>.json` 变更并发起 PR（不要把根目录 `catalog.json` 一并提交，门禁会自动拦截直接修改 `catalog.json` 的 PR）：
-- Commit 信息建议形如：`feat(catalog): add <app-name>`；
-- PR 提交后，GitHub Actions 会自动运行格式校验；
-- 审核合并并完成 `catalog.json` 编译后，全网 YeZi 客户端即可同步展示！
 
-### 5. 通过 Issue 提交（客户端一键收录）
+仅提交对应的 `apps/<owner>/<repo>.json`，提交信息可写为 `feat(catalog): add <app-name>`。人工 PR 直接修改根目录 `catalog.json` 会被门禁拦截。
 
-YeZi 客户端「提交收录申请」会打开一个预填 Issue，正文包含 `### payload_json`。仓库的 `issue-to-pr.yml` 会自动：
+`catalog-gate.yml` 使用目标分支的脚本校验变更，并将结果写入 `catalog-ingest`。合并后，下一次编译会更新客户端读取的 `catalog.json`。定时编译每天在 `00:00 UTC` 运行。
 
-1. 解析 payload，并从 GitHub API 补齐 stars / forks / license / 最新版本；
-2. 缺 `platforms` / `identifiers` 时从最新 Release 资产推断，缺图标时自动探测；
-3. 通过 `validate-catalog.mjs` 后创建 PR，并在合并后自动关闭 Issue。
-
-维护者可以：
-- 给 Issue 打 `update` 标签：更新已收录条目，而不是按重复关闭；
-- 给 Issue 打 `auto-merge` 标签：批准当前正文并自动合并（须通过全量校验，可越过 `needs-review`）；之后正文再被编辑，批准即失效并移除标签，需复核后重新打；
-- 看到 `needs-review` 标签：说明存在需要人工确认的字段（协议、图标、平台等）。
-
-### 6. 合并门禁
-
-所有合入 `main` 的 PR 均需通过 `catalog-ingest` 状态检查（由规则集保护）：
-
-- **人工 PR**：由 `catalog-gate.yml` 基于 base 分支脚本校验 PR 内容后打上 `catalog-ingest=success`；
-- **客户端 Issue PR**：由 `issue-to-pr.yml` 自动清洗补齐并写入 `catalog-ingest=success` 门禁状态，由维护者/作者核对后确认合并（亦可打 `auto-merge` 标签触发自动合并）；
-- **每日 refresh PR**：由 `refresh-catalog.yml` 自动保鲜并写入 `catalog-ingest=success` 后合并。
+详见[收录、校验与合并规则](./docs/auto-merge-submissions.md)。

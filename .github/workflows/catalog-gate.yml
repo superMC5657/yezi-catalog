@@ -1,15 +1,7 @@
 name: Catalog Gate
 
-# 为所有人工 PR（含外部 Fork PR）生成统一的 catalog-ingest commit status。
-# - 使用 pull_request_target 在受信任的 base 分支上运行：仅检出 base 的脚本，
-#   经 scripts/apply-pr-apps.mjs 严格提取并校验 PR 中变更的 apps/<owner>/<repo>.json
-#   （拒绝符号链接/非常规文件/越权路径，不执行 PR 中的任何脚本或配置），
-#   再运行 build-catalog.mjs 校验并自动写入 catalog-ingest status。
-# - 外部 Fork PR 无需维护者点击 Approve workflows to run 或 Bypass rules，
-#   门禁自动标绿后即可像 Issue 收录 PR 一样直接正常合并。
-# - 公开仓库使用 pull_request_target 需在 Settings → Actions → Policies 放行本工作流文件。
-#
-# 规则集只需求 required status check: catalog-ingest。
+# 只运行 base 分支的脚本。PR head 仅用于读取 apps/ 数据，不能检出或执行其中的代码。
+# 校验结果写入对应 head SHA 的 catalog-ingest 状态。
 
 on:
   pull_request_target:
@@ -31,8 +23,7 @@ jobs:
   gate:
     name: Catalog Gate
     # 保鲜与编译 PR 由对应 workflow 自行写 catalog-ingest，这里跳过。
-    # catalog/issue-* 分支不跳过：机器人推送的提交已带成功状态，会在下方提前结束；
-    # 维护者手动推送的修正没有状态，需要在这里校验。
+    # 同仓收录分支按提交状态决定是否跳过，维护者手动推送的新提交仍需校验。
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.sender.login != 'github-actions[bot]' &&

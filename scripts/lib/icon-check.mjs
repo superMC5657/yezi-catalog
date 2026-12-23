@@ -1,9 +1,3 @@
-/**
- * icon-check.mjs
- *
- * 图标 URL 的唯一校验入口：协议、内网地址、重定向、类型与体积上下限都在这里判断。
- */
-
 import { BlockList, isIP } from 'node:net';
 import { apiGet } from './github-api.mjs';
 
@@ -78,20 +72,18 @@ export function parseGitHubIconUrl(url) {
   return null;
 }
 
-/** 有限读取响应体，超限时返回 null，避免超大文件耗尽内存。 */
-export async function readLimitedBytes(res, maxBytes = MAX_IMAGE_BYTES) {
-  if (Number(res.headers.get('content-length')) > maxBytes) {
+/** 只统计字节数，超限时停止读取并返回 null。 */
+async function readImageSize(res) {
+  if (Number(res.headers.get('content-length')) > MAX_IMAGE_BYTES) {
     await res.body?.cancel().catch(() => {});
     return null;
   }
-  const chunks = [];
   let total = 0;
   for await (const chunk of res.body ?? []) {
     total += chunk.byteLength;
-    if (total > maxBytes) return null; // 提前退出循环会自动取消流
-    chunks.push(chunk);
+    if (total > MAX_IMAGE_BYTES) return null; // 提前退出循环会自动取消流
   }
-  return Buffer.concat(chunks, total);
+  return total;
 }
 
 function checkSize(bytes) {
@@ -145,7 +137,7 @@ async function fetchFollowingRedirects(url, fetchImpl) {
 
 /**
  * 三态图标检查：ok=true 可用；ok=false 明确不可用；ok=null 当前网络验证不了。
- * GitHub 托管的图标走 Contents API，其余直连并逐跳校验重定向，防止 SSRF 与 OOM。
+ * 优先通过 GitHub Contents API 校验仓库文件。直连时逐跳检查 URL 并限制读取大小。
  */
 export async function inspectImage(url, headers, { fetchImpl = fetch, retryDelayMs } = {}) {
   let parsed;
@@ -169,10 +161,10 @@ export async function inspectImage(url, headers, { fetchImpl = fetch, retryDelay
     if (res.status !== 200) return { ok: false, reason: `HTTP ${res.status}` };
     const type = res.headers.get('content-type') || '';
     if (!/^image\/|octet-stream|svg/.test(type)) return { ok: false, reason: `content-type ${type || '(空)'}` };
-    const bytes = await readLimitedBytes(res);
-    if (!bytes) return { ok: false, reason: '图标体积超过上限' };
-    const sizeError = checkSize(bytes.length);
-    return sizeError ? { ok: false, reason: sizeError } : { ok: true, bytes: bytes.length };
+    const bytes = await readImageSize(res);
+    if (bytes === null) return { ok: false, reason: '图标体积超过上限' };
+    const sizeError = checkSize(bytes);
+    return sizeError ? { ok: false, reason: sizeError } : { ok: true, bytes };
   } catch (err) {
     return { ok: null, reason: err.message };
   }

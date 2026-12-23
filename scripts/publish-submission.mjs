@@ -142,7 +142,7 @@ export function publishSubmission({
   if (replay && replay.previous.update !== replay.current.update) {
     return hold('重放期间 update 标签发生变化，已保留原 PR 和分支，请核对后重新运行。');
   }
-  const duplicate = action === 'duplicate' || action === 'noop';
+  const duplicate = action === 'duplicate';
   if (!replay && duplicate) return unchanged;
 
   const expected = run('git', ['ls-remote', '--refs', 'origin', ref]).split(/\s/)[0];

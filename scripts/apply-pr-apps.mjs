@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 安全提取并应用 PR 中 apps/<owner>/<repo>.json 的变更到当前工作区。
 // 专供 catalog-gate.yml（pull_request_target）使用：
-// - 只读取 PR 变更列表中 apps/ 下的路径，忽略其他目录（绝不触碰 scripts/、.github/ 等）；
+// - 拒绝改动根目录 catalog.json，只应用 apps/ 下的变更；
 // - 严格校验路径为小写 apps/<owner>/<repo>.json 且解析后位于 apps/ 内；
 // - 通过 git ls-tree 校验对象必须是 100644 blob（拒绝符号链接、可执行文件、子模块），
 //   再以 blob SHA 经 git cat-file blob 读取原始内容。
@@ -35,7 +35,7 @@ export function parseBlobTreeLine(line, expectedPath) {
   return match[1];
 }
 
-export function fetchPrFiles(repo, prNumber, exec = execCommand) {
+function fetchPrFiles(repo, prNumber, exec) {
   const res = exec('gh', ['api', '--paginate', '--slurp', `repos/${repo}/pulls/${prNumber}/files`]);
   if (res.status !== 0) {
     throw new Error(`读取 PR #${prNumber} 文件列表失败: ${(res.stderr || res.stdout || '').trim()}`);
@@ -106,7 +106,7 @@ export function applyPrApps({ repo, prNumber, headSha, rootDir = process.cwd() }
   return { applied, removed, total: applied.length + removed.length };
 }
 
-export function parseArgs(argv) {
+function parseArgs(argv) {
   const opts = { repo: '', prNumber: '', headSha: '', rootDir: process.cwd() };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];

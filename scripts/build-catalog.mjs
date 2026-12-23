@@ -110,7 +110,6 @@ export function loadExistingCatalogMap(catalogPath) {
 export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new Map()) {
   const appFiles = collectAppFiles(appsDir);
   const items = [];
-  const seenIds = new Set();
 
   for (const filePath of appFiles) {
     const relPath = path.relative(appsDir, filePath).split(path.sep).join('/');
@@ -134,13 +133,8 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
     if (!id || relPath !== expectedRelPath) {
       throw new Error(`应用文件路径 [${relPath}] 与条目 id [${raw.id || '(空)'}] 不一致（应为 ${expectedRelPath}）`);
     }
-    if (seenIds.has(id)) {
-      throw new Error(`发现重复应用 ID [${id}] 于文件: ${filePath}`);
-    }
-    seenIds.add(id);
-
     const prev = existingMap instanceof Map ? existingMap.get(id) : null;
-    // apps/ 只提供静态字段，首次收录也不能自行声明发版时间。
+    // apps/ 提供初始版本和计数，发布日期只由保鲜脚本写入。
     if ('released_at' in raw) {
       console.warn(`⚠️ [${id}] apps/${relPath} 包含 released_at 字段（已忽略，请勿在 apps/ 中填写）`);
     }
@@ -169,7 +163,7 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
   return items.sort(compareCatalogItems);
 }
 
-export function main() {
+function main() {
   const args = parseArgs(process.argv.slice(2));
   console.log(`🔨 正在扫描 ${path.relative(rootDir, args.appsDir)}/ 编译 catalog.json...`);
 

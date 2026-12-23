@@ -2,11 +2,6 @@ name: Issue to Catalog PR
 
 # 收录申请 Issue → apps/<owner>/<repo>.json → PR（按策略/标签合并）。
 # 设计说明见 docs/auto-merge-submissions.md。
-#
-# 安全边界：
-# - Issue 正文只当数据，不执行任何 Issue/PR 里的代码；
-# - 只允许 catalog/issue-* 分支提交 apps/ 变更；
-# - 默认采用 manual 策略（需显式贴 auto-merge 标签才自动合并）。
 
 on:
   issues:
@@ -18,7 +13,7 @@ on:
         required: true
         type: string
       dry_run:
-        description: 只解析与校验，不写文件、不建 PR
+        description: 不修改清单或发布 PR，仍会反馈到 Issue
         type: boolean
         default: false
 
@@ -89,10 +84,7 @@ jobs:
     env:
       REPO: ${{ github.repository }}
       ISSUE_NUMBER: ${{ github.event.issue.number || github.event.inputs.issue_number }}
-      # 建议配置 CATALOG_BOT_TOKEN（fine-grained PAT：contents / pull-requests / issues 读写）。
-      # 未配置时回退 github.token：P1 direct 模式仍可用，但 PR 的 pull_request run 会停在 approval-required。
       GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
-      GITHUB_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
       AUTO_MERGE_MODE: ${{ vars.AUTO_MERGE_MODE || 'direct' }}
       AUTO_MERGE_POLICY: ${{ vars.AUTO_MERGE_POLICY || 'manual' }}
       DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
@@ -152,39 +144,33 @@ jobs:
         if: >-
           steps.ingest.outputs.code == '0' &&
           github.event.label.name != 'update' &&
-          (steps.ingest.outputs.action == 'duplicate' ||
-           steps.ingest.outputs.action == 'noop')
+          steps.ingest.outputs.action == 'duplicate'
         run: |
           node scripts/decide-merge.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" \
             --result result.json --policy manual
 
-      - name: Handle duplicate or no-op
+      - name: Handle duplicate
         if: steps.duplicate.outputs.approval != '' && steps.duplicate.outputs.approval != 'superseded'
         run: |
           gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file comment.md
-          if [ "${{ steps.ingest.outputs.action }}" = "duplicate" ]; then
-            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label duplicate || true
-            gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "not planned" || true
-          fi
+          gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label duplicate || true
+          gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "not planned" || true
 
       - name: Handle dry run
         if: >-
           steps.ingest.outputs.code == '0' &&
-          github.event_name == 'workflow_dispatch' &&
-          github.event.inputs.dry_run == 'true' &&
-          steps.ingest.outputs.action != 'duplicate' &&
-          steps.ingest.outputs.action != 'noop'
+          env.DRY_RUN == 'true' &&
+          steps.ingest.outputs.action != 'duplicate'
         run: |
           gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file comment.md
-          echo "dry_run=true；未写入文件、未建分支/PR。" >> "$GITHUB_STEP_SUMMARY"
+          echo "dry_run=true；未修改清单或发布 PR。" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish pull request
         id: publish
         if: >-
           steps.ingest.outputs.code == '0' &&
           steps.ingest.outputs.action != 'duplicate' &&
-          steps.ingest.outputs.action != 'noop' &&
-          !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true')
+          env.DRY_RUN != 'true'
         run: |
           node scripts/publish-submission.mjs --issue "$ISSUE_NUMBER" --repo "$REPO" \
             --result result.json --title-file pr-title.txt --body-file pr-body.md
@@ -272,7 +258,6 @@ jobs:
           case "$MERGE_STATUS" in
             merged)
               edit_issue --remove-label needs-review
-              # GITHUB_TOKEN 合并时 Closes #N 不一定会触发自动关闭，显式兜底。
               close_issue completed
               ;;
             auto_merge_enabled)

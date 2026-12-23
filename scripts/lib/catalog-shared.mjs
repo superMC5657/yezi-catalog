@@ -1,25 +1,17 @@
-/**
- * catalog-shared.mjs
- *
- * YeZi 目录脚本共享库：
- * 供 ingest / build / refresh / validate / apply-pr-apps 复用，
- * 包含分类与字段定义、图标探测评分器、平台标识符推断与 JSON 排版格式化。
- */
-
 import path from 'node:path';
 import { MAX_IMAGE_BYTES, MIN_IMAGE_BYTES, encodeRepoPath, inspectImage } from './icon-check.mjs';
 
 export const CATEGORIES = [
-  { key: 'system', name: '系统实用', desc: '系统增强、文件管理、快捷启动、压缩工具' },
-  { key: 'network', name: '网络工具', desc: '远程桌面、局域网互传、网络工具、下载器' },
-  { key: 'media', name: '影音播放', desc: '影音播放、录屏推流、媒体转码、音乐播放' },
-  { key: 'security', name: '安全加密', desc: '密码管理、加密工具、安全审计、双重验证' },
-  { key: 'dev', name: '开发编程', desc: '代码编辑、终端模拟器、API调试、Git工具' },
-  { key: 'graphics', name: '图形创作', desc: '图片查看、截图标注、3D建模、矢量设计' },
-  { key: 'office', name: '办公协同', desc: '笔记文档、思维导图、个人生产力、PDF工具' },
-  { key: 'reading', name: '阅读学习', desc: '电子书管理、RSS阅读器、文献管理' },
-  { key: 'ops', name: '运维部署', desc: '容器管理、运维面板、网络监控、数据库管理' },
-  { key: 'games', name: '休闲游戏', desc: '开源游戏引擎、游戏模拟器、游戏启动器' },
+  { key: 'system', name: '系统实用' },
+  { key: 'network', name: '网络工具' },
+  { key: 'media', name: '影音播放' },
+  { key: 'security', name: '安全加密' },
+  { key: 'dev', name: '开发编程' },
+  { key: 'graphics', name: '图形创作' },
+  { key: 'office', name: '办公协同' },
+  { key: 'reading', name: '阅读学习' },
+  { key: 'ops', name: '运维部署' },
+  { key: 'games', name: '休闲游戏' },
 ];
 
 export const CATEGORY_GRADIENTS = {
@@ -38,7 +30,7 @@ export const CATEGORY_GRADIENTS = {
 /** 平台全集，兼作 identifiers 的键顺序。 */
 export const PLATFORM_ORDER = ['windows', 'linux', 'macos', 'android', 'ios'];
 export const VALID_PLATFORMS = new Set(PLATFORM_ORDER);
-export const VALID_CATEGORIES = new Set(CATEGORIES.map((c) => c.key));
+export const CATEGORY_NAME_BY_KEY = new Map(CATEGORIES.map((c) => [c.key, c.name]));
 
 export const MAX_DESCRIPTION = 500;
 export const MAX_ALIASES = 20;
@@ -58,6 +50,7 @@ export const FIELD_ORDER = [
 
 /** 可省略的字段，其余字段均为必填。 */
 export const OPTIONAL_FIELDS = new Set(['released_at', 'install_dirs', 'search_subdirs', 'publishers']);
+export const REQUIRED_FIELDS = FIELD_ORDER.filter((field) => !OPTIONAL_FIELDS.has(field));
 
 /** 清单排序：added_at 升序，同日按 id 字典序。 */
 export function compareCatalogItems(a, b) {
@@ -94,7 +87,7 @@ export function reorderCatalogFields(item) {
  */
 export const RELEASE_TAG_PATTERNS = {
   'bitwarden/clients': /^desktop-v\d/, // 排除 cli-v*、browser-v*、web-v*
-  'ente/ente': /^auth-v\d/, // 仓库内只有 Auth 提供桌面安装包，Photos 仅有 APK
+  'ente/ente': /^auth-v\d/, // 只收录 Auth
   'kong/insomnia': /^core@\d/, // 排除 inso@* 等 CLI/子包发布
   'mullvad/mullvadvpn-app': /^\d{4}\.\d+$/, // 排除 android/*、desktop/*
   'qwenlm/qwen-code': /^v\d/, // 排除 sdk-typescript-*、desktop-*
@@ -149,7 +142,7 @@ export function resolveGitHubToken() {
 /**
  * 路径打分器：对单个仓库文件路径评分，优先选择应用官方高清图标/矢量Logo
  */
-export function scoreIconCandidate(filePath, size, repoName) {
+function scoreIconCandidate(filePath, size, repoName) {
   const lower = filePath.toLowerCase();
   const ext = path.extname(lower);
   if (ext !== '.png' && ext !== '.svg' && ext !== '.ico') return -100;
@@ -253,17 +246,16 @@ export function deriveSimpleIconSlugs(repoName) {
 
 /**
  * 探测远程仓库中的高质量 Logo（顺序：品牌库 Simple Icons → 仓库 Git Trees）
- * 返回 { url, source, size? }，source ∈ simple-icons | trees，未命中返回 null
+ * 返回 { url, source }，source ∈ simple-icons | trees，未命中返回 null
  */
 export async function probeRepoLogo(owner, repo, headers, defaultBranch = 'HEAD') {
   // Simple Icons 不可用时静默降级至 Git Trees 探测。
   for (const slug of deriveSimpleIconSlugs(repo)) {
     const url = `https://cdn.simpleicons.org/${slug}`;
     const checked = await inspectImage(url, headers);
-    if (checked.ok) return { url, source: 'simple-icons', size: checked.bytes };
+    if (checked.ok) return { url, source: 'simple-icons' };
   }
 
-  // Git Trees API 单次调用即可纵览全库且内置字节大小，scoreIconCandidate 会直接排除体积不合格的文件。
   try {
     const treeUrl = `https://api.github.com/repos/${owner}/${repo}/git/trees/${defaultBranch}?recursive=1`;
     const treeRes = await fetch(treeUrl, { headers, signal: AbortSignal.timeout(12000) });
@@ -282,7 +274,6 @@ export async function probeRepoLogo(owner, repo, headers, defaultBranch = 'HEAD'
           return {
             url: `https://raw.githubusercontent.com/${owner}/${repo}/${encodedBranch}/${encodeRepoPath(best.path)}`,
             source: 'trees',
-            size: best.size,
           };
         }
       }
@@ -311,8 +302,8 @@ function isMacAsset(name) {
  * guessed=true 表示没有任何资产能识别出平台，结果只是默认的三大桌面端，需要人工确认。
  */
 export function deducePlatformsAndIdentifiers(repoName, assets) {
-  const assetNames = (assets || []).map((a) => (a.name || '').toLowerCase());
   const origAssetNames = (assets || []).map((a) => a.name || '');
+  const assetNames = origAssetNames.map((name) => name.toLowerCase());
 
   const platforms = new Set();
   const identifiers = {
@@ -324,13 +315,13 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   };
 
   let winExeGuess = `${repoName}.exe`;
-  let macAppGuess = `${repoName}.app`;
-  let linuxBinGuess = repoName.toLowerCase();
+  const macAppGuess = `${repoName}.app`;
+  const linuxBinGuess = repoName.toLowerCase();
 
   const hasWinAsset = assetNames.some((n) =>
     n.endsWith('.exe') || n.endsWith('.msi') || n.endsWith('.msix') || /(?<!dar)win64|windows/.test(n)
   );
-  if (hasWinAsset || assetNames.length === 0) {
+  if (hasWinAsset) {
     platforms.add('windows');
     const foundExe = origAssetNames.find((n) => /\.exe$/i.test(n) && !/setup|installer/i.test(n));
     if (foundExe) {
@@ -341,7 +332,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   }
 
   const hasMacAsset = origAssetNames.some(isMacAsset);
-  if (hasMacAsset || assetNames.length === 0) {
+  if (hasMacAsset) {
     platforms.add('macos');
     identifiers.macos.push(macAppGuess);
   }
@@ -349,7 +340,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   const hasLinuxAsset = assetNames.some((n) =>
     n.endsWith('.appimage') || n.endsWith('.deb') || n.endsWith('.rpm') || n.includes('linux')
   );
-  if (hasLinuxAsset || assetNames.length === 0) {
+  if (hasLinuxAsset) {
     platforms.add('linux');
     identifiers.linux.push(linuxBinGuess);
   }
@@ -364,9 +355,8 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
     platforms.add('ios');
   }
 
-  // 若均未匹配到具体资产，默认赋予三大主流桌面端
-  const guessed = assetNames.length === 0 || platforms.size === 0;
-  if (platforms.size === 0) {
+  const guessed = platforms.size === 0;
+  if (guessed) {
     platforms.add('windows');
     platforms.add('macos');
     platforms.add('linux');

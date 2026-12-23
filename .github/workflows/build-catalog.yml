@@ -5,7 +5,6 @@ name: Build Catalog
 
 on:
   schedule:
-    # 每天 00:00 UTC（北京时间 08:00）自动编译 catalog.json
     - cron: '0 0 * * *'
   workflow_dispatch:
 
@@ -26,7 +25,6 @@ jobs:
     env:
       REPO: ${{ github.repository }}
       GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
-      GITHUB_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
       AUTO_MERGE_MODE: ${{ vars.AUTO_MERGE_MODE || 'direct' }}
 
     steps:
@@ -56,13 +54,11 @@ jobs:
           fi
           git commit -m "chore(catalog): automated build of catalog.json [skip ci]"
 
-          # 1. 尝试直接 push 到 main
           if git push origin main 2>/dev/null; then
             echo "Direct push to main succeeded."
             exit 0
           fi
 
-          # 2. 若直接 push 受规则集拦截，通过自动 PR + auto-merge 入库
           echo "Direct push blocked by ruleset, falling back to PR..."
           branch="chore/build-catalog-$(date +%s)"
           git checkout -B "$branch"

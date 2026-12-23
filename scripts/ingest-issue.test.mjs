@@ -27,7 +27,6 @@ const FACTS = {
   repo: {
     name: 'VoiceStudio',
     description: 'Open-source voice cloning',
-    html_url: 'https://github.com/debpalash/voicestudio',
     homepage: 'https://voicestudio.sh',
     stargazers_count: 1234,
     forks_count: 56,
@@ -136,11 +135,11 @@ test('normalizeItem 从 Release 资产推断缺失的 platforms/identifiers', ()
   assert.equal(item.identifiers.linux[0], 'voicestudio');
 });
 
-test('normalizeItem 对非 OSI 协议 / fork / 无图标给出 needsReview 理由', () => {
+test('normalizeItem 对白名单外的协议和缺失图标给出复核理由', () => {
   const reasons = [];
   const facts = {
     ...FACTS,
-    repo: { ...FACTS.repo, license: { spdx_id: 'NOASSERTION' }, fork: true, homepage: '' },
+    repo: { ...FACTS.repo, license: { spdx_id: 'NOASSERTION' } },
   };
   const item = normalizeItem(
     {
@@ -211,7 +210,7 @@ test('reorderCatalogFields 修复对象展开追加字段造成的乱序', () =>
   assert.equal('publishers' in merged, true);
 });
 
-test('isReputable 对外部作者的低星/归档/fork 仓库返回 false', () => {
+test('isReputable 对低星、长期未推送或 fork 仓库返回 false', () => {
   const now = new Date().toISOString();
   assert.equal(isReputable({ stars: 10, pushedAt: now, fork: false }), false);
   assert.equal(isReputable({ stars: 500, pushedAt: '2020-01-01T00:00:00Z', fork: false }), false);
@@ -385,6 +384,14 @@ test('命令行收录以 apps/ 去重，更新时读写同一目录', () => {
     assert.equal(run(payload({ description: '更新后的简介' }), '--update').action, 'update');
     assert.equal(readApp().description, '更新后的简介');
     assert.deepEqual([readApp().platforms, readApp().identifiers.android], [['android'], ['org.acme.voice']]);
+
+    const mixed = run([entry, { ...entry, repo: 'other' }], '--update', '--dry-run');
+    assert.equal(mixed.action, 'add');
+    assert.deepEqual(mixed.added, ['debpalash/other']);
+    assert.deepEqual(mixed.updated, ['debpalash/voicestudio']);
+    assert.deepEqual(mixed.ids, [...mixed.added, ...mixed.updated]);
+    assert.equal(readApp().description, '更新后的简介');
+    assert.equal(fs.existsSync(file('apps/debpalash/other.json')), false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

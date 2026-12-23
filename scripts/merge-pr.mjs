@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // 安全执行 PR 自动合并：轮询等待状态稳定后按模式合并，并复查真实 state。
 // - native：CLEAN 直接合并，BLOCKED / BEHIND 启用原生 auto-merge，其余状态失败；
-// - direct：只做直接合并，门禁未通过（BLOCKED / BEHIND）或不可合并（DIRTY / DRAFT）时失败。
-// 两种模式都不会绕过 ruleset 强行合并。结果写入 GITHUB_OUTPUT：merge_status / merge_state / merged。
+// - direct：仅在 CLEAN 或 UNSTABLE 时直接合并。
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -193,7 +192,7 @@ async function main(argv) {
   }
   const result = await mergePr(opts);
   console.log(JSON.stringify(result));
-  setOutputs({ merge_status: result.status, merge_state: result.mergeStateStatus, merged: result.merged });
+  setOutputs({ merge_status: result.status, merge_state: result.mergeStateStatus });
 
   const accepted = result.merged || (!opts.requireMerged && result.status === 'auto_merge_enabled');
   if (accepted) return;

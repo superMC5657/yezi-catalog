@@ -15,14 +15,16 @@
 
 ## 1. 提交应用收录
 
-1. 在 **YeZi 客户端** 点击「提交收录申请」，填写应用信息后会自动跳转到预填好的 GitHub Issue 页面；
-2. 确认后提交 Issue，工作流自动补齐信息、校验并创建收录 PR；
-3. 信息有误直接编辑 Issue 正文即可自动更新 PR；**PR 目前由作者人工审核并手动合并**，合并后每日北京时间 `08:00` 自动更新 `catalog.json`。
+1. 在 **YeZi 客户端** 点击「提交收录申请」，填写应用信息并提交预填的 GitHub Issue。
+2. 工作流补齐元数据并校验。通过后会创建或更新 PR。需要修正时，直接编辑尚未关闭的 Issue 正文。
+3. 默认由维护者审核合并。合并后，应用会在下一次编译时进入 `catalog.json`，定时编译时间为每天北京时间 `08:00`。
+
+也可以[手动提交 PR](./CONTRIBUTING.md)。维护者请参阅[收录与合并规则](./docs/auto-merge-submissions.md)。
 
 <details>
 <summary>手动提 Issue 格式 / 标签</summary>
 
-新建 Issue，正文包含 `### payload_json` 与 JSON 代码块（`id` 必填，其余自动补齐）：
+在 Issue 正文的 `### payload_json` 下放一个 JSON 代码块。用 `id` 或同时用 `owner` 和 `repo` 指定仓库。建议填写中文简介 `description` 和英文简介 `description_en`，以免上游简介无法满足双语校验。
 
 ````markdown
 ### payload_json
@@ -31,6 +33,7 @@
 {
   "id": "localsend/localsend",
   "description": "跨平台的开源局域网文件传输工具",
+  "description_en": "An open-source cross-platform alternative to AirDrop",
   "category": "network",
   "aliases": ["局域网传输", "快传", "airdrop"]
 }
@@ -50,7 +53,7 @@
 - **Settings → Actions → General → Workflow permissions**：
   - 勾选 **Read and write permissions**
   - 勾选 **Allow GitHub Actions to create and approve pull requests**
-- **Settings → Actions → Policies**（公开仓库）：若需外部 Fork PR 自动跑门禁与清理未合并分支，需放行 `.github/workflows/catalog-gate.yml` 和 `.github/workflows/cleanup-closed-pr-branch.yml` 的 `pull_request_target`。
+- 若仓库限制 `pull_request_target`，请为 `catalog-gate.yml`（人工 PR 校验）和 `cleanup-closed-pr-branch.yml`（清理同仓自动化分支）放行。
 
 ### Secrets（推荐）
 
@@ -64,8 +67,8 @@
 
 | 变量 | 默认值 | 可选值 |
 | --- | --- | --- |
-| `AUTO_MERGE_POLICY` | `manual` | `manual`（仅 `auto-merge` 标签合并） / `trusted`（维护者自动合并） / `all`（满足条件自动合并） |
-| `AUTO_MERGE_MODE` | `direct` | `direct`（门禁通过才 Squash 合并，否则失败） / `native`（就绪合并，否则启用原生 Auto-merge） |
+| `AUTO_MERGE_POLICY` | `manual` | `manual`（仅 `auto-merge` 标签合并） / `trusted`（可信作者的投稿通过复核条件后自动合并） / `all`（满足条件自动合并） |
+| `AUTO_MERGE_MODE` | `direct` | `direct`（仅 `CLEAN` 或 `UNSTABLE` 时直接合并） / `native`（`CLEAN` 时直接合并，`BLOCKED` 或 `BEHIND` 时启用原生自动合并） |
 
 ### 可选
 

@@ -1,17 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * ingest-issue.mjs
- *
- * 解析收录申请 Issue 正文里的 `### payload_json`，补齐元数据并生成 apps/<owner>/<repo>.json
- * （--write 时同步更新本地 catalog.json）。
- *
- * 设计原则：
- * 1. 确定性优先：schema/格式化/去重由脚本完成，不依赖 LLM；
- * 2. payload 只当数据：动态字段（stars/forks/license/version）以 GitHub API 为准；
- * 3. 缺字段自动补齐：platforms/identifiers 从最新 Release 资产推断，icon 自动探测；
- * 4. 不静默降级：补不齐或质量存疑时写进 needsReview/reasons，交给 workflow 决定是否自动合并；
- * 5. 默认 dry-run，必须显式 --write 才落盘。
+ * 解析 Issue 的 payload_json，补齐元数据并校验。仅 --write 会修改 apps/ 和本地 catalog.json。
  *
  * 用法:
  *   node scripts/ingest-issue.mjs --issue 5 --repo owner/repo --write
@@ -23,12 +13,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  CATEGORIES,
+  CATEGORY_NAME_BY_KEY,
   CATEGORY_GRADIENTS,
-  FIELD_ORDER,
   MAX_ALIASES,
-  OPTIONAL_FIELDS,
   PLATFORM_ORDER,
+  REQUIRED_FIELDS,
   RELEASE_TAG_PATTERNS,
   VALID_PLATFORMS,
   compareCatalogItems,
@@ -65,12 +54,8 @@ const OSI_LICENSES = new Set([
   'Unlicense', 'Zlib', 'BSL-1.0', 'EPL-2.0', 'CC0-1.0', 'MS-PL',
 ]);
 
-// 收录字段白名单（同时是磁盘顺序）：丢弃客户端预填的可选字段与未登记字段。
-const INGEST_FIELDS = FIELD_ORDER.filter((field) => !OPTIONAL_FIELDS.has(field));
-
 const STRING_FIELDS = [
-  'id', 'name', 'owner', 'repo', 'icon', 'description', 'description_en',
-  'category', 'license', 'default_version', 'homepage',
+  'name', 'icon', 'description', 'description_en', 'category', 'default_version',
 ];
 
 /**
@@ -111,8 +96,8 @@ function usage() {
       '  --failure-comment <path>  写入失败说明（Issue 评论用）',
       '  --write                   实际写入 apps/<owner>/<repo>.json 与 catalog.json（默认 dry-run）',
       '  --update                  允许更新已收录条目（Issue 带 update 标签时自动启用，否则按重复处理）',
-      '  --no-enrich               不调用 GitHub API / 不探测图标（离线测试用）',
-      '  --dry-run                 只解析与校验，不写入文件（默认行为）',
+      '  --no-enrich               跳过上游仓库查询和图标探测，配合 --body-file 可离线运行',
+      '  --dry-run                 不修改 apps/ 和 catalog.json，仍可输出结果文件（默认行为）',
     ].join('\n')
   );
 }
@@ -179,15 +164,7 @@ async function loadIssue(args) {
     if (Buffer.byteLength(body, 'utf8') > MAX_BODY_BYTES) {
       throw new Error(`Issue 正文超过 ${MAX_BODY_BYTES} 字节上限`);
     }
-    return {
-      number: args.issue ? Number(args.issue) : null,
-      title: '',
-      body,
-      html_url: '',
-      user: null,
-      author_association: null,
-      labels: [],
-    };
+    return { number: args.issue ? Number(args.issue) : null, body };
   }
 
   const url = `https://api.github.com/repos/${args.repo}/issues/${args.issue}`;
@@ -233,12 +210,6 @@ export function itemCoord(item) {
     if (/^[a-z0-9-]+\/[a-z0-9._-]+$/.test(id)) return id;
   }
   return null;
-}
-
-function orderedIdentifiers(identifiers) {
-  const ordered = {};
-  for (const key of PLATFORM_ORDER) ordered[key] = identifiers[key] || [];
-  return ordered;
 }
 
 /** 规范化 http(s) URL：补协议头，必要时编码空白并把协议头转为小写；无法解析时返回 undefined。 */
@@ -295,8 +266,7 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
 
   item.description = item.description
     || repo.description
-    || (typeof raw.description_en === 'string' ? raw.description_en.trim() : '')
-    || '';
+    || (typeof item.description_en === 'string' ? item.description_en : '');
   if (typeof item.description !== 'string' || !item.description.trim()) {
     throw new Error('缺少 description，且无法从上游仓库补齐');
   }
@@ -310,15 +280,12 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
   }
   item.description_en = item.description_en.trim();
 
-  const category = CATEGORIES.find((c) => c.key === item.category);
-  if (!category) {
+  if (!CATEGORY_NAME_BY_KEY.has(item.category)) {
     const guessed = guessCategory(repo.description || item.description, repo.topics);
     warnings.push(`category '${item.category || '(空)'}' 不合法，已推断为 '${guessed}'`);
     item.category = guessed;
   }
-  const matched = CATEGORIES.find((c) => c.key === item.category)
-    || CATEGORIES.find((c) => c.key === 'dev');
-  item.category_name = matched.name;
+  item.category_name = CATEGORY_NAME_BY_KEY.get(item.category);
   item.icon_bg = item.icon_bg || CATEGORY_GRADIENTS[item.category];
 
   const candidates = Array.isArray(item.aliases)
@@ -404,12 +371,13 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
       reasons.push(`平台 '${platform}' 缺少可用标识符`);
     }
   }
-  item.identifiers = orderedIdentifiers(identifiers);
+  item.identifiers = identifiers;
 
   if (!item.icon) reasons.push('缺少可用图标');
 
+  // 只接受必填字段，更新时由 mergeUpdatedItem 保留已有的可选字段。
   const ordered = {};
-  for (const key of INGEST_FIELDS) {
+  for (const key of REQUIRED_FIELDS) {
     if (item[key] !== undefined && item[key] !== null && item[key] !== '') ordered[key] = item[key];
   }
   return ordered;
@@ -549,10 +517,10 @@ function buildPrBody(issue, { added, updated, skipped, warnings, reasons }) {
     .join('\n');
 
   const autoBlock = warnings.length
-    ? `\n### 自动补全\n\n${[...new Set(warnings)].map((w) => `- ${w}`).join('\n')}\n`
+    ? `\n### 自动补全\n\n${warnings.map((w) => `- ${w}`).join('\n')}\n`
     : '';
   const reviewBlock = reasons.length
-    ? `\n### 需要人工确认\n\n${[...new Set(reasons)].map((r) => `- ${r}`).join('\n')}\n`
+    ? `\n### 需要人工确认\n\n${reasons.map((r) => `- ${r}`).join('\n')}\n`
     : '';
   const skippedBlock = skipped.length
     ? `\n### 已跳过（已在清单中）\n\n${skipped.map((s) => `- \`${s.id}\`：${s.reason}`).join('\n')}\n`
@@ -574,9 +542,7 @@ ${skippedBlock}
 ## 校验
 
 - [x] 已解析 Issue 正文中的 \`payload_json\`
-- [x] 已通过 \`scripts/validate-catalog.mjs\`（与 PR CI 同款规则）
-- [x] 动态字段（stars / forks / license / default_version）以 GitHub API 为准
-- [x] 缺失的 platforms / identifiers / icon 已尝试自动补齐
+- [x] 已通过全量清单校验（\`validateCatalog\`）
 
 ${closing}
 
@@ -586,8 +552,8 @@ ${closing}
 
 function buildSuccessComment(issue, result) {
   const lines = result.ids.map((id) => `- \`${id}\``).join('\n');
-  const review = result.needsReview && result.reasons.length
-    ? `\n需要人工确认：\n\n${[...new Set(result.reasons)].map((r) => `- ${r}`).join('\n')}\n`
+  const review = result.needsReview
+    ? `\n需要人工确认：\n\n${result.reasons.map((r) => `- ${r}`).join('\n')}\n`
     : '';
   return `## 收录处理结果
 
@@ -656,7 +622,6 @@ function failWith(args, issue, errors) {
   writeResult(args, result);
   writeIfRequested(args.failureComment, buildFailureComment(issue || {}, errors));
   process.exitCode = 1;
-  return result;
 }
 
 async function main() {
@@ -763,26 +728,27 @@ async function main() {
 
   if (errors.length > 0) return failWith(args, issue, errors);
 
+  const addedIds = added.map((item) => item.id);
+  const updatedIds = updated.map((u) => u.item.id);
   const result = {
     ok: true,
-    action: 'noop',
+    action: added.length ? 'add' : updated.length ? 'update' : 'duplicate',
     issue: issue.number || null,
     author: issue.user?.login || null,
     authorAssociation: issue.author_association || null,
     bodyDigest: digestIssueBody(issue.body),
     update: args.update,
-    ids: [],
+    ids: [...addedIds, ...updatedIds],
     needsReview: reasons.length > 0,
     reputationOk: repoMetas.length > 0 && repoMetas.every(isReputable),
     reasons: [...new Set(reasons)],
-    warnings: [...new Set(warnings)],
+    warnings: [],
     skipped,
-    added: [],
-    updated: [],
+    added: addedIds,
+    updated: updatedIds,
   };
 
-  if (added.length === 0 && updated.length === 0) {
-    result.action = skipped.length > 0 ? 'duplicate' : 'noop';
+  if (result.action === 'duplicate') {
     writeResult(args, result);
     writeIfRequested(args.comment, buildDuplicateComment(issue, skipped));
     console.log(`ℹ️ 没有新增条目（跳过 ${skipped.length} 项）。`);
@@ -797,16 +763,10 @@ async function main() {
   next.sort(compareCatalogItems);
 
   const { errors: schemaErrors, warnings: schemaWarnings } = validateCatalog(next);
-  warnings.push(...schemaWarnings.map((w) => `[${w.id}] ${w.msg}`));
   if (schemaErrors.length > 0) {
-    return failWith(args, issue, schemaErrors.map((e) => ({ id: e.id, msg: e.msg })));
+    return failWith(args, issue, schemaErrors);
   }
-
-  result.action = updated.length > 0 && added.length === 0 ? 'update' : 'add';
-  result.ids = [...added.map((item) => item.id), ...updated.map((u) => u.item.id)];
-  result.added = added.map((item) => item.id);
-  result.updated = updated.map((u) => u.item.id);
-  result.needsReview = result.reasons.length > 0;
+  warnings.push(...schemaWarnings.map((w) => `[${w.id}] ${w.msg}`));
   result.warnings = [...new Set(warnings)];
 
   if (args.write) {

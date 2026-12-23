@@ -7,7 +7,7 @@ on:
   workflow_run:
     workflows: ["Build Catalog"]
     types: [completed]
-  workflow_dispatch: # 支持在 GitHub Actions 页面手动点击触发
+  workflow_dispatch:
 
 concurrency:
   group: refresh-catalog
@@ -31,7 +31,7 @@ jobs:
     env:
       REPO: ${{ github.repository }}
       GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
-      GITHUB_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
+      BRANCH: chore/refresh-baseline
       AUTO_MERGE_MODE: ${{ vars.AUTO_MERGE_MODE || 'direct' }}
     steps:
       - uses: actions/checkout@v4
@@ -69,10 +69,8 @@ jobs:
         if: steps.commit.outputs.changed == 'true'
         run: |
           set -euo pipefail
-          branch="chore/refresh-baseline"
-          git checkout -B "$branch"
-          git push --force origin "HEAD:refs/heads/$branch"
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          git checkout -B "$BRANCH"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Create or update pull request
@@ -80,12 +78,11 @@ jobs:
         if: steps.commit.outputs.changed == 'true'
         run: |
           set -euo pipefail
-          branch="chore/refresh-baseline"
-          pr_url=$(gh pr list --repo "$REPO" --head "$branch" --state open \
+          pr_url=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open \
             --json url --jq '.[0].url // ""')
           body="每日自动保鲜：更新 catalog.json 的 stars / forks / default_version / released_at。由 refresh-catalog.yml 生成。"
           if [ -z "$pr_url" ]; then
-            pr_url=$(gh pr create --repo "$REPO" --base main --head "$branch" \
+            pr_url=$(gh pr create --repo "$REPO" --base main --head "$BRANCH" \
               --title "chore(catalog): daily refresh of stars, forks, and releases" \
               --body "$body")
           else

@@ -210,9 +210,8 @@ async function main() {
     }
   }
 
-  // 重排字段顺序，避免补全缺失字段后破坏固定 schema 顺序。
-  // 仅写回根目录 catalog.json（apps/ 只存各应用基础静态数据，不随每日刷星产生噪音 diff）。
-  fs.writeFileSync(catalogPath, formatCatalogJson(catalog.map((item) => reorderCatalogFields(item))), 'utf8');
+  // 新增 released_at 后恢复固定字段顺序。
+  fs.writeFileSync(catalogPath, formatCatalogJson(catalog.map(reorderCatalogFields)), 'utf8');
   console.log(`💾 已写回清单仓库: ${path.relative(rootDir, catalogPath)}`);
   console.log(`\n🎉 保鲜完成！已成功保鲜 ${updatedCount}/${catalog.length} 款应用数据。`);
 }

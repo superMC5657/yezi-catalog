@@ -36,6 +36,7 @@ test('inspectImage 逐跳校验重定向，并限制响应体大小与类型', a
   assert.match((await inspect(redirect('https://example.com/loop.png'))).reason, /次数过多/);
   assert.match((await inspect(image(10, { 'content-length': String(MAX_IMAGE_BYTES + 1) }))).reason, /超过上限/);
   assert.match((await inspect(image(MAX_IMAGE_BYTES + 1))).reason, /超过上限/);
+  assert.match((await inspect(image(0))).reason, /文件过小/);
   assert.match((await inspect(image(100))).reason, /文件过小/);
   assert.match((await inspect(image(500, { 'content-type': 'text/html' }))).reason, /content-type/);
   assert.deepEqual(await inspect(image(500)), { ok: true, bytes: 500 });

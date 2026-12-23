@@ -15,14 +15,16 @@ Official open-source application catalog for [YeZi](https://github.com/superMC56
 
 ## 1. Submit an App
 
-1. In the **YeZi** app, open the submission dialog and fill in the app info to open a pre-filled GitHub Issue;
-2. Submit the Issue — the workflow automatically enriches metadata, validates it, and opens a PR;
-3. Edit the Issue body to update the PR if needed. **PRs are currently reviewed and merged manually by the author.** Once merged, `catalog.json` is rebuilt daily at `00:00 UTC`.
+1. In **YeZi**, fill in the app submission form and submit the prefilled GitHub Issue.
+2. The workflow fetches metadata and validates the submission. If validation passes, it opens or updates a PR. Edit the open Issue to make corrections.
+3. Maintainers review and merge PRs by default. The next build adds the app to `catalog.json`. Builds run daily at `00:00 UTC`.
+
+You can also [submit a PR manually](./CONTRIBUTING.md). See the [automation and merge rules](./docs/auto-merge-submissions.md) for maintainer details.
 
 <details>
 <summary>Manual Issue Format / Labels</summary>
 
-Open an Issue containing `### payload_json` and a JSON code block (`id` is required; other fields are auto-filled):
+Put a JSON code block under `### payload_json` in the Issue body. Identify the repository with `id` or both `owner` and `repo`. Include Chinese (`description`) and English (`description_en`) descriptions to avoid validation errors when the upstream description is insufficient.
 
 ````markdown
 ### payload_json
@@ -31,6 +33,7 @@ Open an Issue containing `### payload_json` and a JSON code block (`id` is requi
 {
   "id": "localsend/localsend",
   "description": "跨平台的开源局域网文件传输工具",
+  "description_en": "An open-source cross-platform alternative to AirDrop",
   "category": "network",
   "aliases": ["局域网传输", "快传", "airdrop"]
 }
@@ -50,7 +53,7 @@ Open an Issue containing `### payload_json` and a JSON code block (`id` is requi
 - **Settings → Actions → General → Workflow permissions**:
   - Select **Read and write permissions**
   - Check **Allow GitHub Actions to create and approve pull requests**
-- **Settings → Actions → Policies** (public repositories): To allow automated gate checks and closed-branch cleanup on external fork PRs, permit `pull_request_target` for `.github/workflows/catalog-gate.yml` and `.github/workflows/cleanup-closed-pr-branch.yml`.
+- If your repository restricts `pull_request_target`, allow it for `catalog-gate.yml` (manual PR checks) and `cleanup-closed-pr-branch.yml` (cleanup of automation branches in the same repository).
 
 ### Secrets (Recommended)
 
@@ -64,8 +67,8 @@ Path: **Settings → Secrets and variables → Actions → Variables**
 
 | Variable | Default | Options |
 | --- | --- | --- |
-| `AUTO_MERGE_POLICY` | `manual` | `manual` (only with `auto-merge` label) / `trusted` (auto-merge for maintainers) / `all` (auto-merge when criteria are met) |
-| `AUTO_MERGE_MODE` | `direct` | `direct` (squash merge only when the gate passes, otherwise fail) / `native` (merge when clean, otherwise enable native auto-merge) |
+| `AUTO_MERGE_POLICY` | `manual` | `manual` (only with `auto-merge` label) / `trusted` (eligible submissions from trusted authors) / `all` (auto-merge when criteria are met) |
+| `AUTO_MERGE_MODE` | `direct` | `direct` (merge only on `CLEAN` or `UNSTABLE`) / `native` (merge on `CLEAN`, enable auto-merge on `BLOCKED` or `BEHIND`) |
 
 ### Optional
 

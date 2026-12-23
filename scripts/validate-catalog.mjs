@@ -1,23 +1,16 @@
 #!/usr/bin/env node
 
-/**
- * validate-catalog.mjs
- *
- * 校验 catalog.json 数据规范与完整性：
- * 用于 PR 自动化检查，确保社区贡献的应用元数据符合 YeZi 规范。
- * 规则同时供 ingest-issue.mjs 在写入前复用（唯一真源）。
- */
+// 命令行只校验聚合清单。编译与收录脚本直接调用 validateCatalog 校验内存数据。
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  CATEGORIES,
+  CATEGORY_NAME_BY_KEY,
   FIELD_ORDER,
   MAX_ALIASES,
   MAX_DESCRIPTION,
-  OPTIONAL_FIELDS,
-  VALID_CATEGORIES,
+  REQUIRED_FIELDS,
   VALID_PLATFORMS,
   isNonEmptyString,
   isValidAppVersion,
@@ -34,12 +27,10 @@ const catalogPath = process.env.CATALOG_PATH
   : path.join(rootDir, 'catalog.json');
 
 const KNOWN_FIELDS = new Set(FIELD_ORDER);
-const REQUIRED_FIELDS = FIELD_ORDER.filter((field) => !OPTIONAL_FIELDS.has(field));
 const STRING_FIELDS = new Set([
   'id', 'name', 'owner', 'repo', 'icon', 'icon_bg', 'category', 'category_name',
   'default_version', 'license', 'homepage',
 ]);
-const CATEGORY_NAME_BY_KEY = new Map(CATEGORIES.map((c) => [c.key, c.name]));
 
 /**
  * 校验整份 catalog（纯函数）。
@@ -98,9 +89,7 @@ export function validateCatalog(catalog) {
       }
     }
 
-    // 语种检查：description 须为中文简介、description_en 须为英文简介，
-    // 防止中英文互换（herdr 曾将两者写反）或 description_en 误填中文原文；
-    // 专名带少量汉字（如 Rime 的【鼠鬚管】）按比例放行。
+    // 英文简介中允许专名带少量汉字。
     const countCjk = (s) => (String(s).match(/[\u3400-\u9fff]/g) || []).length;
     const countLatin = (s) => (String(s).match(/[A-Za-z]/g) || []).length;
     for (const field of ['description', 'description_en']) {
@@ -115,7 +104,7 @@ export function validateCatalog(catalog) {
     if (typeof item.description_en === 'string' && item.description_en.trim()) {
       const enCjk = countCjk(item.description_en);
       const enLatin = countLatin(item.description_en);
-      if (enCjk > 0 && enCjk / Math.max(1, enCjk + enLatin) > 0.5) {
+      if (enCjk > enLatin) {
         reportError(item, `'description_en' 应为英文简介，检测到大量汉字（疑似与 'description' 写反或误填中文）`);
       }
     }
@@ -184,8 +173,8 @@ export function validateCatalog(catalog) {
     }
 
     if (isNonEmptyString(item.category)) {
-      if (!VALID_CATEGORIES.has(item.category)) {
-        reportError(item, `分类 '${item.category}' 不属于标准分类集合 (${Array.from(VALID_CATEGORIES).join(', ')})`);
+      if (!CATEGORY_NAME_BY_KEY.has(item.category)) {
+        reportError(item, `分类 '${item.category}' 不属于标准分类集合 (${Array.from(CATEGORY_NAME_BY_KEY.keys()).join(', ')})`);
       } else if (item.category_name !== undefined && item.category_name !== CATEGORY_NAME_BY_KEY.get(item.category)) {
         reportError(item, `'category_name' 应为 '${CATEGORY_NAME_BY_KEY.get(item.category)}'，实际为 '${item.category_name}'`);
       }
