@@ -37,8 +37,18 @@ import {
 import { setOutputs } from './lib/github-actions.mjs';
 import { apiGet, digestIssueBody, hasUpdateLabel } from './lib/github-api.mjs';
 import { inspectImage } from './lib/icon-check.mjs';
+import {
+  OSI_LICENSES,
+  PLACEHOLDER_LICENSES,
+  detectNoClaudeLicense,
+  isNoClaudeLicense,
+  isOsiLicense,
+  normalizeLicenseToken,
+} from './lib/license.mjs';
 import { buildCatalogFromApps, loadExistingCatalogMap } from './build-catalog.mjs';
 import { validateCatalog } from './validate-catalog.mjs';
+
+export { OSI_LICENSES, detectNoClaudeLicense, isNoClaudeLicense, isOsiLicense, normalizeLicenseToken };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,12 +57,6 @@ const rootDir = path.resolve(__dirname, '..');
 const PAYLOAD_HEADING = '### payload_json';
 const MAX_ENTRIES = 50;
 const MAX_BODY_BYTES = 64 * 1024;
-
-const OSI_LICENSES = new Set([
-  'MIT', 'Apache-2.0', 'GPL-2.0', 'GPL-3.0', 'LGPL-2.1', 'LGPL-3.0',
-  'AGPL-3.0', 'MPL-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC',
-  'Unlicense', 'Zlib', 'BSL-1.0', 'EPL-2.0', 'CC0-1.0', 'MS-PL',
-]);
 
 const STRING_FIELDS = [
   'name', 'icon', 'description', 'description_en', 'category', 'default_version',
@@ -322,11 +326,20 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
   const apiLicense = repo.license && typeof repo.license.spdx_id === 'string'
     ? repo.license.spdx_id.trim()
     : '';
+  const apiLicenseValid = !PLACEHOLDER_LICENSES.has(normalizeLicenseToken(apiLicense));
+  const detectedLicense = typeof facts.detectedLicense === 'string' ? facts.detectedLicense.trim() : '';
   const payloadLicense = typeof raw.license === 'string' ? raw.license.trim() : '';
-  item.license = apiLicense && !['NOASSERTION', 'Unknown'].includes(apiLicense)
-    ? apiLicense
-    : (payloadLicense || 'Unknown');
-  if (!OSI_LICENSES.has(item.license)) {
+  const verifiedNoClaude = detectedLicense
+    ? normalizeLicenseToken(detectedLicense)
+    : (apiLicenseValid && isNoClaudeLicense(apiLicense) ? normalizeLicenseToken(apiLicense) : '');
+
+  item.license = verifiedNoClaude
+    || (apiLicenseValid ? apiLicense : '')
+    || payloadLicense
+    || 'Unknown';
+  if (verifiedNoClaude) {
+    reasons.push(`license '${item.license}' 为 No-Claude 特殊协议（非 OSI 白名单），需人工确认`);
+  } else if (!isOsiLicense(item.license)) {
     reasons.push(`license '${item.license}' 不在 OSI 白名单，需人工确认`);
   }
 
@@ -407,8 +420,21 @@ export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
   } else {
     release = await apiGet(`${base}/releases/latest`, headers, { ...options, allow404: true });
   }
+  let detectedLicense = '';
+  const rawSpdx = typeof repo.license?.spdx_id === 'string' ? repo.license.spdx_id.trim() : '';
+  if (repo.license && (!rawSpdx || ['NOASSERTION', 'OTHER'].includes(rawSpdx.toUpperCase()) || /^LICENSEREF-/i.test(rawSpdx))) {
+    try {
+      const lic = await apiGet(`${base}/license`, headers, { ...options, allow404: true });
+      if (typeof lic?.content === 'string' && lic.content.trim()) {
+        detectedLicense = detectNoClaudeLicense(Buffer.from(lic.content, 'base64').toString('utf8'));
+      }
+    } catch {
+      // 探测失败不阻断收录
+    }
+  }
+
   const deduced = deducePlatformsAndIdentifiers(repo.name || repoName, release?.assets || []);
-  return { repo, release, deduced };
+  return { repo, release, deduced, detectedLicense };
 }
 
 /** 更新时只用有效输入覆盖已核对的标识符，空数组是客户端占位值。 */

@@ -28,7 +28,7 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
    - 处理期间 `main` 推进导致落后或冲突时，基于最新 `main` 重放一次；如果 `update` 标签发生变化、其他 PR 已收录同 ID 的不同内容，或其他人同时修改、删除了待更新的应用，则保留原 PR 和 Issue 供人工核对。批量投稿中首次跳过的条目若在重放时变为新增或更新，也会暂停发布。即使重放没有差异，也必须逐项确认原 PR 的目标 JSON 已进入 `main` 才关闭。
 3. **合并策略（默认人工确认）**：
    - 仓库变量 `AUTO_MERGE_POLICY` 默认为 `manual`：PR 绿标就绪后由维护者人工点击 Merge；
-   - 协议不在脚本白名单、仓库是 fork、缺少二进制资产、平台靠猜测或图标使用仓库头像等情况会列入复核原因。存在复核原因时，`trusted` / `all` 策略不会自行放行。`trusted` 允许可信作者（`OWNER`、`MEMBER`、`COLLABORATOR`）自动合并，`all` 还允许其他作者提交信誉达标的应用。低于 50 星或超过 548 天未推送只影响其他作者的信誉判定，不单独触发 `needs-review`。
+   - 协议不在 41 项标准开源白名单（与 YeZi 客户端及 `yezi-launchpad` 同口径，大小写不敏感；若上游为 `NOASSERTION` 且探测到 No-Claude 协议如 `MITNC-1.0`，会自动写入规范标识并同样转人工确认）、仓库是 fork、缺少二进制资产、平台靠猜测或图标使用仓库头像等情况会列入复核原因。存在复核原因时，`trusted` / `all` 策略不会自行放行。`trusted` 允许可信作者（`OWNER`、`MEMBER`、`COLLABORATOR`）自动合并，`all` 还允许其他作者提交信誉达标的应用。低于 50 星或超过 548 天未推送只影响其他作者的信誉判定，不单独触发 `needs-review`。
    - 维护者给 Issue 贴 `auto-merge` 标签，表示已复核**当前正文**，可越过 `needs-review`（前提已通过全量格式校验）。`scripts/decide-merge.mjs` 会确认正文在贴标签之后没有再被编辑、且与本次收录内容一致；若任务处理的是旧正文，则停止该任务的自动合并，保留新正文的有效批准。PR 状态轮询结束后还会复核一次。
    - 合并经 `scripts/merge-pr.mjs` 执行，绑定 `--match-head-commit`，按仓库变量 `AUTO_MERGE_MODE` 区分，两种模式都不会绕过 ruleset：
 

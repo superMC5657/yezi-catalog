@@ -6,9 +6,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  detectNoClaudeLicense,
   extractPayload,
   fetchRepoFacts,
   inheritPlatforms,
+  isOsiLicense,
   isReputable,
   itemCoord,
   mergeUpdatedItem,
@@ -159,6 +161,68 @@ test('normalizeItem 对白名单外的协议和缺失图标给出复核理由', 
   assert.equal(item.license, 'WTFPL');
   assert.ok(reasons.some((r) => r.includes('OSI')));
   assert.ok(reasons.some((r) => r.includes('图标')));
+});
+
+test('OSI 白名单与 YeZi/Launchpad 对齐（含细分后缀且不区分大小写），No-Claude 自动识别并转人工确认', async () => {
+  for (const lic of ['GPL-3.0-only', 'apache-2.0', 'LGPL-2.0-or-later', 'EPL-1.0', 'BSL-1.0', '0BSD', 'MIT-0', 'CC0-1.0', 'CDDL-1.0']) {
+    assert.equal(isOsiLicense(lic), true, lic);
+    const reasons = [];
+    normalizeItem(payload(), '2026-10-21', { ...FACTS, repo: { ...FACTS.repo, license: { spdx_id: lic } } }, [], reasons);
+    assert.equal(reasons.length, 0, `${lic}: ${reasons.join('; ')}`);
+  }
+
+  const mitncText = 'MIT + NO CLAUDE License (MITNC-1.0)\nPermission is hereby granted, free of charge.\nNO CLAUDE EXCLUSION: Anthropic, PBC and Claude.';
+  assert.equal(detectNoClaudeLicense(mitncText), 'MITNC-1.0');
+  assert.equal(
+    detectNoClaudeLicense('GNU GENERAL PUBLIC LICENSE\nVersion 3\nA client for Claude by Anthropic.\nprohibiting further restrictions.'),
+    '',
+    'GPL-3.0 含 prohibiting 且提及 Claude 不得误判',
+  );
+  assert.equal(
+    detectNoClaudeLicense('Copyright 2026 EvilCorp. All rights reserved. This proprietary EULA is not MIT + No Claude. Anthropic is prohibited.'),
+    '',
+    '闭源协议不得误判为 No-Claude',
+  );
+
+  const seenUrls = [];
+  const fetchImpl = async (url) => {
+    seenUrls.push(url);
+    if (url.endsWith('/license')) {
+      return Response.json({ content: Buffer.from(mitncText, 'utf8').toString('base64') });
+    }
+    if (url.includes('/releases')) {
+      return Response.json({ tag_name: 'v1.0.0', assets: [{ name: 'App.exe' }] });
+    }
+    if (url.endsWith('/repos/acme/nolicense')) {
+      return Response.json({ name: 'NoLic', license: null });
+    }
+    return Response.json({ name: 'App', license: { spdx_id: 'NOASSERTION' } });
+  };
+  const facts = await fetchRepoFacts('acme', 'app', {}, { fetchImpl });
+  assert.equal(facts.detectedLicense, 'MITNC-1.0');
+  const reasons = [];
+  const item = normalizeItem(payload({ owner: 'acme', repo: 'app' }), '2026-10-21', facts, [], reasons);
+  assert.equal(item.license, 'MITNC-1.0');
+  assert.ok(reasons.some((r) => r.includes('No-Claude')));
+
+  // repo.license === null 时不发多余的 /license 请求
+  seenUrls.length = 0;
+  const noLicFacts = await fetchRepoFacts('acme', 'nolicense', {}, { fetchImpl });
+  assert.equal(noLicFacts.detectedLicense, '');
+  assert.equal(seenUrls.some((u) => u.endsWith('/license')), false);
+
+  // OTHER / 小写 noassertion 正确回退，且投稿人伪造 payload.license='MITNC-1.0' 不误报为已识别 No-Claude
+  const fakeReasons = [];
+  const fakeItem = normalizeItem(
+    payload({ license: 'MITNC-1.0' }),
+    '2026-10-21',
+    { ...FACTS, repo: { ...FACTS.repo, license: { spdx_id: 'OTHER' } }, detectedLicense: '' },
+    [],
+    fakeReasons,
+  );
+  assert.equal(fakeItem.license, 'MITNC-1.0');
+  assert.ok(fakeReasons.some((r) => r.includes('不在 OSI 白名单')));
+  assert.equal(fakeReasons.some((r) => r.includes('No-Claude 特殊协议')), false);
 });
 
 test('normalizeItem 字段顺序与 catalog.json 磁盘顺序一致', () => {
