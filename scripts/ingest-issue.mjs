@@ -39,11 +39,14 @@ import { apiGet, digestIssueBody, hasUpdateLabel } from './lib/github-api.mjs';
 import { inspectImage } from './lib/icon-check.mjs';
 import {
   OSI_LICENSES,
-  PLACEHOLDER_LICENSES,
   detectNoClaudeLicense,
+  detectSpecialLicense,
+  isAllowedLicense,
   isNoClaudeLicense,
   isOsiLicense,
   normalizeLicenseToken,
+  resolveUpstreamLicense,
+  shouldProbeLicense,
 } from './lib/license.mjs';
 import { buildCatalogFromApps, loadExistingCatalogMap } from './build-catalog.mjs';
 import { validateCatalog } from './validate-catalog.mjs';
@@ -323,23 +326,16 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
   item.added_at = today;
   item.is_verified = true;
 
-  const apiLicense = repo.license && typeof repo.license.spdx_id === 'string'
-    ? repo.license.spdx_id.trim()
-    : '';
-  const apiLicenseValid = !PLACEHOLDER_LICENSES.has(normalizeLicenseToken(apiLicense));
-  const detectedLicense = typeof facts.detectedLicense === 'string' ? facts.detectedLicense.trim() : '';
+  // 手填协议仅用于回填，不能作为上游已核实的依据。
+  const upstream = resolveUpstreamLicense(repo, facts.detectedLicense);
   const payloadLicense = typeof raw.license === 'string' ? raw.license.trim() : '';
-  const verifiedNoClaude = detectedLicense
-    ? normalizeLicenseToken(detectedLicense)
-    : (apiLicenseValid && isNoClaudeLicense(apiLicense) ? normalizeLicenseToken(apiLicense) : '');
-
-  item.license = verifiedNoClaude
-    || (apiLicenseValid ? apiLicense : '')
-    || payloadLicense
-    || 'Unknown';
-  if (verifiedNoClaude) {
+  item.license = upstream || payloadLicense || 'Unknown';
+  if (isNoClaudeLicense(upstream)) {
     reasons.push(`license '${item.license}' 为 No-Claude 特殊协议（非 OSI 白名单），需人工确认`);
-  } else if (!isOsiLicense(item.license)) {
+  } else if (!upstream) {
+    const detail = isAllowedLicense(item.license) ? '' : '，不在 OSI 白名单';
+    reasons.push(`license '${item.license}' 上游协议未核实${detail}，需人工确认`);
+  } else if (!isAllowedLicense(upstream)) {
     reasons.push(`license '${item.license}' 不在 OSI 白名单，需人工确认`);
   }
 
@@ -421,12 +417,11 @@ export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
     release = await apiGet(`${base}/releases/latest`, headers, { ...options, allow404: true });
   }
   let detectedLicense = '';
-  const rawSpdx = typeof repo.license?.spdx_id === 'string' ? repo.license.spdx_id.trim() : '';
-  if (repo.license && (!rawSpdx || ['NOASSERTION', 'OTHER'].includes(rawSpdx.toUpperCase()) || /^LICENSEREF-/i.test(rawSpdx))) {
+  if (shouldProbeLicense(repo.license)) {
     try {
       const lic = await apiGet(`${base}/license`, headers, { ...options, allow404: true });
       if (typeof lic?.content === 'string' && lic.content.trim()) {
-        detectedLicense = detectNoClaudeLicense(Buffer.from(lic.content, 'base64').toString('utf8'));
+        detectedLicense = detectSpecialLicense(Buffer.from(lic.content, 'base64').toString('utf8'));
       }
     } catch {
       // 探测失败不阻断收录
@@ -611,11 +606,11 @@ function buildFailureComment(issue, errors) {
 
 ${issueSourceLine(issue)}
 
-\`payload_json\` 未通过校验，未创建 PR。请修正后重新提交 Issue：
+收录申请未通过校验，未创建 PR。请核对以下问题后更新 Issue：
 
 ${lines}
 
-> 校验规则见 \`scripts/validate-catalog.mjs\`。
+> 收录要求见 \`CONTRIBUTING.md\`，校验规则见 \`scripts/ingest-issue.mjs\` 和 \`scripts/validate-catalog.mjs\`。
 `;
 }
 

@@ -15,6 +15,8 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
 1. **解析与补齐**（`scripts/ingest-issue.mjs`）：
    - 提取 `payload_json`（单对象或非空数组，最多 50 条，正文上限 64 KiB）；
    - 从 GitHub API 实时拉取 `stars`、`forks`、`license`、最新 Release 版本与资产。有正式版时使用上游版本。多产品仓库只接受符合登记规则的版本。查不到匹配的正式版时，保留符合规则的投稿版本或已有版本，均不可用时提示补充。
+   - 若上游协议元数据、协议正文或协议不明时的仓库简介明确声明本应用闭源（如 `LicenseRef-Proprietary`），在 Issue 阶段给出失败原因，不写入清单、不创建 PR。批量投稿沿用整批校验，任一条目失败时整批暂停。投稿人填写的协议不作为拒收或放行依据。
+   - 上游有协议文件但返回 `NOASSERTION`、`OTHER`、`UNKNOWN`、空值或自定义 `LicenseRef-` 时，读取正文。没有协议文件时跳过该请求。仅有安装包、缺少协议、请求失败或正文只有版权保留声明，都不足以判定为闭源。
    - 缺 `platforms` / `identifiers` 时根据 Release 二进制资产自动推断；没有资产能识别出平台时按三大桌面端填充并标记 `needs-review`；更新时省略平台则沿用原列表，显式给出的有效平台列表会替换原列表。保留平台的空标识符数组不会覆盖已有标识符。
    - 缺图标或图标明确不可用时依次尝试 Simple Icons、仓库文件和仓库头像。网络异常导致无法验证时，保留原 URL 并记录警告。
    - 基于 `apps/` 真源去重：默认跳过已收录条目，全部重复时评论并关闭 Issue。带 `update` 标签时更新已有条目并保留原 `added_at`。
@@ -28,7 +30,9 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
    - 处理期间 `main` 推进导致落后或冲突时，基于最新 `main` 重放一次；如果 `update` 标签发生变化、其他 PR 已收录同 ID 的不同内容，或其他人同时修改、删除了待更新的应用，则保留原 PR 和 Issue 供人工核对。批量投稿中首次跳过的条目若在重放时变为新增或更新，也会暂停发布。即使重放没有差异，也必须逐项确认原 PR 的目标 JSON 已进入 `main` 才关闭。
 3. **合并策略（默认人工确认）**：
    - 仓库变量 `AUTO_MERGE_POLICY` 默认为 `manual`：PR 绿标就绪后由维护者人工点击 Merge；
-   - 协议不在 41 项标准开源白名单（与 YeZi 客户端及 `yezi-launchpad` 同口径，大小写不敏感；若上游为 `NOASSERTION` 且探测到 No-Claude 协议如 `MITNC-1.0`，会自动写入规范标识并同样转人工确认）、仓库是 fork、缺少二进制资产、平台靠猜测或图标使用仓库头像等情况会列入复核原因。存在复核原因时，`trusted` / `all` 策略不会自行放行。`trusted` 允许可信作者（`OWNER`、`MEMBER`、`COLLABORATOR`）自动合并，`all` 还允许其他作者提交信誉达标的应用。低于 50 星或超过 548 天未推送只影响其他作者的信誉判定，不单独触发 `needs-review`。
+   - 只有上游确认的协议命中白名单时才免除协议复核。`scripts/lib/license.mjs` 保存 [OSI 官方目录](https://opensource.org/licenses) 的本地快照，无 SPDX 标识的三项按完整协议名匹配。另纳入 [SPDX 3.29.0](https://spdx.org/licenses/) 标记为 OSI 批准的非弃用标识及 GPL-1.0 的现行写法，单独保留 `CC0-1.0`。匹配忽略大小写和首尾空白。
+   - No-Claude 协议写入规范标识（如 `MITNC-1.0`）并标记 `needs-review`。其他白名单外协议、无法核实的协议也进入 PR 人工复核。回填投稿人提供的协议值不会免除复核。
+   - 仓库是 fork、缺少二进制资产、平台靠猜测或图标使用仓库头像等情况也会列入复核原因。存在复核原因时，`trusted` / `all` 策略不会自行放行。`trusted` 允许可信作者（`OWNER`、`MEMBER`、`COLLABORATOR`）自动合并，`all` 还允许其他作者提交信誉达标的应用。低于 50 星或超过 548 天未推送只影响其他作者的信誉判定，不单独触发 `needs-review`。
    - 维护者给 Issue 贴 `auto-merge` 标签，表示已复核**当前正文**，可越过 `needs-review`（前提已通过全量格式校验）。`scripts/decide-merge.mjs` 会确认正文在贴标签之后没有再被编辑、且与本次收录内容一致；若任务处理的是旧正文，则停止该任务的自动合并，保留新正文的有效批准。PR 状态轮询结束后还会复核一次。
    - 合并经 `scripts/merge-pr.mjs` 执行，绑定 `--match-head-commit`，按仓库变量 `AUTO_MERGE_MODE` 区分，两种模式都不会绕过 ruleset：
 

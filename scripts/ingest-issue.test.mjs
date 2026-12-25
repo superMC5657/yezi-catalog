@@ -6,11 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  detectNoClaudeLicense,
   extractPayload,
   fetchRepoFacts,
   inheritPlatforms,
-  isOsiLicense,
   isReputable,
   itemCoord,
   mergeUpdatedItem,
@@ -163,66 +161,90 @@ test('normalizeItem 对白名单外的协议和缺失图标给出复核理由', 
   assert.ok(reasons.some((r) => r.includes('图标')));
 });
 
-test('OSI 白名单与 YeZi/Launchpad 对齐（含细分后缀且不区分大小写），No-Claude 自动识别并转人工确认', async () => {
-  for (const lic of ['GPL-3.0-only', 'apache-2.0', 'LGPL-2.0-or-later', 'EPL-1.0', 'BSL-1.0', '0BSD', 'MIT-0', 'CC0-1.0', 'CDDL-1.0']) {
-    assert.equal(isOsiLicense(lic), true, lic);
-    const reasons = [];
-    normalizeItem(payload(), '2026-10-21', { ...FACTS, repo: { ...FACTS.repo, license: { spdx_id: lic } } }, [], reasons);
-    assert.equal(reasons.length, 0, `${lic}: ${reasons.join('; ')}`);
-  }
+const mitncText = 'MIT + NO CLAUDE License (MITNC-1.0)\nPermission is hereby granted, free of charge.\n' +
+  'NO CLAUDE EXCLUSION: Anthropic, PBC and Claude.';
 
-  const mitncText = 'MIT + NO CLAUDE License (MITNC-1.0)\nPermission is hereby granted, free of charge.\nNO CLAUDE EXCLUSION: Anthropic, PBC and Claude.';
-  assert.equal(detectNoClaudeLicense(mitncText), 'MITNC-1.0');
-  assert.equal(
-    detectNoClaudeLicense('GNU GENERAL PUBLIC LICENSE\nVersion 3\nA client for Claude by Anthropic.\nprohibiting further restrictions.'),
-    '',
-    'GPL-3.0 含 prohibiting 且提及 Claude 不得误判',
-  );
-  assert.equal(
-    detectNoClaudeLicense('Copyright 2026 EvilCorp. All rights reserved. This proprietary EULA is not MIT + No Claude. Anthropic is prohibited.'),
-    '',
-    '闭源协议不得误判为 No-Claude',
-  );
-
-  const seenUrls = [];
+async function ingestLicense(license, body, submitted = 'MIT') {
+  let requests = 0;
   const fetchImpl = async (url) => {
-    seenUrls.push(url);
     if (url.endsWith('/license')) {
-      return Response.json({ content: Buffer.from(mitncText, 'utf8').toString('base64') });
+      requests++;
+      if (body instanceof Error) throw body;
+      if (body === null) return new Response(null, { status: 404 });
+      return Response.json({ content: Buffer.from(body).toString('base64') });
     }
-    if (url.includes('/releases')) {
-      return Response.json({ tag_name: 'v1.0.0', assets: [{ name: 'App.exe' }] });
-    }
-    if (url.endsWith('/repos/acme/nolicense')) {
-      return Response.json({ name: 'NoLic', license: null });
-    }
-    return Response.json({ name: 'App', license: { spdx_id: 'NOASSERTION' } });
+    if (url.endsWith('/releases/latest')) return Response.json(FACTS.release);
+    return Response.json({ ...FACTS.repo, license });
   };
-  const facts = await fetchRepoFacts('acme', 'app', {}, { fetchImpl });
-  assert.equal(facts.detectedLicense, 'MITNC-1.0');
+  const facts = await fetchRepoFacts('debpalash', 'voicestudio', {}, { fetchImpl, retryDelayMs: 0 });
   const reasons = [];
-  const item = normalizeItem(payload({ owner: 'acme', repo: 'app' }), '2026-10-21', facts, [], reasons);
-  assert.equal(item.license, 'MITNC-1.0');
-  assert.ok(reasons.some((r) => r.includes('No-Claude')));
+  const item = normalizeItem(payload({ license: submitted }), '2026-10-21', facts, [], reasons);
+  return { requests, license: item.license, reasons };
+}
 
-  // repo.license === null 时不发多余的 /license 请求
-  seenUrls.length = 0;
-  const noLicFacts = await fetchRepoFacts('acme', 'nolicense', {}, { fetchImpl });
-  assert.equal(noLicFacts.detectedLicense, '');
-  assert.equal(seenUrls.some((u) => u.endsWith('/license')), false);
+test('各种占位符及自定义 LicenseRef 只探测一次，正文确认后覆盖手填 MIT 并复核', async () => {
+  for (const spdx_id of ['NOASSERTION', 'noassertion', 'OTHER', 'other', 'Unknown', 'UNKNOWN', '', null, 'LicenseRef-Custom']) {
+    const result = await ingestLicense({ spdx_id }, mitncText);
+    assert.equal(result.requests, 1, String(spdx_id));
+    assert.equal(result.license, 'MITNC-1.0');
+    assert.match(result.reasons.join(), /No-Claude 特殊协议/);
+  }
+});
 
-  // OTHER / 小写 noassertion 正确回退，且投稿人伪造 payload.license='MITNC-1.0' 不误报为已识别 No-Claude
-  const fakeReasons = [];
-  const fakeItem = normalizeItem(
-    payload({ license: 'MITNC-1.0' }),
-    '2026-10-21',
-    { ...FACTS, repo: { ...FACTS.repo, license: { spdx_id: 'OTHER' } }, detectedLicense: '' },
-    [],
-    fakeReasons,
-  );
-  assert.equal(fakeItem.license, 'MITNC-1.0');
-  assert.ok(fakeReasons.some((r) => r.includes('不在 OSI 白名单')));
-  assert.equal(fakeReasons.some((r) => r.includes('No-Claude 特殊协议')), false);
+test('无 LICENSE 或已有标准协议不额外探测，只有上游白名单协议免复核', async () => {
+  const missing = await ingestLicense(null, mitncText);
+  assert.equal(missing.requests, 0);
+  assert.equal(missing.license, 'MIT');
+  assert.match(missing.reasons.join(), /未核实/);
+  for (const spdx_id of ['MIT', 'apache-2.0', 'GPL-3.0', 'LGPL-2.0-or-later', 'MulanPSL-2.0', 'curl', 'CC0-1.0']) {
+    const result = await ingestLicense({ spdx_id }, mitncText, 'MITNC-1.0');
+    assert.deepEqual(result, { requests: 0, license: spdx_id, reasons: [] });
+  }
+  const custom = await ingestLicense({ spdx_id: 'Apache_2.0' }, mitncText);
+  assert.match(custom.reasons.join(), /不在 OSI 白名单/);
+});
+
+test('正文不明、为空、404 或请求失败时仍可收录，手填白名单协议不能免复核', async () => {
+  for (const body of ['All rights reserved.', '   ', null, new Error('timeout')]) {
+    const result = await ingestLicense({ spdx_id: 'OTHER' }, body);
+    assert.ok(result.requests > 0);
+    assert.equal(result.license, 'MIT');
+    assert.match(result.reasons.join(), /未核实/);
+    assert.doesNotMatch(result.reasons.join(), /No-Claude/);
+  }
+});
+
+test('仅上游明确闭源才拒收，手填协议不能覆盖上游判定', async () => {
+  for (const spdx_id of ['Proprietary', 'LicenseRef-Proprietary', 'CLOSED-SOURCE']) {
+    await assert.rejects(ingestLicense({ spdx_id }, null, 'MIT'), /闭源/);
+  }
+  await assert.rejects(ingestLicense({ spdx_id: 'OTHER', name: 'Proprietary License' }, null), /闭源/);
+  await assert.rejects(ingestLicense({ spdx_id: 'NOASSERTION' }, 'Proprietary. All rights reserved.'), /闭源/);
+  const submitted = await ingestLicense(null, null, 'Proprietary');
+  assert.match(submitted.reasons.join(), /未核实/);
+  const ambiguous = await ingestLicense({ spdx_id: 'LicenseRef-Proprietary-Variant' }, null);
+  assert.match(ambiguous.reasons.join(), /人工确认/);
+  const special = await ingestLicense({ spdx_id: 'OTHER' }, 'SPDX-License-Identifier: LicenseRef-No-Claude');
+  assert.equal(special.license, 'NO-CLAUDE');
+  assert.match(special.reasons.join(), /No-Claude 特殊协议/);
+});
+
+test('无协议的安装包仓库可进 PR 复核，明确声明本应用闭源才拒收', () => {
+  const facts = (description) => ({ ...FACTS, repo: { ...FACTS.repo, license: null, description } });
+  const reasons = [];
+  normalizeItem(payload({ license: 'MIT' }), '2026-10-21', facts('Release binaries only'), [], reasons);
+  assert.match(reasons.join(), /未核实/);
+  assert.throws(() => normalizeItem(payload(), '2026-10-21', facts('This app is closed-source.')), /闭源/);
+});
+
+test('区分上游确认与投稿人手填的 No-Claude 协议', async () => {
+  const fake = await ingestLicense({ spdx_id: 'OTHER' }, '', 'MITNC-1.0');
+  assert.equal(fake.license, 'MITNC-1.0');
+  assert.match(fake.reasons.join(), /不在 OSI 白名单/);
+  assert.doesNotMatch(fake.reasons.join(), /No-Claude 特殊协议/);
+  const verified = await ingestLicense({ spdx_id: 'LicenseRef-MITNC-1.0' }, null);
+  assert.equal(verified.license, 'MITNC-1.0');
+  assert.match(verified.reasons.join(), /No-Claude 特殊协议/);
 });
 
 test('normalizeItem 字段顺序与 catalog.json 磁盘顺序一致', () => {
@@ -418,6 +440,54 @@ test('fetchRepoFacts 多产品仓库只取匹配 tag 规则的最新正式版', 
   assert.ok(urls.at(-1).endsWith('/repos/acme/app/releases/latest'));
 });
 
+test('Issue 命令行分流：明确闭源整批不写入，其余按协议生成 PR 和复核标记', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'license-cli-'));
+  try {
+    const file = (name) => path.join(tmp, name);
+    const cli = fileURLToPath(new URL('./ingest-issue.mjs', import.meta.url));
+    fs.mkdirSync(file('apps'));
+    fs.writeFileSync(file('mock.cjs'), `
+      globalThis.fetch = async (url) => {
+        const { hostname, pathname } = new URL(url);
+        if (hostname === 'example.com') return new Response(Buffer.alloc(512), { headers: { 'Content-Type': 'image/png' } });
+        if (pathname.endsWith('/releases/latest')) return Response.json({ tag_name: 'v1', assets: [{name: 'App.exe'}] });
+        const repo = pathname.split('/')[3];
+        if (pathname.endsWith('/license')) {
+          const text = repo === 'closed' ? 'Proprietary License' : 'SPDX-License-Identifier: LicenseRef-MITNC-1.0';
+          return Response.json({ content: Buffer.from(text).toString('base64') });
+        }
+        return Response.json({ name: repo, license: repo === 'missing' ? null :
+          { spdx_id: repo === 'open' ? 'MulanPSL-2.0' : 'NOASSERTION' } });
+      };
+    `);
+    const run = (...repos) => {
+      const items = repos.map((repo) => payload({ repo, name: repo, license: 'MIT' }));
+      fs.writeFileSync(file('issue.md'), bodyWith(JSON.stringify(items)));
+      const result = spawnSync(process.execPath, [
+        '--require', file('mock.cjs'), cli, '--body-file', file('issue.md'), '--apps', file('apps'),
+        '--catalog', file('catalog.json'), '--write', '--out', file('result.json'),
+        '--failure-comment', file('failure.md'), '--pr-body', file('pr.md'),
+      ], { encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: file('output.txt') } });
+      const data = JSON.parse(fs.readFileSync(file('result.json'), 'utf8'));
+      assert.equal(result.status, data.ok ? 0 : 1, result.stderr);
+      return data;
+    };
+    assert.equal(run('open', 'closed').action, 'error');
+    assert.match(fs.readFileSync(file('failure.md'), 'utf8'), /未创建 PR[\s\S]*debpalash\/closed[\s\S]*闭源/);
+    assert.deepEqual(fs.readdirSync(file('apps')), []);
+    assert.ok(!fs.existsSync(file('catalog.json')) && !fs.existsSync(file('pr.md')));
+    assert.equal(run('open').needsReview, false);
+    for (const repo of ['special', 'missing']) {
+      const result = run(repo);
+      assert.equal(result.action, 'add');
+      assert.equal(result.needsReview, true);
+      assert.match(fs.readFileSync(file('pr.md'), 'utf8'), repo === 'special' ? /MITNC-1\.0/ : /未核实/);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('命令行收录以 apps/ 去重，更新时读写同一目录', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ingest-cli-'));
   try {
@@ -435,8 +505,12 @@ test('命令行收录以 apps/ 去重，更新时读写同一目录', () => {
     const readApp = () => JSON.parse(fs.readFileSync(path.join(tmp, 'apps', 'debpalash', 'voicestudio.json'), 'utf8'));
     fs.mkdirSync(file('apps'));
 
-    const entry = payload({ platforms: ['android'], identifiers: { android: ['org.acme.voice'] } });
-    assert.equal(run(entry).action, 'add');
+    const entry = payload({ license: 'MIT', platforms: ['android'], identifiers: { android: ['org.acme.voice'] } });
+    const added = run(entry);
+    assert.equal(added.action, 'add');
+    assert.equal(added.needsReview, true);
+    assert.match(added.reasons.join(), /未核实/);
+    assert.match(fs.readFileSync(file('output.txt'), 'utf8'), /^needs_review=true$/m);
     assert.equal(readApp().id, 'debpalash/voicestudio');
 
     // 模拟当天已合入 apps/、但 catalog.json 尚未编译的窗口。
