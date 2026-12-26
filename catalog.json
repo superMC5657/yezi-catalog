@@ -1157,11 +1157,11 @@
     "forks": 232,
     "is_verified": true,
     "homepage": "https://github.com/Aleksoid1978/MPC-BE",
-    "platforms": ["windows", "macos", "linux"],
+    "platforms": ["windows"],
     "identifiers": {
-      "windows": ["MPC-BE.exe"],
-      "linux": ["mpc-be"],
-      "macos": ["MPC-BE.app"],
+      "windows": ["MPC-BE.exe", "MPC-BE64.exe"],
+      "linux": [],
+      "macos": [],
       "android": [],
       "ios": []
     }
@@ -1824,10 +1824,10 @@
     "forks": 498,
     "is_verified": true,
     "homepage": "https://www.bleachbit.org",
-    "platforms": ["windows"],
+    "platforms": ["windows", "linux"],
     "identifiers": {
       "windows": ["bleachbit.exe"],
-      "linux": [],
+      "linux": ["bleachbit"],
       "macos": [],
       "android": [],
       "ios": []
@@ -3619,13 +3619,13 @@
     "forks": 3379,
     "is_verified": true,
     "homepage": "https://hiddify.com",
-    "platforms": ["windows", "macos", "linux", "android"],
+    "platforms": ["windows", "macos", "linux", "android", "ios"],
     "identifiers": {
       "windows": ["Hiddify.exe"],
       "linux": ["hiddify"],
       "macos": ["Hiddify.app"],
       "android": ["app.hiddify.com"],
-      "ios": []
+      "ios": ["apple.hiddify.com"]
     }
   },
   {
@@ -6832,11 +6832,11 @@
     "forks": 179,
     "is_verified": true,
     "homepage": "https://pwsafe.org",
-    "platforms": ["windows"],
+    "platforms": ["windows", "linux", "macos"],
     "identifiers": {
       "windows": ["pwsafe.exe"],
-      "linux": [],
-      "macos": [],
+      "linux": ["pwsafe"],
+      "macos": ["pwsafe.app"],
       "android": [],
       "ios": []
     }
@@ -7441,11 +7441,11 @@
     "forks": 237,
     "is_verified": true,
     "homepage": "https://novelwriter.io",
-    "platforms": ["windows", "linux"],
+    "platforms": ["windows", "linux", "macos"],
     "identifiers": {
       "windows": ["novelWriter.exe"],
       "linux": ["novelwriter"],
-      "macos": [],
+      "macos": ["novelWriter.app"],
       "android": [],
       "ios": []
     }
@@ -8427,12 +8427,12 @@
     "forks": 2708,
     "is_verified": true,
     "homepage": "https://triliumnotes.org",
-    "platforms": ["windows", "macos", "linux"],
+    "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["TriliumNotes.exe"],
       "linux": ["trilium"],
       "macos": ["Trilium.app"],
-      "android": [],
+      "android": ["org.triliumnotes.trilium"],
       "ios": []
     }
   },
@@ -9933,13 +9933,13 @@
     "forks": 15222,
     "is_verified": true,
     "homepage": "https://voicestudio.sh",
-    "platforms": ["windows", "macos", "linux"],
+    "platforms": ["windows", "macos", "linux", "android", "ios"],
     "identifiers": {
       "windows": ["VoiceStudio.exe"],
       "linux": ["voicestudio"],
       "macos": ["VoiceStudio.app"],
-      "android": [],
-      "ios": []
+      "android": ["sh.voicestudio.mobile"],
+      "ios": ["sh.voicestudio.mobile"]
     }
   },
   {
@@ -10107,10 +10107,10 @@
     "forks": 4999,
     "is_verified": true,
     "homepage": "https://github.com/yetone/magpie",
-    "platforms": ["windows", "macos"],
+    "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["magpie.exe", "Magpie.exe"],
-      "linux": [],
+      "linux": ["magpie"],
       "macos": ["Magpie.app"],
       "android": [],
       "ios": []
@@ -10150,7 +10150,7 @@
     "name": "pi",
     "owner": "earendil-works",
     "repo": "pi",
-    "icon": "https://raw.githubusercontent.com/earendil-works/pi/main/apps/p2/public/icons/icon-512.png",
+    "icon": "https://raw.githubusercontent.com/earendil-works/pi/main/apps/roam/src/web/public/icons/icon-512.png",
     "icon_bg": "linear-gradient(135deg, #2563eb, #1d4ed8)",
     "description": "AI 代理工具集：统一大模型接口、代理执行循环、终端界面与编程代理命令行工具",
     "description_en": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
@@ -10716,12 +10716,12 @@
     "forks": 2035,
     "is_verified": true,
     "homepage": "https://ente.com",
-    "platforms": ["windows", "macos", "linux"],
+    "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["ente.exe"],
       "linux": ["ente"],
       "macos": ["ente"],
-      "android": [],
+      "android": ["io.ente.auth.independent"],
       "ios": []
     }
   },

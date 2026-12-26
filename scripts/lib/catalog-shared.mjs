@@ -302,7 +302,15 @@ function isMacAsset(name) {
  * guessed=true 表示没有任何资产能识别出平台，结果只是默认的三大桌面端，需要人工确认。
  */
 export function deducePlatformsAndIdentifiers(repoName, assets) {
-  const origAssetNames = (assets || []).map((a) => a.name || '');
+  const names = (assets || []).map((a) => a.name || '').filter((name) =>
+    !/\.(?:sig|asc|minisig|sha(?:1|256|512)(?:sum)?|blockmap|from-[\w.-]+\.zst)$/i.test(name)
+    && !/(?:^|[-_.])(?:src|sources?)\.(?:zip|tgz|tar\.\w+)$/i.test(name)
+  );
+  // 桌面版与同名 CLI 混发时，不能用配套 CLI 推断桌面平台或可执行名。
+  const cliPrefix = repoName.toLowerCase() + '-cli-';
+  const hasDesktop = names.some((n) => !n.toLowerCase().startsWith(cliPrefix)
+    && /\.(?:exe|msi|msix|dmg|appimage|deb|rpm)$/i.test(n));
+  const origAssetNames = hasDesktop ? names.filter((n) => !n.toLowerCase().startsWith(cliPrefix)) : names;
   const assetNames = origAssetNames.map((name) => name.toLowerCase());
 
   const platforms = new Set();
@@ -337,15 +345,17 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
     identifiers.macos.push(macAppGuess);
   }
 
+  // Alpine 的软件包也使用 .apk 后缀。
+  const isLinuxApk = (n) => /(?:^|[-_.])(?:linux|alpine\d*)(?:[-_.]|$)/.test(n) && n.endsWith('.apk');
   const hasLinuxAsset = assetNames.some((n) =>
-    n.endsWith('.appimage') || n.endsWith('.deb') || n.endsWith('.rpm') || n.includes('linux')
+    n.endsWith('.appimage') || n.endsWith('.deb') || n.endsWith('.rpm') || n.includes('linux') || isLinuxApk(n)
   );
   if (hasLinuxAsset) {
     platforms.add('linux');
     identifiers.linux.push(linuxBinGuess);
   }
 
-  const hasAndroidAsset = assetNames.some((n) => n.endsWith('.apk'));
+  const hasAndroidAsset = assetNames.some((n) => n.endsWith('.apk') && !isLinuxApk(n));
   if (hasAndroidAsset) {
     platforms.add('android');
   }

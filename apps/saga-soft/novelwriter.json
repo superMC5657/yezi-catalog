@@ -17,11 +17,11 @@
   "forks": 231,
   "is_verified": true,
   "homepage": "https://novelwriter.io",
-  "platforms": ["windows", "linux"],
+  "platforms": ["windows", "linux", "macos"],
   "identifiers": {
     "windows": ["novelWriter.exe"],
     "linux": ["novelwriter"],
-    "macos": [],
+    "macos": ["novelWriter.app"],
     "android": [],
     "ios": []
   }

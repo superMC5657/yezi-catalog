@@ -17,12 +17,12 @@
   "forks": 3222,
   "is_verified": true,
   "homepage": "https://hiddify.com",
-  "platforms": ["windows", "macos", "linux", "android"],
+  "platforms": ["windows", "macos", "linux", "android", "ios"],
   "identifiers": {
     "windows": ["Hiddify.exe"],
     "linux": ["hiddify"],
     "macos": ["Hiddify.app"],
     "android": ["app.hiddify.com"],
-    "ios": []
+    "ios": ["apple.hiddify.com"]
   }
 }

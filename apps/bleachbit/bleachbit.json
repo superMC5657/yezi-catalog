@@ -17,10 +17,10 @@
   "forks": 488,
   "is_verified": true,
   "homepage": "https://www.bleachbit.org",
-  "platforms": ["windows"],
+  "platforms": ["windows", "linux"],
   "identifiers": {
     "windows": ["bleachbit.exe"],
-    "linux": [],
+    "linux": ["bleachbit"],
     "macos": [],
     "android": [],
     "ios": []

@@ -17,12 +17,12 @@
   "forks": 2629,
   "is_verified": true,
   "homepage": "https://triliumnotes.org",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
     "windows": ["TriliumNotes.exe"],
     "linux": ["trilium"],
     "macos": ["Trilium.app"],
-    "android": [],
+    "android": ["org.triliumnotes.trilium"],
     "ios": []
   }
 }

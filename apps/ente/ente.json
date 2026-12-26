@@ -17,12 +17,12 @@
   "forks": 1958,
   "is_verified": true,
   "homepage": "https://ente.com",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
     "windows": ["ente.exe"],
     "linux": ["ente"],
     "macos": ["ente"],
-    "android": [],
+    "android": ["io.ente.auth.independent"],
     "ios": []
   }
 }

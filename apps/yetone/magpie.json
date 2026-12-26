@@ -17,10 +17,10 @@
   "forks": 3274,
   "is_verified": true,
   "homepage": "https://github.com/yetone/magpie",
-  "platforms": ["windows", "macos"],
+  "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["magpie.exe", "Magpie.exe"],
-    "linux": [],
+    "linux": ["magpie"],
     "macos": ["Magpie.app"],
     "android": [],
     "ios": []

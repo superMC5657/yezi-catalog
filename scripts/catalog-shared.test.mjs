@@ -15,6 +15,28 @@ test('推断 Windows 程序名时忽略安装包，不区分大小写', () => {
   assert.deepEqual(deduce('MyApp-Setup-1.2.0.exe', 'Portable-1.2.0.exe').identifiers.windows, ['Portable.exe']);
 });
 
+test('Magpie 仅凭 Linux 桌面程序确认支持，排除配套 CLI、增量、源码和签名', () => {
+  const infer = (...extra) => deducePlatformsAndIdentifiers('magpie', [
+    'magpie-cli-windows-amd64.exe', 'magpie-windows-amd64.exe', 'magpie-darwin-arm64.dmg',
+    'magpie-cli-linux-amd64', 'magpie-cli-linux-arm64', 'magpie-linux-amd64.from-0.1.7724.zst',
+    'magpie-linux-arm64.sig', 'magpie-linux-src.tar.gz', ...extra,
+  ].map((name) => ({ name })));
+  assert.deepEqual(infer().platforms, ['windows', 'macos']);
+  for (const arch of ['amd64', 'arm64']) {
+    const result = infer('magpie-linux-' + arch);
+    assert.deepEqual(result.platforms, ['windows', 'macos', 'linux']);
+    assert.deepEqual(result.identifiers.linux, ['magpie']);
+    assert.deepEqual(result.identifiers.windows, ['magpie-windows-amd64.exe']);
+  }
+  assert.deepEqual(deduce('MyApp-cli-linux-amd64').platforms, ['linux']);
+});
+
+test('区分 Alpine 与 Android 的 APK', () => {
+  assert.deepEqual(deduce('k9s_linux_arm64.apk').platforms, ['linux']);
+  assert.deepEqual(deduce('sunshine_2026.914.233613_alpine3.24_x86_64.apk').platforms, ['linux']);
+  assert.deepEqual(deduce('k9s_linux_arm64.apk', 'MyApp-android.apk').platforms, ['linux', 'android']);
+});
+
 test('移动端只推断平台，不猜测包名', () => {
   const { platforms, identifiers } = deduce('MyApp-1.2.0.apk', 'MyApp-1.2.0.ipa');
   assert.deepEqual(platforms, ['android', 'ios']);

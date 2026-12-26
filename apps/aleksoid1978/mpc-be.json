@@ -17,11 +17,11 @@
   "forks": 215,
   "is_verified": true,
   "homepage": "https://github.com/Aleksoid1978/MPC-BE",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": ["windows"],
   "identifiers": {
-    "windows": ["MPC-BE.exe"],
-    "linux": ["mpc-be"],
-    "macos": ["MPC-BE.app"],
+    "windows": ["MPC-BE.exe", "MPC-BE64.exe"],
+    "linux": [],
+    "macos": [],
     "android": [],
     "ios": []
   }

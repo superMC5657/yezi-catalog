@@ -17,12 +17,12 @@
   "forks": 12264,
   "is_verified": true,
   "homepage": "https://voicestudio.sh",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": ["windows", "macos", "linux", "android", "ios"],
   "identifiers": {
     "windows": ["VoiceStudio.exe"],
     "linux": ["voicestudio"],
     "macos": ["VoiceStudio.app"],
-    "android": [],
-    "ios": []
+    "android": ["sh.voicestudio.mobile"],
+    "ios": ["sh.voicestudio.mobile"]
   }
 }

@@ -17,11 +17,11 @@
   "forks": 175,
   "is_verified": true,
   "homepage": "https://pwsafe.org",
-  "platforms": ["windows"],
+  "platforms": ["windows", "linux", "macos"],
   "identifiers": {
     "windows": ["pwsafe.exe"],
-    "linux": [],
-    "macos": [],
+    "linux": ["pwsafe"],
+    "macos": ["pwsafe.app"],
     "android": [],
     "ios": []
   }
