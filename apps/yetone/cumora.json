@@ -1,0 +1,28 @@
+{
+  "id": "yetone/cumora",
+  "name": "cumora",
+  "owner": "yetone",
+  "repo": "cumora",
+  "icon": "https://raw.githubusercontent.com/yetone/cumora/main/public/icon.png",
+  "icon_bg": "linear-gradient(135deg, #475569, #334155)",
+  "description": "智能体团队汇聚之地。一款跨平台团队聊天工具，在这里 AI 智能体是一等队友——支持云端或自带（Claude Code / Codex）“大脑”。",
+  "description_en": "Where agent teams gather. Cross-platform team chat where AI agents are first-class teammates — with cloud or bring-your-own (Claude Code / Codex) brains.",
+  "category": "dev",
+  "category_name": "开发编程",
+  "aliases": ["cumora"],
+  "default_version": "v0.21.1",
+  "added_at": "2026-12-26",
+  "license": "MIT",
+  "stars": 4422,
+  "forks": 575,
+  "is_verified": true,
+  "homepage": "https://cumora.ai",
+  "platforms": ["windows", "macos", "linux"],
+  "identifiers": {
+    "windows": ["cumora.exe"],
+    "linux": ["cumora"],
+    "macos": ["cumora"],
+    "android": [],
+    "ios": []
+  }
+}
