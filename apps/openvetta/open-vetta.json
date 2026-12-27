@@ -1,0 +1,28 @@
+{
+  "id": "openvetta/open-vetta",
+  "name": "open-vetta",
+  "owner": "openvetta",
+  "repo": "open-vetta",
+  "icon": "https://raw.githubusercontent.com/openvetta/open-vetta/main/apps/desktop/build/icon.png",
+  "icon_bg": "linear-gradient(135deg, #475569, #334155)",
+  "description": "开源、本地优先、面向真实工作的 AI Agent。",
+  "description_en": "Open-source, local-first AI agent for real work.",
+  "category": "dev",
+  "category_name": "开发编程",
+  "aliases": ["open-vetta"],
+  "default_version": "v0.6.70",
+  "added_at": "2026-12-27",
+  "license": "Apache-2.0",
+  "stars": 940,
+  "forks": 123,
+  "is_verified": true,
+  "homepage": "https://www.openvetta.com",
+  "platforms": ["windows", "macos", "linux", "android"],
+  "identifiers": {
+    "windows": ["open-vetta.exe", "openvetta.exe"],
+    "linux": ["open-vetta", "openvetta"],
+    "macos": ["open-vetta", "openvetta"],
+    "android": ["open-vetta", "openvetta"],
+    "ios": []
+  }
+}
