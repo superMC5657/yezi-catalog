@@ -97,6 +97,9 @@ test('分仓查询失败、确认无正式版和无构建资产分开处理，�
   await assert.rejects(prepare(missing(), [{ prerelease: true }]), /暂无符合规则/);
   await assert.rejects(prepare(Response.json({ tag_name: 'v2', body: 'https://example.org/setup.exe',
     assets: [{ name: 'latest-linux.yml' }, { name: 'windows-setup.exe.blockmap' }, { name: 'src.zip' }] })), /没有可识别/);
+  for (const name of ['Foo-source-windows-x64.zip', 'Foo-Linux.png', 'windows-release-notes.md', 'foo-src-linux.tar.gz']) {
+    await assert.rejects(prepare(Response.json({ tag_name: 'v2', assets: [{ name }] })), /没有可识别/);
+  }
   const release = { tag_name: 'v2', assets: [{ name: 'Cumora-Setup-2.exe' }] };
   await assert.rejects(prepare(Response.json(release), [], 'LicenseRef-Proprietary'), /闭源或专有/);
   const prepared = await prepare(Response.json(release));
@@ -118,4 +121,17 @@ test('多产品筛选以源码 ID 为准，发布仓的草稿和预发行不参�
   };
   const facts = await fetchRepoFacts('bitwarden', 'clients', {}, { release_repo: 'other/builds', fetchImpl });
   assert.equal(facts.release.tag_name, 'desktop-v4');
+});
+
+test('所有条目仅一侧成功也允许写回，完全失败才返回零', async () => {
+  const stats = { stargazerCount: 17, forkCount: 9 };
+  const release = { latestRelease: { tagName: 'v2', publishedAt: '2026-10-03T00:00:00Z' } };
+  for (const [r0, r1] of [[stats, null], [null, release], [null, null]]) {
+    const item = { ...split, released_at: '2026-01-01' };
+    const count = await refreshCatalog([item], { fetchImpl: async () => Response.json({ data: { r0, r1 } }) });
+    assert.equal(count, r0 || r1 ? 1 : 0);
+    assert.equal(item.stars, r0 ? 17 : split.stars);
+    assert.equal(item.default_version, r1 ? 'v2' : split.default_version);
+    assert.equal(item.released_at, r1 ? '2026-10-03' : '2026-01-01');
+  }
 });

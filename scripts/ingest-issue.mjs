@@ -24,6 +24,7 @@ import {
   VALID_PLATFORMS,
   compareCatalogItems,
   deducePlatformsAndIdentifiers,
+  isBuildAssetName,
   formatAppJson,
   formatCatalogJson,
   guessCategory,
@@ -498,7 +499,7 @@ export async function prepareItem(raw, ctx) {
     if (facts.repo.fork) reasons.push('仓库是 fork，需人工确认是否为维护中的主仓库');
     if (!facts.release) {
       reasons.push('仓库没有最新 Release，需人工确认可下载性');
-    } else if (!Array.isArray(facts.release.assets) || facts.release.assets.length === 0) {
+    } else if (!Array.isArray(facts.release.assets) || !facts.release.assets.some(a => isBuildAssetName(a.name))) {
       reasons.push('最新 Release 没有二进制资产，需人工确认可下载性');
     }
   }

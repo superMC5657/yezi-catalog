@@ -70,7 +70,7 @@ test('字段错误保留旧日期，同批确认无正式版时清除日期', as
   const count = await refreshCatalog(items, options(async () => respond(200, {
     data: { r0: repo, r1: repo }, errors: [{ path: ['r0', 'latestRelease'] }],
   })));
-  assert.equal(count, 1);
+  assert.equal(count, 2); // 第一项仍成功取得统计。
   assert.equal(items[0].released_at, '2026-12-21');
   assert.equal('released_at' in items[1], false);
 });

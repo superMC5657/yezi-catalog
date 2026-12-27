@@ -306,16 +306,21 @@ function isMacAsset(name) {
     || /(?:Mac|OSX)(?![a-z])/.test(name);
 }
 
+/** 平台词只能用于已识别的构建产物。Unix 程序也可以没有扩展名。 */
+export function isBuildAssetName(name) {
+  if (typeof name !== 'string' || !name.trim()) return false;
+  if (/(?:^|[-_. ])(?:src|sources?|sourcecode|checksums?|sha(?:1|256|512)sums?)(?:[-_. ]|$)/i.test(name)) return false;
+  return /\.(?:exe|msi|msix|msixbundle|appx|appxbundle|dmg|pkg|appimage|deb|rpm|apk|ipa|zip|7z|rar|tgz|tar(?:\.(?:gz|xz|bz2|zst))?|run|bin|flatpak|snap)$/i.test(name)
+    || /(?:^|[-_.])(?:linux|darwin|macos)(?:[-_.](?:x86_64|x64|amd64|arm64|aarch64|i686|armv7|universal))?$/i.test(name);
+}
+
 /**
  * 根据 Release Asset 列表推断支持平台与各端标识符。
  * 安卓包名与 iOS Bundle ID 无法从资产名得知，留空交由人工补充，不做猜测。
  * guessed=true 表示没有任何资产能识别出平台，结果只是默认的三大桌面端，需要人工确认。
  */
 export function deducePlatformsAndIdentifiers(repoName, assets) {
-  const names = (assets || []).map((a) => a.name || '').filter((name) =>
-    !/\.(?:sig|asc|ya?ml|json|txt|minisig|sha(?:1|256|512)(?:sum)?|blockmap|from-[\w.-]+\.zst)$/i.test(name)
-    && !/(?:^|[-_.])(?:src|sources?)\.(?:zip|tgz|tar\.\w+)$/i.test(name)
-  );
+  const names = (assets || []).map((a) => a.name).filter(isBuildAssetName);
   // 桌面版与同名 CLI 混发时，不能用配套 CLI 推断桌面平台或可执行名。
   const cliPrefix = repoName.toLowerCase() + '-cli-';
   const hasDesktop = names.some((n) => !n.toLowerCase().startsWith(cliPrefix)

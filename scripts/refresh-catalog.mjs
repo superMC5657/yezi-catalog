@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import {
   RELEASE_TAG_PATTERNS,
   releaseRepo,
+  isValidCount,
   formatCatalogJson,
   pickLatestMatching,
   reorderCatalogFields,
@@ -148,7 +149,7 @@ export async function fetchRepoBatch(items, { token, fetchImpl = fetch, retryDel
   throw lastError;
 }
 
-/** 按批刷新整份清单（原地更新）；失败的批次与查不到的仓库保留原有数据。返回成功刷新的条目数。 */
+/** 按批刷新整份清单（原地更新）；失败的批次与查不到的仓库保留原有数据。返回至少一项动态字段刷新成功的条目数。 */
 export async function refreshCatalog(catalog, options = {}) {
   const requests = new Map();
   function request(key) {
@@ -193,8 +194,12 @@ export async function refreshCatalog(catalog, options = {}) {
       latestRelease: target?.latestRelease, releases: target?.releases,
     };
     applyRepoData(item, data);
-    if (source && pickRelease(item, data) !== undefined) updated++;
-    else console.warn(`⚠️ ${key} 部分数据不可用，保留对应旧值`);
+    const release = pickRelease(item, data);
+    const releaseOk = release === null || Boolean(release?.tagName);
+    const starsOk = isValidCount(data.stargazerCount);
+    const forksOk = isValidCount(data.forkCount);
+    if (starsOk || forksOk || releaseOk) updated++;
+    if (!starsOk || !forksOk || !releaseOk) console.warn(`⚠️ ${key} 部分数据不可用，保留对应旧值`);
   }
   return updated;
 }
