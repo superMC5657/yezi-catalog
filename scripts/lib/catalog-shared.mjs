@@ -309,7 +309,7 @@ function isMacAsset(name) {
 /** 平台词只能用于已识别的构建产物。Unix 程序也可以没有扩展名。 */
 export function isBuildAssetName(name) {
   if (typeof name !== 'string' || !name.trim()) return false;
-  if (/(?:^|[-_. ])(?:src|sources?|sourcecode|checksums?|sha(?:1|256|512)sums?)(?:[-_. ]|$)/i.test(name)) return false;
+  if (/(?:^|[-_. ])(?:src|sources?|sourcecode|(?:debug[-_. ]?)?symbols?|dsyms?|pdbs?|checksums?|sha(?:1|256|512)sums?)(?:[-_. ]|$)/i.test(name)) return false;
   return /\.(?:exe|msi|msix|msixbundle|appx|appxbundle|dmg|pkg|appimage|deb|rpm|apk|ipa|zip|7z|rar|tgz|tar(?:\.(?:gz|xz|bz2|zst))?|run|bin|flatpak|snap)$/i.test(name)
     || /(?:^|[-_.])(?:linux|darwin|macos)(?:[-_.](?:x86_64|x64|amd64|arm64|aarch64|i686|armv7|universal))?$/i.test(name);
 }
@@ -324,7 +324,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   // 桌面版与同名 CLI 混发时，不能用配套 CLI 推断桌面平台或可执行名。
   const cliPrefix = repoName.toLowerCase() + '-cli-';
   const hasDesktop = names.some((n) => !n.toLowerCase().startsWith(cliPrefix)
-    && /\.(?:exe|msi|msix|dmg|appimage|deb|rpm)$/i.test(n));
+    && /\.(?:exe|msi|msix(?:bundle)?|appx(?:bundle)?|dmg|appimage|deb|rpm|flatpak|snap)$/i.test(n));
   const origAssetNames = hasDesktop ? names.filter((n) => !n.toLowerCase().startsWith(cliPrefix)) : names;
   const assetNames = origAssetNames.map((name) => name.toLowerCase());
 
@@ -342,7 +342,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   const linuxBinGuess = repoName.toLowerCase();
 
   const hasWinAsset = assetNames.some((n) =>
-    n.endsWith('.exe') || n.endsWith('.msi') || n.endsWith('.msix') || /(?<!dar)win64|windows/.test(n)
+    /\.(?:exe|msi|msix(?:bundle)?|appx(?:bundle)?)$/.test(n) || /(?<!dar)win64|windows/.test(n)
   );
   if (hasWinAsset) {
     platforms.add('windows');
@@ -363,7 +363,7 @@ export function deducePlatformsAndIdentifiers(repoName, assets) {
   // Alpine 的软件包也使用 .apk 后缀。
   const isLinuxApk = (n) => /(?:^|[-_.])(?:linux|alpine\d*)(?:[-_.]|$)/.test(n) && n.endsWith('.apk');
   const hasLinuxAsset = assetNames.some((n) =>
-    n.endsWith('.appimage') || n.endsWith('.deb') || n.endsWith('.rpm') || n.includes('linux') || isLinuxApk(n)
+    /\.(?:appimage|deb|rpm|flatpak|snap)$/.test(n) || n.includes('linux') || isLinuxApk(n)
   );
   if (hasLinuxAsset) {
     platforms.add('linux');

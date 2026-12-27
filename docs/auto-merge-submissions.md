@@ -4,7 +4,7 @@
 
 - `apps/<owner>/<repo>.json` 保存每个应用的独立配置，路径全小写。收录 PR 只提交应用文件。
 - `scripts/build-catalog.mjs` 读取所有应用，按 `added_at` 升序、同日按 `id` 排序，生成客户端读取的 `catalog.json`。
-- 新条目的版本和计数取自应用文件。已有条目优先沿用聚合清单中有效的 `stars`、`forks` 和具体版本号。仅在版本相同时保留 `released_at`。每日保鲜只更新聚合清单。
+- 新条目的版本和计数取自应用文件。已有条目沿用聚合清单中有效的 `stars`、`forks`。有效发布仓相同时优先沿用具体版本号，仅在版本相同时保留 `released_at`。换仓或撤销独立发布仓时使用应用文件中的版本，清除旧日期。每日保鲜只更新聚合清单。
 
 ## 2. 两条收录与合入路径
 
@@ -63,6 +63,6 @@ YeZi 客户端提交收录申请时，会生成正文包含 `### payload_json` �
 ## 4. 安全边界与校验规则
 
 - **图标检查**。收录脚本通过 `scripts/lib/icon-check.mjs` 检查 HTTPS、主机名和重定向，拒绝本机、内网及保留地址。只检查 URL 字面值，不解析域名的实际 IP。文件大小范围为 300 B 至 10 MiB。人工 PR 只校验图标 URL 格式。
-- **字段与顺序**。`FIELD_ORDER` 定义输出顺序。编译时先重排应用字段，再校验聚合结果。`released_at`、`install_dirs`、`search_subdirs`、`publishers` 可省略，其他字段必填。`apps/` 中手填的 `released_at` 会被忽略并产生警告。
+- **字段与顺序**。`FIELD_ORDER` 定义输出顺序。编译时先重排应用字段，再校验聚合结果。`release_repo`、`released_at`、`install_dirs`、`search_subdirs`、`publishers` 可省略，其他字段必填。`apps/` 中手填的 `released_at` 会被忽略并产生警告。
 - **简介与别名**。中文简介须含汉字，英文简介中汉字数不能高于英文字母数，两段内容不得相同。每段最多 500 字符，别名最多 20 个。
 - **其他校验**。`validateCatalog` 还检查仓库 ID、分类、日期、版本规则、平台与标识符、URL、计数和 `is_verified`。具体规则见 [validate-catalog.mjs](../scripts/validate-catalog.mjs)。

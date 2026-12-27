@@ -490,16 +490,17 @@ export async function prepareItem(raw, ctx) {
     facts = await fetchRepoFacts(owner, repoName, ctx.headers, {
       release_repo: target, fetchImpl: ctx.fetchImpl, retryDelayMs: ctx.retryDelayMs,
     });
+    const hasBuild = Array.isArray(facts.release?.assets) && facts.release.assets.some(a => isBuildAssetName(a?.name));
     if (target !== coord) {
       if (!facts.release?.tag_name || facts.release.draft || facts.release.prerelease) {
         throw new Error(`发布仓 ${target} 暂无符合规则的正式 Release`);
       }
-      if (facts.deduced.guessed) throw new Error(`发布仓 ${target} 没有可识别的构建资产`);
+      if (!hasBuild) throw new Error(`发布仓 ${target} 没有可识别的构建资产`);
     }
     if (facts.repo.fork) reasons.push('仓库是 fork，需人工确认是否为维护中的主仓库');
     if (!facts.release) {
       reasons.push('仓库没有最新 Release，需人工确认可下载性');
-    } else if (!Array.isArray(facts.release.assets) || !facts.release.assets.some(a => isBuildAssetName(a.name))) {
+    } else if (!hasBuild) {
       reasons.push('最新 Release 没有二进制资产，需人工确认可下载性');
     }
   }

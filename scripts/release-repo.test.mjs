@@ -135,3 +135,31 @@ test('所有条目仅一侧成功也允许写回，完全失败才返回零', as
     assert.equal(item.released_at, r1 ? '2026-10-03' : '2026-01-01');
   }
 });
+
+test('构建存在、平台推导和手填平台分别判断，同仓无构建进入人工审核', async () => {
+  const prepare = (name, platforms = [], same = false) => prepareItem({
+    ...split, ...(same ? { release_repo: split.id } : {}), platforms, identifiers: {},
+    icon: 'https://example.org/icon.png',
+  }, {
+    enrich: true, retryDelayMs: 0,
+    fetchImpl: async url => {
+      if (url.endsWith('/repos/yetone/cumora')) return Response.json({ name: 'Cumora', license: { spdx_id: 'MIT' } });
+      if (url === 'https://example.org/icon.png') return new Response(new Uint8Array(500), { headers: { 'Content-Type': 'image/png' } });
+      assert.ok(url.endsWith('/releases/latest'));
+      return Response.json({ tag_name: 'v2', assets: [{ name }] });
+    },
+  });
+  for (const same of [false, true]) {
+    for (const ext of ['msixbundle', 'appx', 'appxbundle', 'flatpak', 'snap']) {
+      const expected = ['flatpak', 'snap'].includes(ext) ? ['linux'] : ['windows'];
+      assert.deepEqual((await prepare('Tool.' + ext, [], same)).item.platforms, expected);
+      assert.deepEqual((await prepare('Tool.' + ext, expected, same)).item.platforms, expected);
+    }
+    assert.deepEqual((await prepare('Tool.zip', ['linux'], same)).item.platforms, ['linux']);
+    assert.match((await prepare('Tool.zip', [], same)).reasons.join(), /识别平台/);
+  }
+  for (const name of ['Tool-windows-symbols.zip', 'Tool-linux-debugsymbols.tar.gz', 'Tool.dSYM.zip', 'Tool-pdb.zip']) {
+    await assert.rejects(prepare(name, ['windows']), /没有可识别的构建/);
+    assert.match((await prepare(name, ['windows'], true)).reasons.join(), /没有二进制/);
+  }
+});
