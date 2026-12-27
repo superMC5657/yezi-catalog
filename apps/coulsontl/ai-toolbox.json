@@ -1,0 +1,28 @@
+{
+  "id": "coulsontl/ai-toolbox",
+  "name": "AI Toolbox",
+  "owner": "coulsontl",
+  "repo": "ai-toolbox",
+  "icon": "https://raw.githubusercontent.com/coulsontl/ai-toolbox/main/tauri/icons/128x128@2x.png",
+  "icon_bg": "linear-gradient(135deg, #2563eb, #1d4ed8)",
+  "description": "跨平台多 Agent 管理工具与本地多协议代理网关，统一管理 Claude Code、Codex、OpenCode、Gemini CLI 等 16+ AI 编程工具的配置、MCP、Skills 与会话；完整支持 Magpie 插件系统，并支持通过插件完全替代所有顶栏 Tab，定制为专属个人工作台。",
+  "description_en": "Cross-platform multi-agent manager and local multi-protocol proxy gateway for 16+ AI coding CLIs (Claude Code, Codex, OpenCode, Gemini CLI, etc.), unifying configs, MCP, Skills, and sessions. Fully supports the Magpie plugin ecosystem and lets plugins replace every visible tab into a personal workbench.",
+  "category": "dev",
+  "category_name": "开发编程",
+  "aliases": ["AI Toolbox", "ai-toolbox", "多Agent管理", "Agent工作台", "个人工作台", "Magpie插件", "Claude Code", "Codex", "OpenCode", "Gemini CLI", "代理网关", "MCP管理", "Skills管理"],
+  "default_version": "v1.2.7",
+  "added_at": "2026-12-27",
+  "license": "AGPL-3.0",
+  "stars": 1802,
+  "forks": 140,
+  "is_verified": true,
+  "homepage": "https://github.com/coulsontl/ai-toolbox",
+  "platforms": ["windows", "macos", "linux"],
+  "identifiers": {
+    "windows": ["ai-toolbox.exe"],
+    "linux": ["ai-toolbox"],
+    "macos": ["AI Toolbox.app"],
+    "android": [],
+    "ios": []
+  }
+}
