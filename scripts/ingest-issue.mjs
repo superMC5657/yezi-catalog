@@ -413,6 +413,7 @@ export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
   let release;
   if (tagPattern) {
     const list = await apiGet(`${releases}?per_page=100`, headers, options);
+    if (!Array.isArray(list)) throw new Error(`发布仓 ${target} Release 响应不完整`);
     const candidates = list.map((r) => ({
       tagName: r.tag_name,
       publishedAt: r.published_at,
@@ -442,6 +443,9 @@ export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
     }
   }
 
+  if (split && release && (!Array.isArray(release.assets) || !isNonEmptyString(release.tag_name))) {
+    throw new Error(`发布仓 ${target} Release 响应不完整`);
+  }
   const deduced = deducePlatformsAndIdentifiers(repo.name || repoName, release?.assets || []);
   return { repo, release, deduced, detectedLicense };
 }
@@ -483,7 +487,7 @@ export async function prepareItem(raw, ctx) {
   let facts = {};
   if (ctx.enrich) {
     facts = await fetchRepoFacts(owner, repoName, ctx.headers, {
-      release_repo: target, fetchImpl: ctx.fetchImpl,
+      release_repo: target, fetchImpl: ctx.fetchImpl, retryDelayMs: ctx.retryDelayMs,
     });
     if (target !== coord) {
       if (!facts.release?.tag_name || facts.release.draft || facts.release.prerelease) {
@@ -503,7 +507,7 @@ export async function prepareItem(raw, ctx) {
   let icon = /^https?:\/\//i.test(rawIcon) ? normalizeHttpUrl(rawIcon) || '' : '';
   if (rawIcon && !icon) warnings.push(`icon 不是 http(s) URL，已尝试自动探测: ${rawIcon}`);
   if (icon && ctx.enrich) {
-    const checked = await inspectImage(icon, ctx.headers);
+    const checked = await inspectImage(icon, ctx.headers, { fetchImpl: ctx.fetchImpl });
     if (checked.ok === false) {
       warnings.push(`icon 不可用（${checked.reason}），已尝试自动探测: ${icon}`);
       icon = '';

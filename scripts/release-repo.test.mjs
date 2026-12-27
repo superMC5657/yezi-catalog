@@ -79,3 +79,43 @@ test('共享发布仓只查一次，按应用筛选，部分失败保留同源�
   assert.equal(items[0].released_at, '2026-03-01');
   assert.equal(items[0].stars, 14);
 });
+
+test('分仓查询失败、确认无正式版和无构建资产分开处理，许可始终来自源码仓', async () => {
+  const prepare = async (release, list = [], license = 'MIT') => {
+    const fetchImpl = async (url) => {
+      if (url.endsWith('/repos/yetone/cumora')) return Response.json({ name: 'Cumora', license: { spdx_id: license } });
+      if (url === 'https://example.org/icon.png') return new Response(new Uint8Array(500), { headers: { 'Content-Type': 'image/png' } });
+      assert.ok(url.includes('/repos/yetone/cumora-releases/releases'));
+      if (url.endsWith('/latest')) return release;
+      return Response.json(list);
+    };
+    return prepareItem({ ...split, icon: 'https://example.org/icon.png' }, { enrich: true, fetchImpl, retryDelayMs: 0 });
+  };
+  const missing = () => new Response(null, { status: 404 });
+  await assert.rejects(prepare(new Response(null, { status: 403 })), /403/);
+  await assert.rejects(prepare(missing(), [{ tag_name: 'v2' }]), /无法确认/);
+  await assert.rejects(prepare(missing(), [{ prerelease: true }]), /暂无符合规则/);
+  await assert.rejects(prepare(Response.json({ tag_name: 'v2', body: 'https://example.org/setup.exe',
+    assets: [{ name: 'latest-linux.yml' }, { name: 'windows-setup.exe.blockmap' }, { name: 'src.zip' }] })), /没有可识别/);
+  const release = { tag_name: 'v2', assets: [{ name: 'Cumora-Setup-2.exe' }] };
+  await assert.rejects(prepare(Response.json(release), [], 'LicenseRef-Proprietary'), /闭源或专有/);
+  const prepared = await prepare(Response.json(release));
+  assert.equal(prepared.item.license, 'MIT');
+  assert.equal(prepared.item.id, split.id);
+  assert.equal(prepared.item.default_version, 'v2');
+});
+
+test('多产品筛选以源码 ID 为准，发布仓的草稿和预发行不参与', async () => {
+  const fetchImpl = async url => {
+    if (url.endsWith('/bitwarden/clients')) return Response.json({ license: { spdx_id: 'MIT' } });
+    assert.ok(url.endsWith('/other/builds/releases?per_page=100'));
+    return Response.json([
+      { tag_name: 'cli-v7', assets: [] },
+      { tag_name: 'desktop-v6', draft: true, assets: [] },
+      { tag_name: 'desktop-v5', prerelease: true, assets: [] },
+      { tag_name: 'desktop-v4', assets: [{ name: 'Bitwarden.dmg' }] },
+    ]);
+  };
+  const facts = await fetchRepoFacts('bitwarden', 'clients', {}, { release_repo: 'other/builds', fetchImpl });
+  assert.equal(facts.release.tag_name, 'desktop-v4');
+});
