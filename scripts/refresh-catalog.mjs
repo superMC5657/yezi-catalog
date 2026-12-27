@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   RELEASE_TAG_PATTERNS,
+  releaseRepo,
   formatCatalogJson,
   pickLatestMatching,
   reorderCatalogFields,
@@ -45,17 +46,13 @@ const RECENT_RELEASES = 'releases(first: 100, orderBy: { field: CREATED_AT, dire
 
 export function buildBatchQuery(items) {
   const fields = items.map((item, i) => {
-    const extra = RELEASE_TAG_PATTERNS[coordKey(item)] ? ` ${RECENT_RELEASES}` : '';
-    return `r${i}: repository(owner: ${JSON.stringify(item.owner)}, name: ${JSON.stringify(item.repo)}) { ...RepoFields${extra} }`;
+    const fields = [];
+    if (item.stats ?? true) fields.push('stargazerCount forkCount');
+    if (item.latest ?? true) fields.push('latestRelease { tagName publishedAt }');
+    if (item.recent ?? RELEASE_TAG_PATTERNS[coordKey(item)]) fields.push(RECENT_RELEASES);
+    return `r${i}: repository(owner: ${JSON.stringify(item.owner)}, name: ${JSON.stringify(item.repo)}) { ${fields.join(' ')} }`;
   });
-  return `query {
-  ${fields.join('\n  ')}
-}
-fragment RepoFields on Repository {
-  stargazerCount
-  forkCount
-  latestRelease { tagName publishedAt }
-}`;
+  return `query {\n  ${fields.join('\n  ')}\n}`;
 }
 
 /** ISO 时间戳取 UTC 日期（YYYY-MM-DD）；无法解析时返回 null。 */
@@ -132,12 +129,17 @@ export async function fetchRepoBatch(items, { token, fetchImpl = fetch, retryDel
     if (res.ok && body?.data) {
       // 字段查询出错也可能得到 latestRelease: null，不能据此判定正式版已撤回。
       const errors = body.errors ?? [];
-      const failed = new Set(errors.map((error) => error?.path?.[0]));
       return items.map((_, i) => {
         const alias = `r${i}`;
-        const repo = body.data[alias];
-        if (failed.has(alias) || (failed.has(undefined) && repo?.latestRelease == null)) return null;
-        return repo ?? null;
+        if (!body.data[alias]) return null;
+        const repo = { ...body.data[alias] };
+        for (const { path } of errors) {
+          if (!path && repo.latestRelease == null) delete repo.latestRelease;
+          if (path?.[0] !== alias) continue;
+          if (!path[1]) return null;
+          delete repo[path[1]];
+        }
+        return repo;
       });
     }
     lastError = new Error(`HTTP ${res.status} ${body?.message || body?.errors?.[0]?.message || ''}`.trim());
@@ -148,10 +150,26 @@ export async function fetchRepoBatch(items, { token, fetchImpl = fetch, retryDel
 
 /** 按批刷新整份清单（原地更新）；失败的批次与查不到的仓库保留原有数据。返回成功刷新的条目数。 */
 export async function refreshCatalog(catalog, options = {}) {
-  let updated = 0;
-  for (let start = 0; start < catalog.length; start += BATCH_SIZE) {
-    const batch = catalog.slice(start, start + BATCH_SIZE);
-    const range = `${start + 1}-${start + batch.length}/${catalog.length}`;
+  const requests = new Map();
+  function request(key) {
+    if (!requests.has(key)) {
+      const [owner, repo] = key.split('/');
+      requests.set(key, { owner, repo, stats: false, latest: false, recent: false });
+    }
+    return requests.get(key);
+  }
+  for (const item of catalog) {
+    const source = coordKey(item);
+    request(source).stats = true;
+    const release = request(releaseRepo(item, source));
+    if (RELEASE_TAG_PATTERNS[source]) release.recent = true;
+    else release.latest = true;
+  }
+  const jobs = [...requests.values()];
+  const results = new Map();
+  for (let start = 0; start < jobs.length; start += BATCH_SIZE) {
+    const batch = jobs.slice(start, start + BATCH_SIZE);
+    const range = `${start + 1}-${start + batch.length}/${jobs.length}`;
     let repos;
     try {
       repos = await fetchRepoBatch(batch, options);
@@ -163,19 +181,20 @@ export async function refreshCatalog(catalog, options = {}) {
       console.error(`[${range}] ❌ 批次请求失败，保留原有数据:`, err.message);
       continue;
     }
-    batch.forEach((item, i) => {
-      if (!repos[i]) {
-        console.warn(`⚠️ 未查到仓库，保留原有数据: ${item.owner}/${item.repo}`);
-        return;
-      }
-      const before = item.default_version;
-      applyRepoData(item, repos[i]);
-      if (item.default_version !== before) {
-        console.log(`🏷️ ${item.owner}/${item.repo}: ${before} ➔ ${item.default_version}`);
-      }
-      updated++;
-    });
-    console.log(`[${range}] ✅ 批次完成`);
+    batch.forEach((job, i) => results.set(coordKey(job), repos[i]));
+  }
+  let updated = 0;
+  for (const item of catalog) {
+    const key = coordKey(item);
+    const source = results.get(key);
+    const target = results.get(releaseRepo(item, key));
+    const data = {
+      stargazerCount: source?.stargazerCount, forkCount: source?.forkCount,
+      latestRelease: target?.latestRelease, releases: target?.releases,
+    };
+    applyRepoData(item, data);
+    if (source && pickRelease(item, data) !== undefined) updated++;
+    else console.warn(`⚠️ ${key} 部分数据不可用，保留对应旧值`);
   }
   return updated;
 }

@@ -19,6 +19,8 @@ import {
   PLATFORM_ORDER,
   REQUIRED_FIELDS,
   RELEASE_TAG_PATTERNS,
+  releaseRepo,
+  validReleaseRepo,
   VALID_PLATFORMS,
   compareCatalogItems,
   deducePlatformsAndIdentifiers,
@@ -71,7 +73,7 @@ const STRING_FIELDS = [
  */
 export function mergeUpdatedItem(existing, item) {
   const merged = { ...existing, ...item, added_at: existing.added_at || item.added_at };
-  if (merged.default_version !== existing.default_version) delete merged.released_at;
+  if (releaseRepo(merged) !== releaseRepo(existing) || merged.default_version !== existing.default_version) delete merged.released_at;
   return reorderCatalogFields(merged);
 }
 
@@ -384,17 +386,23 @@ export function normalizeItem(raw, today = todayAddedAt(), facts = {}, warnings 
 
   if (!item.icon) reasons.push('缺少可用图标');
 
-  // 只接受必填字段，更新时由 mergeUpdatedItem 保留已有的可选字段。
+  releaseRepo(item);
+  // 其余可选字段仅由维护者管理。
   const ordered = {};
   for (const key of REQUIRED_FIELDS) {
     if (item[key] !== undefined && item[key] !== null && item[key] !== '') ordered[key] = item[key];
   }
-  return ordered;
+  if (item.release_repo) ordered.release_repo = item.release_repo;
+  return reorderCatalogFields(ordered);
 }
 
 /** 读取上游仓库事实；登记过 tag 规则的多产品仓库只取自身产品的 Release。 */
 export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
-  const base = `https://api.github.com/repos/${owner}/${repoName}`;
+  const source = `${owner}/${repoName}`;
+  const target = releaseRepo(options, source);
+  const base = `https://api.github.com/repos/${source}`;
+  const split = target !== source.toLowerCase();
+  const releases = split ? `https://api.github.com/repos/${target}/releases` : `${base}/releases`;
   const repo = await apiGet(base, headers, options);
   if (!repo) throw new Error(`仓库不存在: ${owner}/${repoName}`);
   if (repo.archived) throw new Error(`仓库已归档: ${owner}/${repoName}`);
@@ -404,8 +412,8 @@ export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
   const tagPattern = RELEASE_TAG_PATTERNS[`${owner}/${repoName}`.toLowerCase()];
   let release;
   if (tagPattern) {
-    const releases = await apiGet(`${base}/releases?per_page=100`, headers, { ...options, allow404: true });
-    const candidates = (releases || []).map((r) => ({
+    const list = await apiGet(`${releases}?per_page=100`, headers, options);
+    const candidates = list.map((r) => ({
       tagName: r.tag_name,
       publishedAt: r.published_at,
       isDraft: r.draft,
@@ -414,7 +422,13 @@ export async function fetchRepoFacts(owner, repoName, headers, options = {}) {
     }));
     release = pickLatestMatching(candidates, tagPattern)?.raw ?? null;
   } else {
-    release = await apiGet(`${base}/releases/latest`, headers, { ...options, allow404: true });
+    release = await apiGet(`${releases}/latest`, headers, { ...options, allow404: true });
+    if (!release && split) {
+      const list = await apiGet(`${releases}?per_page=100`, headers, options);
+      if (!Array.isArray(list) || list.some((r) => !r.draft && !r.prerelease) || list.length === 100) {
+        throw new Error(`无法确认发布仓 ${target} 的最新正式版`);
+      }
+    }
   }
   let detectedLicense = '';
   if (shouldProbeLicense(repo.license)) {
@@ -447,16 +461,36 @@ export function inheritPlatforms(raw, existing) {
   return { ...raw, platforms, identifiers };
 }
 
-async function prepareItem(raw, ctx) {
+export async function prepareItem(raw, ctx) {
   const coord = itemCoord(raw);
   if (!coord) throw new Error("缺少 'id' 或 'owner'/'repo'");
+  if (!validReleaseRepo(coord)) throw new Error('非法 owner/repo');
+  const existing = ctx.existing;
+  if (!Object.hasOwn(raw, 'release_repo') && existing?.release_repo) {
+    raw = { ...raw, release_repo: existing.release_repo };
+  }
+  const target = releaseRepo(raw, coord);
+  const previous = existing ? releaseRepo(existing) : coord;
   const [owner, repoName] = coord.split('/');
   const warnings = [];
   const reasons = [];
 
+  if (target !== previous) {
+    const cross = target.split('/')[0] !== owner ? '跨 owner ' : '';
+    reasons.push(`源码仓 ${coord}，发布仓 ${previous} → ${target}，需核实${cross}官方关联`);
+  }
+
   let facts = {};
   if (ctx.enrich) {
-    facts = await fetchRepoFacts(owner, repoName, ctx.headers);
+    facts = await fetchRepoFacts(owner, repoName, ctx.headers, {
+      release_repo: target, fetchImpl: ctx.fetchImpl,
+    });
+    if (target !== coord) {
+      if (!facts.release?.tag_name || facts.release.draft || facts.release.prerelease) {
+        throw new Error(`发布仓 ${target} 暂无符合规则的正式 Release`);
+      }
+      if (facts.deduced.guessed) throw new Error(`发布仓 ${target} 没有可识别的构建资产`);
+    }
     if (facts.repo.fork) reasons.push('仓库是 fork，需人工确认是否为维护中的主仓库');
     if (!facts.release) {
       reasons.push('仓库没有最新 Release，需人工确认可下载性');
@@ -495,7 +529,7 @@ async function prepareItem(raw, ctx) {
     }
   }
 
-  const item = normalizeItem({ ...raw, icon }, ctx.today, { ...facts, existingVersion: ctx.existingVersion }, warnings, reasons);
+  const item = normalizeItem({ ...raw, icon }, ctx.today, { ...facts, existingVersion: previous === target ? existing?.default_version : undefined }, warnings, reasons);
   const repoMeta = ctx.enrich
     ? {
       stars: facts.repo.stargazers_count,
@@ -534,7 +568,7 @@ function issueSourceLine(issue) {
 function buildPrBody(issue, { added, updated, skipped, warnings, reasons }) {
   const all = [...added, ...updated.map((u) => u.item)];
   const rows = all
-    .map((item) => `| \`${escapeTableCell(item.id)}\` | ${escapeTableCell(item.name)} | \`${escapeTableCell(item.category)}\` | ${escapeTableCell(item.platforms.join(', '))} |`)
+    .map((item) => `| \`${escapeTableCell(item.id)}\` | \`${releaseRepo(item)}\` | ${escapeTableCell(item.name)} | \`${escapeTableCell(item.category)}\` | ${escapeTableCell(item.platforms.join(', '))} |`)
     .join('\n');
 
   const autoBlock = warnings.length
@@ -554,8 +588,8 @@ ${issueSourceLine(issue)}
 
 本次处理 ${all.length} 项：
 
-| ID | 名称 | 分类 | 平台 |
-| --- | --- | --- | --- |
+| 源码 ID | 发布仓 | 名称 | 分类 | 平台 |
+| --- | --- | --- | --- | --- |
 ${rows}
 ${autoBlock}
 ${reviewBlock}
@@ -731,7 +765,7 @@ async function main() {
 
     try {
       const prepared = await prepareItem(inheritPlatforms(raw, existing), {
-        enrich: args.enrich, headers, today, existingVersion: existing?.default_version,
+        enrich: args.enrich, headers, today, existing,
       });
       warnings.push(...prepared.warnings);
       reasons.push(...prepared.reasons);

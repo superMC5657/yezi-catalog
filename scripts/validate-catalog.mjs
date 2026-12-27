@@ -14,6 +14,7 @@ import {
   VALID_PLATFORMS,
   isNonEmptyString,
   isValidAppVersion,
+  validReleaseRepo,
   isValidCount,
   isValidHttpUrl,
 } from './lib/catalog-shared.mjs';
@@ -64,6 +65,10 @@ export function validateCatalog(catalog) {
       } else if (STRING_FIELDS.has(field) && !isNonEmptyString(item[field])) {
         reportError(item, `'${field}' 必须是非空字符串`);
       }
+    }
+
+    if (Object.hasOwn(item, 'release_repo') && !validReleaseRepo(item.release_repo)) {
+      reportError(item, 'release_repo 必须是 GitHub owner/repo');
     }
 
     // JSON 对象键顺序在解析后保持写入顺序，校验其是否符合 FIELD_ORDER。

@@ -61,6 +61,8 @@
 <details>
 <summary>手动填写 Issue 正文和使用标签</summary>
 
+源码仓和安装包分开发布时，在 `repo` 后填写可选的 `release_repo`，例如 `{"id":"yetone/cumora","owner":"yetone","repo":"cumora","release_repo":"yetone/cumora-releases"}`。只接受 GitHub 的 `owner/repo`。维护者需核实官方关联，尤其是跨账号发布。许可、统计和文件路径归源码仓，版本、发布日期与资产归发布仓。更新 Issue 省略字段会保留原映射。恢复同仓时在真源文件移除该字段。换仓请声明新仓版本，发布日期由保鲜脚本写入。
+
 在 Issue 正文的 `### payload_json` 下放一个 JSON 代码块。用 `id` 或同时用 `owner` 和 `repo` 指定仓库。建议填写中文简介 `description` 和英文简介 `description_en`，以免上游简介无法满足双语校验。
 
 ````markdown

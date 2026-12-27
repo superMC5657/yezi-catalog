@@ -32,6 +32,16 @@ export const PLATFORM_ORDER = ['windows', 'linux', 'macos', 'android', 'ios'];
 export const VALID_PLATFORMS = new Set(PLATFORM_ORDER);
 export const CATEGORY_NAME_BY_KEY = new Map(CATEGORIES.map((c) => [c.key, c.name]));
 
+export function validReleaseRepo(value) {
+  return typeof value === 'string' && /^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/i.test(value);
+}
+
+export function releaseRepo(item, source = item.id || `${item.owner}/${item.repo}`) {
+  if (!Object.hasOwn(item, 'release_repo')) return source.toLowerCase();
+  if (!validReleaseRepo(item.release_repo)) throw new Error(`[${source}] release_repo 必须是 GitHub owner/repo`);
+  return item.release_repo.toLowerCase();
+}
+
 export const MAX_DESCRIPTION = 500;
 export const MAX_ALIASES = 20;
 
@@ -40,7 +50,7 @@ export const isValidCount = (value) => Number.isInteger(value) && value >= 0;
 
 // catalog.json 磁盘字段顺序（与 Rust CatalogItem 的序列化顺序对齐）。
 export const FIELD_ORDER = [
-  'id', 'name', 'owner', 'repo', 'icon', 'icon_bg',
+  'id', 'name', 'owner', 'repo', 'release_repo', 'icon', 'icon_bg',
   'description', 'description_en', 'category', 'category_name',
   'aliases', 'default_version', 'released_at', 'added_at', 'license',
   'stars', 'forks', 'is_verified', 'homepage',
@@ -49,7 +59,7 @@ export const FIELD_ORDER = [
 ];
 
 /** 可省略的字段，其余字段均为必填。 */
-export const OPTIONAL_FIELDS = new Set(['released_at', 'install_dirs', 'search_subdirs', 'publishers']);
+export const OPTIONAL_FIELDS = new Set(['release_repo', 'released_at', 'install_dirs', 'search_subdirs', 'publishers']);
 export const REQUIRED_FIELDS = FIELD_ORDER.filter((field) => !OPTIONAL_FIELDS.has(field));
 
 /** 清单排序：added_at 升序，同日按 id 字典序。 */
@@ -303,7 +313,7 @@ function isMacAsset(name) {
  */
 export function deducePlatformsAndIdentifiers(repoName, assets) {
   const names = (assets || []).map((a) => a.name || '').filter((name) =>
-    !/\.(?:sig|asc|minisig|sha(?:1|256|512)(?:sum)?|blockmap|from-[\w.-]+\.zst)$/i.test(name)
+    !/\.(?:sig|asc|ya?ml|json|txt|minisig|sha(?:1|256|512)(?:sum)?|blockmap|from-[\w.-]+\.zst)$/i.test(name)
     && !/(?:^|[-_.])(?:src|sources?)\.(?:zip|tgz|tar\.\w+)$/i.test(name)
   );
   // 桌面版与同名 CLI 混发时，不能用配套 CLI 推断桌面平台或可执行名。

@@ -21,6 +21,7 @@ import {
   isAppRelPath,
   isValidAppVersion,
   isValidCount,
+  releaseRepo,
   reorderCatalogFields,
 } from './lib/catalog-shared.mjs';
 import { validateCatalog } from './validate-catalog.mjs';
@@ -139,12 +140,15 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
       console.warn(`⚠️ [${id}] apps/${relPath} 包含 released_at 字段（已忽略，请勿在 apps/ 中填写）`);
     }
     const { released_at: _ignored, ...merged } = raw;
+    const target = releaseRepo(raw, id);
     if (prev) {
       // 不用旧清单掩盖源文件缺失或非法的值，交给全量校验统一报错。
       for (const key of ['stars', 'forks']) {
         if (isValidCount(raw[key]) && isValidCount(prev[key])) merged[key] = prev[key];
       }
+      const sameReleaseRepo = target === releaseRepo(prev, id);
       if (
+        sameReleaseRepo &&
         isValidAppVersion(id, raw.default_version) &&
         isValidAppVersion(id, prev.default_version) &&
         !['latest', 'unknown'].includes(prev.default_version.toLowerCase())
@@ -152,7 +156,7 @@ export function buildCatalogFromApps(appsDir = defaultAppsDir, existingMap = new
         merged.default_version = prev.default_version;
       }
       // released_at 是 default_version 的发布日期：版本与旧数据一致才沿用（含 tag 就叫 latest 的滚动发布）。
-      if (prev.released_at && merged.default_version === prev.default_version) {
+      if (sameReleaseRepo && prev.released_at && merged.default_version === prev.default_version) {
         merged.released_at = prev.released_at;
       }
     }

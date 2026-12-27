@@ -18,8 +18,8 @@ Node >= 18，脚本零运行时依赖；不要为了改清单引入新依赖。
 ## catalog 架构与规则
 
 - **真源分离**：每个应用作为独立文件存放于 `apps/<owner>/<repo>.json`（小写），PR 仅修改或新增对应的单个文件，彻底杜绝多 PR 并发合并时的 Git 冲突。
-- 根目录 `catalog.json` 为客户端直接读取的聚合产物，由 `scripts/build-catalog.mjs` 从 `apps/` 增量编译生成（静态字段以 `apps/` 为准，已有条目的 `stars` / `forks` / `default_version` / `released_at` 从现有 `catalog.json` 保留），按 `added_at` 升序、同日按 `id` 字典序排列。
-- 字段顺序固定：`id, name, owner, repo, icon, icon_bg, description, description_en, category, category_name, aliases, default_version, released_at, added_at, license, stars, forks, is_verified, homepage, install_dirs, search_subdirs, publishers, platforms, identifiers`。`released_at` / `install_dirs` / `search_subdirs` / `publishers` 为可选项（省略即可），其余必填。编译时会重排字段，直接校验 `catalog.json` 时会拦截乱序。
+- 根目录 `catalog.json` 为客户端直接读取的聚合产物，由 `scripts/build-catalog.mjs` 从 `apps/` 增量编译生成（静态字段以 `apps/` 为准，已有条目的 `stars` / `forks` / `default_version` / `released_at` 从现有 `catalog.json` 保留，换发布仓时仅保留统计），按 `added_at` 升序、同日按 `id` 字典序排列。
+- 字段顺序固定：`id, name, owner, repo, release_repo, icon, icon_bg, description, description_en, category, category_name, aliases, default_version, released_at, added_at, license, stars, forks, is_verified, homepage, install_dirs, search_subdirs, publishers, platforms, identifiers`。`release_repo` / `released_at` / `install_dirs` / `search_subdirs` / `publishers` 为可选项（省略即可），其余必填。编译时会重排字段，直接校验 `catalog.json` 时会拦截乱序。
 - `released_at` 是 `default_version` 对应 Release 的 UTC 发布日期（`YYYY-MM-DD`），由保鲜脚本写入，不要手填；没有正式 Release 的仓库省略该字段。
 - `id` 必须是 `owner/repo` 小写；`added_at` 用 UTC `YYYY-MM-DD`；收录条目 `is_verified` 为 `true`。
 - `platforms` 不能为空；`identifiers` 只放各平台真实可执行名。
