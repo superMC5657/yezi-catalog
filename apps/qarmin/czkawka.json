@@ -19,8 +19,8 @@
   "homepage": "https://github.com/qarmin/czkawka",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["czkawka_gui.exe"],
-    "linux": ["czkawka_gui"],
+    "windows": ["czkawka_gui.exe", "krokiet.exe"],
+    "linux": ["czkawka_gui", "krokiet"],
     "macos": ["Krokiet.app"],
     "android": ["io.github.qarmin.cedinia"],
     "ios": []

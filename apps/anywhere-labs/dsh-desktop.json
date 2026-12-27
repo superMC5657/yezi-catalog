@@ -19,9 +19,9 @@
   "homepage": "https://dshdesktop.cn",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["DSH.exe", "DSH Desktop.exe"],
-    "linux": ["dsh", "dsh-desktop"],
-    "macos": ["DSH.app", "DSH Desktop.app"],
+    "windows": ["DSH NEXT.exe"],
+    "linux": ["dsh-desktop-next"],
+    "macos": ["DSH NEXT.app"],
     "android": [],
     "ios": []
   }

@@ -17,12 +17,12 @@
   "forks": 15346,
   "is_verified": true,
   "homepage": "https://github.com/fatedier/frp",
-  "platforms": ["windows", "macos", "linux", "android"],
+  "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["frpc.exe", "frps.exe"],
     "linux": ["frpc", "frps"],
     "macos": ["frpc", "frps"],
-    "android": ["frpc"],
+    "android": [],
     "ios": []
   }
 }

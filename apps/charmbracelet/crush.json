@@ -17,12 +17,12 @@
   "forks": 2367,
   "is_verified": true,
   "homepage": "https://github.com/charmbracelet/crush",
-  "platforms": ["windows", "macos", "linux", "android"],
+  "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["crush.exe"],
     "linux": ["crush"],
     "macos": ["crush"],
-    "android": ["crush"],
+    "android": [],
     "ios": []
   }
 }

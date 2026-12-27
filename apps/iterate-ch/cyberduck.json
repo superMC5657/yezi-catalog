@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["Cyberduck.exe"],
-    "linux": ["cyberduck"],
+    "linux": ["duck"],
     "macos": ["Cyberduck.app"],
     "android": [],
     "ios": []

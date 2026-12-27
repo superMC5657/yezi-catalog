@@ -17,12 +17,12 @@
   "forks": 5068,
   "is_verified": true,
   "homepage": "https://www.zeroclaw.com/",
-  "platforms": ["windows", "macos", "linux", "android"],
+  "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["zeroclaw.exe", "zeroclaw-desktop.exe"],
     "linux": ["zeroclaw", "zeroclaw-desktop"],
     "macos": ["ZeroClaw.app", "zeroclaw"],
-    "android": ["zeroclaw"],
+    "android": [],
     "ios": []
   }
 }

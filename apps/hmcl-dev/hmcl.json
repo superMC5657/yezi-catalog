@@ -17,11 +17,11 @@
   "forks": 1302,
   "is_verified": true,
   "homepage": "https://hmcl.huangyuhui.net",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": ["windows", "linux"],
   "identifiers": {
     "windows": ["HMCL.exe"],
     "linux": ["hmcl"],
-    "macos": ["HMCL.app"],
+    "macos": [],
     "android": [],
     "ios": []
   }

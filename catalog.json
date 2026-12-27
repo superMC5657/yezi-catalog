@@ -374,13 +374,13 @@
     "forks": 2144,
     "is_verified": true,
     "homepage": "https://koreader.rocks",
-    "platforms": ["windows", "macos", "linux", "android", "ios"],
+    "platforms": ["linux", "android"],
     "identifiers": {
-      "windows": ["koreader.exe"],
+      "windows": [],
       "linux": ["koreader"],
-      "macos": ["KOReader.app"],
+      "macos": [],
       "android": ["org.koreader.launcher"],
-      "ios": ["org.koreader.launcher"]
+      "ios": []
     }
   },
   {
@@ -3795,7 +3795,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["Cyberduck.exe"],
-      "linux": ["cyberduck"],
+      "linux": ["duck"],
       "macos": ["Cyberduck.app"],
       "android": [],
       "ios": []
@@ -6863,8 +6863,8 @@
     "homepage": "https://github.com/qarmin/czkawka",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["czkawka_gui.exe"],
-      "linux": ["czkawka_gui"],
+      "windows": ["czkawka_gui.exe", "krokiet.exe"],
+      "linux": ["czkawka_gui", "krokiet"],
       "macos": ["Krokiet.app"],
       "android": ["io.github.qarmin.cedinia"],
       "ios": []
@@ -9556,12 +9556,12 @@
     "forks": 2447,
     "is_verified": true,
     "homepage": "https://github.com/charmbracelet/crush",
-    "platforms": ["windows", "macos", "linux", "android"],
+    "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["crush.exe"],
       "linux": ["crush"],
       "macos": ["crush"],
-      "android": ["crush"],
+      "android": [],
       "ios": []
     }
   },
@@ -10051,9 +10051,9 @@
     "homepage": "https://dshdesktop.cn",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["DSH.exe", "DSH Desktop.exe"],
-      "linux": ["dsh", "dsh-desktop"],
-      "macos": ["DSH.app", "DSH Desktop.app"],
+      "windows": ["DSH NEXT.exe"],
+      "linux": ["dsh-desktop-next"],
+      "macos": ["DSH NEXT.app"],
       "android": [],
       "ios": []
     }
@@ -10545,8 +10545,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["fabric.exe"],
-      "linux": ["fabric"],
-      "macos": ["fabric"],
+      "linux": ["fabric", "fabric-ai"],
+      "macos": ["fabric", "fabric-ai"],
       "android": [],
       "ios": []
     }
@@ -10803,12 +10803,12 @@
     "forks": 15388,
     "is_verified": true,
     "homepage": "https://github.com/fatedier/frp",
-    "platforms": ["windows", "macos", "linux", "android"],
+    "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["frpc.exe", "frps.exe"],
       "linux": ["frpc", "frps"],
       "macos": ["frpc", "frps"],
-      "android": ["frpc"],
+      "android": [],
       "ios": []
     }
   },
@@ -10892,7 +10892,7 @@
     "homepage": "https://godotengine.org",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["Godot.exe"],
+      "windows": ["Godot.exe", "godot.exe"],
       "linux": ["godot"],
       "macos": ["Godot.app"],
       "android": ["org.godotengine.editor.v4"],
@@ -11035,11 +11035,11 @@
     "forks": 1317,
     "is_verified": true,
     "homepage": "https://hmcl.huangyuhui.net",
-    "platforms": ["windows", "macos", "linux"],
+    "platforms": ["windows", "linux"],
     "identifiers": {
       "windows": ["HMCL.exe"],
       "linux": ["hmcl"],
-      "macos": ["HMCL.app"],
+      "macos": [],
       "android": [],
       "ios": []
     }
@@ -12253,12 +12253,12 @@
     "forks": 5125,
     "is_verified": true,
     "homepage": "https://www.zeroclaw.com/",
-    "platforms": ["windows", "macos", "linux", "android"],
+    "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["zeroclaw.exe", "zeroclaw-desktop.exe"],
       "linux": ["zeroclaw", "zeroclaw-desktop"],
       "macos": ["ZeroClaw.app", "zeroclaw"],
-      "android": ["zeroclaw"],
+      "android": [],
       "ios": []
     }
   },

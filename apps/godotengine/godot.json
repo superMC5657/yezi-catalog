@@ -19,7 +19,7 @@
   "homepage": "https://godotengine.org",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["Godot.exe"],
+    "windows": ["Godot.exe", "godot.exe"],
     "linux": ["godot"],
     "macos": ["Godot.app"],
     "android": ["org.godotengine.editor.v4"],

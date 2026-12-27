@@ -17,12 +17,12 @@
   "forks": 2037,
   "is_verified": true,
   "homepage": "https://koreader.rocks",
-  "platforms": ["windows", "macos", "linux", "android", "ios"],
+  "platforms": ["linux", "android"],
   "identifiers": {
-    "windows": ["koreader.exe"],
+    "windows": [],
     "linux": ["koreader"],
-    "macos": ["KOReader.app"],
+    "macos": [],
     "android": ["org.koreader.launcher"],
-    "ios": ["org.koreader.launcher"]
+    "ios": []
   }
 }

@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["fabric.exe"],
-    "linux": ["fabric"],
-    "macos": ["fabric"],
+    "linux": ["fabric", "fabric-ai"],
+    "macos": ["fabric", "fabric-ai"],
     "android": [],
     "ios": []
   }
