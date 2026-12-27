@@ -19,9 +19,9 @@
   "homepage": "https://www.jabref.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["jabref.exe"],
+    "windows": ["JabRef.exe"],
     "linux": ["jabref"],
-    "macos": ["jabref.app"],
+    "macos": ["JabRef.app"],
     "android": [],
     "ios": []
   }

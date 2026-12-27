@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["mixxx.exe"],
     "linux": ["mixxx"],
-    "macos": ["mixxx.app"],
+    "macos": ["Mixxx.app"],
     "android": [],
     "ios": []
   }

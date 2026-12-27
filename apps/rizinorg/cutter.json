@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["cutter.exe"],
     "linux": ["cutter"],
-    "macos": ["cutter.app"],
+    "macos": ["Cutter.app"],
     "android": [],
     "ios": []
   }

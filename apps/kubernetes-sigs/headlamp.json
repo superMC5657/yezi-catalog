@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["Headlamp.exe"],
     "linux": ["headlamp"],
-    "macos": ["headlamp.app"],
+    "macos": ["Headlamp.app"],
     "android": [],
     "ios": []
   }

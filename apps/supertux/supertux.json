@@ -19,9 +19,9 @@
   "homepage": "https://supertux.org",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["supertux.exe"],
-    "linux": ["supertux"],
-    "macos": ["supertux.app"],
+    "windows": ["supertux2.exe"],
+    "linux": ["supertux2"],
+    "macos": ["SuperTux.app"],
     "android": ["org.supertux.supertux2"],
     "ios": []
   }

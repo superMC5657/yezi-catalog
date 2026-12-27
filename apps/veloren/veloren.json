@@ -19,9 +19,9 @@
   "homepage": "https://veloren.net",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["veloren.exe"],
-    "linux": ["veloren"],
-    "macos": ["veloren.app"],
+    "windows": ["veloren-voxygen.exe", "airshipper.exe"],
+    "linux": ["veloren-voxygen", "airshipper"],
+    "macos": ["Airshipper.app"],
     "android": [],
     "ios": []
   }

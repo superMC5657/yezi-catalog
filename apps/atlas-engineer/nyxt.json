@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": [],
     "linux": ["nyxt"],
-    "macos": ["nyxt.app"],
+    "macos": ["Nyxt.app"],
     "android": [],
     "ios": []
   }

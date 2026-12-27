@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["prismlauncher.exe"],
     "linux": ["prismlauncher"],
-    "macos": ["PrismLauncher.app"],
+    "macos": ["Prism Launcher.app"],
     "android": [],
     "ios": []
   }

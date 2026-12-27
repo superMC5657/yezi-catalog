@@ -19,9 +19,9 @@
   "homepage": "https://qwenlm.github.io/qwen-code-docs/en/users/overview",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["qwen-code.exe"],
-    "linux": ["qwen-code"],
-    "macos": ["qwen-code.app"],
+    "windows": ["qwen.cmd", "qwen"],
+    "linux": ["qwen"],
+    "macos": ["qwen"],
     "android": [],
     "ios": []
   }

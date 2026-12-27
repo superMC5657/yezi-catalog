@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": [],
     "linux": [],
-    "macos": ["squirrel.app"],
+    "macos": ["Squirrel.app"],
     "android": [],
     "ios": []
   }

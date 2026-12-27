@@ -19,7 +19,7 @@
   "homepage": "https://github.com/netchx/netch",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["netch.exe"],
+    "windows": ["Netch.App.exe", "Netch.exe"],
     "linux": [],
     "macos": [],
     "android": [],

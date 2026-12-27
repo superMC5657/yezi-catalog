@@ -19,9 +19,9 @@
   "homepage": "https://yaak.app",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["yaak.exe"],
-    "linux": ["yaak"],
-    "macos": ["yaak.app"],
+    "windows": ["yaak-app-client.exe"],
+    "linux": ["yaak-app-client"],
+    "macos": ["Yaak.app"],
     "android": [],
     "ios": []
   }

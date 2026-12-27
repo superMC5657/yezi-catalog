@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["spotube.exe"],
     "linux": ["spotube"],
-    "macos": ["spotube.app"],
+    "macos": ["Spotube.app"],
     "android": ["org.spotube.spotube"],
     "ios": ["org.spotube.spotube.Spotube"]
   }

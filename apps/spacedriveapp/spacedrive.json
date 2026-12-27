@@ -19,9 +19,9 @@
   "homepage": "https://spacedrive.com",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["spacedrive.exe"],
+    "windows": ["Spacedrive.exe", "sd-desktop.exe"],
     "linux": ["spacedrive"],
-    "macos": ["spacedrive.app"],
+    "macos": ["Spacedrive.app"],
     "android": [],
     "ios": []
   }

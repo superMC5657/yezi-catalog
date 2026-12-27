@@ -19,9 +19,9 @@
   "homepage": "https://converseen.fasterland.net/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Converseen.exe"],
+    "windows": ["converseen.exe"],
     "linux": ["converseen"],
-    "macos": ["Converseen.app"],
+    "macos": ["converseen.app"],
     "android": [],
     "ios": []
   }

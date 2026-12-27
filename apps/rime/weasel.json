@@ -19,7 +19,7 @@
   "homepage": "https://rime.im",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["weasel.exe"],
+    "windows": ["WeaselServer.exe"],
     "linux": [],
     "macos": [],
     "android": [],

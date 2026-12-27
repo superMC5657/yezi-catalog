@@ -19,7 +19,7 @@
   "homepage": "https://www.openstego.com",
   "platforms": ["windows", "linux"],
   "identifiers": {
-    "windows": ["openstego.exe"],
+    "windows": ["openstego.bat"],
     "linux": ["openstego"],
     "macos": [],
     "android": [],

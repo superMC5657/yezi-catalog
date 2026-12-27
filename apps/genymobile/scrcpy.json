@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["scrcpy.exe"],
     "linux": ["scrcpy"],
-    "macos": ["scrcpy.app"],
+    "macos": ["scrcpy"],
     "android": [],
     "ios": []
   }

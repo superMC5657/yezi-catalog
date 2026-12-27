@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["Cryptomator.exe"],
     "linux": ["cryptomator"],
-    "macos": ["cryptomator.app"],
+    "macos": ["Cryptomator.app"],
     "android": [],
     "ios": []
   }

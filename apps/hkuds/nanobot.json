@@ -19,9 +19,9 @@
   "homepage": "https://nanobot.wiki",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["nanobot-tui.exe", "nanobot.exe"],
-    "linux": ["nanobot-tui", "nanobot"],
-    "macos": ["nanobot-tui", "nanobot"],
+    "windows": ["nanobot.exe", "nanobot-desktop-tui.exe", "nanobot-tui-win32-x64.exe"],
+    "linux": ["nanobot", "nanobot-desktop-tui", "nanobot-tui-linux-x64", "nanobot-tui-linux-arm64"],
+    "macos": ["nanobot", "nanobot-desktop-tui", "nanobot-tui-darwin-arm64", "nanobot-tui-darwin-x64"],
     "android": [],
     "ios": []
   }

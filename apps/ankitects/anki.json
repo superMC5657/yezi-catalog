@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["anki.exe"],
     "linux": ["anki"],
-    "macos": ["anki.app"],
+    "macos": ["Anki.app"],
     "android": [],
     "ios": []
   }

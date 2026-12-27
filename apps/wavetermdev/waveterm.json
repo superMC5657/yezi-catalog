@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["Wave.exe"],
-    "linux": ["wave", "waveterm"],
+    "linux": ["Wave", "waveterm"],
     "macos": ["Wave.app"],
     "android": [],
     "ios": []

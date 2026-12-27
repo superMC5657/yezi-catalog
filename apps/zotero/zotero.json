@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["zotero.exe"],
     "linux": ["zotero"],
-    "macos": ["zotero.app"],
+    "macos": ["Zotero.app"],
     "android": [],
     "ios": []
   }

@@ -19,9 +19,9 @@
   "homepage": "https://www.openscad.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["OpenSCAD.exe"],
+    "windows": ["openscad.exe"],
     "linux": ["openscad"],
-    "macos": ["openscad.app"],
+    "macos": ["OpenSCAD.app"],
     "android": [],
     "ios": []
   }

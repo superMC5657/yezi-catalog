@@ -19,7 +19,7 @@
   "homepage": "https://app.lizardbyte.dev/Sunshine/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Sunshine.exe"],
+    "windows": ["sunshine.exe"],
     "linux": ["sunshine"],
     "macos": ["Sunshine.app"],
     "android": [],

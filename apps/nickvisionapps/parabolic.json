@@ -19,8 +19,8 @@
   "homepage": "https://flathub.org/apps/details/org.nickvision.tubeconverter",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Nickvision.Parabolic.WinUI.exe", "Parabolic.exe"],
-    "linux": ["org.nickvision.tubeconverter", "parabolic"],
+    "windows": ["Nickvision.Parabolic.WinUI.exe"],
+    "linux": ["org.nickvision.tubeconverter", "Nickvision.Parabolic.GNOME"],
     "macos": ["Parabolic.app"],
     "android": [],
     "ios": []

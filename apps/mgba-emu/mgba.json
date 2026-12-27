@@ -19,9 +19,9 @@
   "homepage": "https://mgba.io/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["mgba.exe"],
-    "linux": ["mgba"],
-    "macos": ["mgba.app"],
+    "windows": ["mGBA.exe"],
+    "linux": ["mgba", "mgba-qt"],
+    "macos": ["mGBA.app"],
     "android": [],
     "ios": []
   }

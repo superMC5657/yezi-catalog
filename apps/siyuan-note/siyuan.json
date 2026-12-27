@@ -19,9 +19,9 @@
   "homepage": "https://b3log.org/siyuan",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["siyuan.exe"],
+    "windows": ["SiYuan.exe"],
     "linux": ["siyuan"],
-    "macos": ["siyuan.app"],
+    "macos": ["SiYuan.app"],
     "android": ["org.b3log.siyuan"],
     "ios": []
   }

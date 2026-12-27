@@ -19,7 +19,7 @@
   "homepage": "https://gopeed.com",
   "platforms": ["windows", "macos", "linux", "android", "ios"],
   "identifiers": {
-    "windows": ["Gopeed.exe"],
+    "windows": ["gopeed.exe"],
     "linux": ["gopeed"],
     "macos": ["Gopeed.app"],
     "android": ["com.gopeed.gopeed"],

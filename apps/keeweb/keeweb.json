@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["KeeWeb.exe"],
     "linux": ["keeweb"],
-    "macos": ["keeweb.app"],
+    "macos": ["KeeWeb.app"],
     "android": [],
     "ios": []
   }

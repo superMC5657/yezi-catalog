@@ -19,7 +19,7 @@
   "homepage": "https://www.beekeeperstudio.io",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Beekeeper-Studio.exe"],
+    "windows": ["Beekeeper Studio.exe"],
     "linux": ["beekeeper-studio"],
     "macos": ["Beekeeper Studio.app"],
     "android": [],

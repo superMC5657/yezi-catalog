@@ -19,9 +19,9 @@
   "homepage": "https://quiet.md",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["quiet-md.exe", "quietmd.exe"],
-    "linux": ["quiet-md", "quietmd"],
-    "macos": ["quiet-md", "quietmd"],
+    "windows": ["quiet_md.exe", "quiet.exe"],
+    "linux": ["quiet_md", "quiet"],
+    "macos": ["Quiet.app", "quiet"],
     "android": [],
     "ios": []
   }

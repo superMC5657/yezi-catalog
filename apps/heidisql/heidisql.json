@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["heidisql.exe"],
     "linux": ["heidisql"],
-    "macos": ["HeidiSQL.app"],
+    "macos": ["heidisql.app"],
     "android": [],
     "ios": []
   }

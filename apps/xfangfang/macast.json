@@ -19,9 +19,9 @@
   "homepage": "https://xfangfang.github.io/Macast/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Macast.exe", "macast.exe"],
+    "windows": ["Macast.exe"],
     "linux": ["Macast", "macast"],
-    "macos": ["Macast", "macast"],
+    "macos": ["Macast.app"],
     "android": [],
     "ios": []
   }

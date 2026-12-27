@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["LosslessCut.exe"],
-    "linux": ["lossless-cut"],
-    "macos": ["lossless-cut.app"],
+    "linux": ["losslesscut"],
+    "macos": ["LosslessCut.app"],
     "android": [],
     "ios": []
   }

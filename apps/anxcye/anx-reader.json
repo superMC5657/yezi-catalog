@@ -19,7 +19,7 @@
   "homepage": "https://anx.anxcye.com",
   "platforms": ["windows", "macos", "android", "ios"],
   "identifiers": {
-    "windows": ["anx_reader.exe", "Anx Reader.exe"],
+    "windows": ["anx_reader.exe"],
     "linux": [],
     "macos": ["Anx Reader.app"],
     "android": ["com.anxcye.anx_reader"],

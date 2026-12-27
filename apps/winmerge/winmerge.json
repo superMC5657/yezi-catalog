@@ -19,7 +19,7 @@
   "homepage": "https://winmerge.org/",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["WinMerge.exe"],
+    "windows": ["WinMergeU.exe"],
     "linux": [],
     "macos": [],
     "android": [],

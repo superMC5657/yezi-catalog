@@ -19,7 +19,7 @@
   "homepage": "https://butterfly.linwood.dev",
   "platforms": ["windows", "macos", "linux", "android", "ios"],
   "identifiers": {
-    "windows": ["Butterfly.exe"],
+    "windows": ["butterfly.exe"],
     "linux": ["butterfly"],
     "macos": ["Butterfly.app"],
     "android": ["dev.linwood.butterfly"],

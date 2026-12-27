@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["neovide.exe"],
     "linux": ["neovide"],
-    "macos": ["neovide.app"],
+    "macos": ["Neovide.app"],
     "android": [],
     "ios": []
   }

@@ -23,6 +23,6 @@
     "linux": ["logseq"],
     "macos": ["Logseq.app"],
     "android": ["com.logseq.app"],
-    "ios": ["com.logseq.mobile"]
+    "ios": ["com.logseq.logseq"]
   }
 }

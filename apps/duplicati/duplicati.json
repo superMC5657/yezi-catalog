@@ -19,9 +19,9 @@
   "homepage": "https://github.com/duplicati/duplicati",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["duplicati.exe"],
+    "windows": ["Duplicati.GUI.TrayIcon.exe"],
     "linux": ["duplicati"],
-    "macos": ["duplicati.app"],
+    "macos": ["Duplicati.app"],
     "android": [],
     "ios": []
   }

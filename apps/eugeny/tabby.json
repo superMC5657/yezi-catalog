@@ -19,9 +19,9 @@
   "homepage": "https://tabby.sh",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["tabby.exe"],
+    "windows": ["Tabby.exe"],
     "linux": ["tabby"],
-    "macos": ["tabby.app"],
+    "macos": ["Tabby.app"],
     "android": [],
     "ios": []
   }

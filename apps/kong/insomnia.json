@@ -19,9 +19,9 @@
   "homepage": "https://insomnia.rest",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Insomnia.Core.exe"],
+    "windows": ["Insomnia.exe"],
     "linux": ["insomnia"],
-    "macos": ["insomnia.app"],
+    "macos": ["Insomnia.app"],
     "android": [],
     "ios": []
   }

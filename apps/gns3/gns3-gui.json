@@ -19,7 +19,7 @@
   "homepage": "https://www.gns3.com",
   "platforms": ["windows", "macos"],
   "identifiers": {
-    "windows": ["GNS3.exe"],
+    "windows": ["gns3.exe"],
     "linux": [],
     "macos": ["GNS3.app"],
     "android": [],

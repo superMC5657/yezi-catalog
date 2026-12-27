@@ -19,9 +19,9 @@
   "homepage": "https://www.yacreader.com",
   "platforms": ["windows", "macos"],
   "identifiers": {
-    "windows": ["YACReader.exe"],
+    "windows": ["YACReader.exe", "YACReaderLibrary.exe"],
     "linux": [],
-    "macos": ["yacreader.app"],
+    "macos": ["YACReader.app", "YACReaderLibrary.app"],
     "android": [],
     "ios": []
   }

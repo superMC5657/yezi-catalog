@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["easytier-gui.exe"],
     "linux": ["easytier-gui"],
-    "macos": ["EasyTier.app"],
+    "macos": ["easytier-gui.app"],
     "android": ["com.kkrainbow.easytier"],
     "ios": []
   }

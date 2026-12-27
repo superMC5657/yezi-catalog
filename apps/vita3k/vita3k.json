@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
     "windows": ["Vita3K.exe"],
-    "linux": ["vita3k"],
+    "linux": ["vita3k", "Vita3K"],
     "macos": ["Vita3K.app"],
     "android": ["org.vita3k.emulator"],
     "ios": []

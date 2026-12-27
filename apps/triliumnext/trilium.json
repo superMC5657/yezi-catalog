@@ -19,9 +19,9 @@
   "homepage": "https://triliumnotes.org",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["TriliumNotes.exe"],
+    "windows": ["trilium.exe"],
     "linux": ["trilium"],
-    "macos": ["Trilium.app"],
+    "macos": ["Trilium Notes.app"],
     "android": ["org.triliumnotes.trilium"],
     "ios": []
   }

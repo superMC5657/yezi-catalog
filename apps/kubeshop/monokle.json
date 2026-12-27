@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["Monokle.exe"],
     "linux": ["monokle"],
-    "macos": ["monokle.app"],
+    "macos": ["Monokle.app"],
     "android": [],
     "ios": []
   }

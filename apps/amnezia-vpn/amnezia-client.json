@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
     "windows": ["AmneziaVPN.exe"],
-    "linux": ["amneziavpn", "amnezia-client"],
+    "linux": ["AmneziaVPN"],
     "macos": ["AmneziaVPN.app"],
     "android": ["org.amnezia.vpn"],
     "ios": []

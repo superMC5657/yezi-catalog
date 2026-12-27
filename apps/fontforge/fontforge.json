@@ -19,9 +19,9 @@
   "homepage": "https://fontforge.github.io/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["FontForge.exe"],
+    "windows": ["run_fontforge.exe", "fontforge.exe"],
     "linux": ["fontforge"],
-    "macos": ["fontforge.app"],
+    "macos": ["FontForge.app"],
     "android": [],
     "ios": []
   }

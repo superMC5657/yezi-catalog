@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["opencode.exe", "OpenCode.exe"],
     "linux": ["opencode"],
-    "macos": ["opencode.app"],
+    "macos": ["OpenCode.app"],
     "android": [],
     "ios": []
   }

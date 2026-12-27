@@ -22,6 +22,6 @@
   "identifiers": {
     "windows": ["qbittorrent.exe"],
     "linux": ["qbittorrent"],
-    "macos": ["qbittorrent.app"]
+    "macos": ["qBittorrent.app"]
   }
 }

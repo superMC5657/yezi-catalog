@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["MapTool.exe"],
     "linux": ["maptool"],
-    "macos": ["maptool.app"],
+    "macos": ["MapTool.app"],
     "android": [],
     "ios": []
   }

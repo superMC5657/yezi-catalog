@@ -19,9 +19,9 @@
   "homepage": "https://www.widelands.org/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Widelands.exe"],
+    "windows": ["widelands.exe"],
     "linux": ["widelands"],
-    "macos": ["widelands.app"],
+    "macos": ["Widelands.app"],
     "android": [],
     "ios": []
   }

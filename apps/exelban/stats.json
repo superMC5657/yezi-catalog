@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": [],
     "linux": [],
-    "macos": ["stats.app"],
+    "macos": ["Stats.app"],
     "android": [],
     "ios": []
   }

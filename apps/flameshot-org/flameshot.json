@@ -21,6 +21,6 @@
   "identifiers": {
     "windows": ["flameshot.exe"],
     "linux": ["flameshot"],
-    "macos": ["flameshot.app", "flameshot"]
+    "macos": ["Flameshot.app", "flameshot"]
   }
 }

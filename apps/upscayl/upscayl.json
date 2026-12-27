@@ -19,9 +19,9 @@
   "homepage": "https://upscayl.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["upscayl.exe"],
+    "windows": ["Upscayl.exe"],
     "linux": ["upscayl"],
-    "macos": ["upscayl.app"],
+    "macos": ["Upscayl.app"],
     "android": [],
     "ios": []
   }

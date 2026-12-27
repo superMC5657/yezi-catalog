@@ -19,8 +19,8 @@
   "homepage": "https://docs.video2x.org",
   "platforms": ["windows", "linux"],
   "identifiers": {
-    "windows": ["video2x.exe"],
-    "linux": ["video2x"],
+    "windows": ["video2x.exe", "video2x-qt6.exe"],
+    "linux": ["video2x", "video2x-qt6"],
     "macos": [],
     "android": [],
     "ios": []

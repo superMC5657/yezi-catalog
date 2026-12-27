@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["audacity.exe"],
     "linux": ["audacity"],
-    "macos": ["audacity.app"],
+    "macos": ["Audacity.app"],
     "android": [],
     "ios": []
   }

@@ -19,8 +19,8 @@
   "homepage": "https://github.com/jitsi/jitsi-meet-electron",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["jitsi-meet.exe"],
-    "linux": ["jitsi-meet-electron"],
+    "windows": ["Jitsi Meet.exe"],
+    "linux": ["jitsi-meet"],
     "macos": ["Jitsi Meet.app"],
     "android": [],
     "ios": []

@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["Heroic.exe"],
-    "linux": ["heroicgameslauncher"],
-    "macos": ["HeroicGamesLauncher.app"],
+    "linux": ["heroic"],
+    "macos": ["Heroic.app"],
     "android": [],
     "ios": []
   }

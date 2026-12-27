@@ -19,7 +19,7 @@
   "homepage": "https://cockatrice.github.io",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Cockatrice-Graduation-Day.exe"],
+    "windows": ["cockatrice.exe"],
     "linux": ["cockatrice"],
     "macos": ["Cockatrice.app"],
     "android": [],

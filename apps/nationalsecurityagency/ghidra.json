@@ -19,9 +19,9 @@
   "homepage": "https://www.nsa.gov/ghidra",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["ghidra.exe"],
-    "linux": ["ghidra"],
-    "macos": ["ghidra.app"],
+    "windows": ["ghidraRun.bat"],
+    "linux": ["ghidraRun", "ghidra"],
+    "macos": ["ghidraRun"],
     "android": [],
     "ios": []
   }

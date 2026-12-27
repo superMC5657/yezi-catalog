@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["v2rayN.exe"],
-    "linux": ["v2rayn"],
+    "linux": ["v2rayn", "v2rayN"],
     "macos": ["v2rayN.app"],
     "android": [],
     "ios": []

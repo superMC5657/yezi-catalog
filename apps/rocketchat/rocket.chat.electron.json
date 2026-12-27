@@ -19,7 +19,7 @@
   "homepage": "https://rocket.chat/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["rocketchat.exe"],
+    "windows": ["Rocket.Chat.exe"],
     "linux": ["rocketchat-desktop"],
     "macos": ["Rocket.Chat.app"],
     "android": [],

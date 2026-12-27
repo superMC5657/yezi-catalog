@@ -19,7 +19,7 @@
   "homepage": "https://freetubeapp.io/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["freetube.exe"],
+    "windows": ["FreeTube.exe"],
     "linux": ["freetube"],
     "macos": ["FreeTube.app"],
     "android": [],

@@ -19,9 +19,9 @@
   "homepage": "https://shadps4.net/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["shadPS4.exe"],
-    "linux": ["shadPS4"],
-    "macos": ["shadPS4.app"],
+    "windows": ["shadps4.exe"],
+    "linux": ["shadps4"],
+    "macos": ["shadps4", "shadps4.app"],
     "android": [],
     "ios": []
   }

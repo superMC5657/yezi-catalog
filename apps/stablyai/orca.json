@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["orca.exe"],
-    "linux": ["orca-ide", "orca"],
+    "linux": ["orca-ide"],
     "macos": ["Orca.app"],
     "android": [],
     "ios": []

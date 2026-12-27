@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
     "windows": ["czkawka_gui.exe"],
-    "linux": ["czkawka"],
-    "macos": ["czkawka.app"],
+    "linux": ["czkawka_gui"],
+    "macos": ["Krokiet.app"],
     "android": ["io.github.qarmin.cedinia"],
     "ios": []
   }

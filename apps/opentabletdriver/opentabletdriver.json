@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["OpenTabletDriver.UX.Wpf.exe", "OpenTabletDriver.exe"],
-    "linux": ["opentabletdriver"],
+    "linux": ["otd-gui", "otd-daemon", "otd"],
     "macos": ["OpenTabletDriver.app"],
     "android": [],
     "ios": []

@@ -19,7 +19,7 @@
   "homepage": "https://gitextensions.github.io/",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["gitextensions.exe"],
+    "windows": ["GitExtensions.exe"],
     "linux": [],
     "macos": [],
     "android": [],

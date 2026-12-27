@@ -19,10 +19,10 @@
   "homepage": "https://www.openvetta.com",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["open-vetta.exe", "openvetta.exe"],
-    "linux": ["open-vetta", "openvetta"],
-    "macos": ["open-vetta", "openvetta"],
-    "android": ["open-vetta", "openvetta"],
+    "windows": ["Vetta.exe"],
+    "linux": ["Vetta"],
+    "macos": ["Vetta.app"],
+    "android": ["org.vetta.android"],
     "ios": []
   }
 }

@@ -19,7 +19,7 @@
   "homepage": "https://altairgraphql.dev",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Altair GraphQL Client.exe", "altair.exe"],
+    "windows": ["Altair GraphQL Client.exe"],
     "linux": ["altair"],
     "macos": ["Altair GraphQL Client.app"],
     "android": [],

@@ -19,8 +19,8 @@
   "homepage": "https://affine.pro",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["affine.exe"],
-    "linux": ["affine"],
+    "windows": ["AFFiNE.exe"],
+    "linux": ["AFFiNE", "affine"],
     "macos": ["AFFiNE.app"],
     "android": [],
     "ios": []

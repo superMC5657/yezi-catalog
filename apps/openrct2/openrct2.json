@@ -19,7 +19,7 @@
   "homepage": "https://openrct2.io",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["OpenRCT2.exe"],
+    "windows": ["openrct2.exe"],
     "linux": ["openrct2"],
     "macos": ["OpenRCT2.app"],
     "android": ["io.openrct2"],

@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["ipscan.exe"],
     "linux": ["ipscan"],
-    "macos": ["ipscan.app"],
+    "macos": ["Angry IP Scanner.app"],
     "android": [],
     "ios": []
   }

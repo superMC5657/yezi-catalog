@@ -19,7 +19,7 @@
   "homepage": "https://rocksdanister.com/lively",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["lively.exe"],
+    "windows": ["Lively.exe"],
     "linux": [],
     "macos": [],
     "android": [],

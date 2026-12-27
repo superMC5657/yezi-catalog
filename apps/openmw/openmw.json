@@ -19,9 +19,9 @@
   "homepage": "https://gitlab.com/OpenMW/openmw",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["OpenMW.exe"],
+    "windows": ["openmw.exe"],
     "linux": ["openmw"],
-    "macos": ["openmw.app"],
+    "macos": ["OpenMW.app"],
     "android": [],
     "ios": []
   }

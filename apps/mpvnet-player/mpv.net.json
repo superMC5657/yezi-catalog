@@ -19,7 +19,7 @@
   "homepage": "https://github.com/mpvnet-player/mpv.net",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["mpv.net.exe"],
+    "windows": ["mpvnet.exe"],
     "linux": [],
     "macos": [],
     "android": [],

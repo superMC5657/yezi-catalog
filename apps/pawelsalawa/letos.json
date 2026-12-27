@@ -19,9 +19,9 @@
   "homepage": "https://letos.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["SQLiteStudio.exe", "sqlitestudio.exe"],
-    "linux": ["sqlitestudio"],
-    "macos": ["SQLiteStudio.app"],
+    "windows": ["Letos.exe"],
+    "linux": ["letos"],
+    "macos": ["Letos.app"],
     "android": [],
     "ios": []
   }

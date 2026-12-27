@@ -20,9 +20,9 @@
   "platforms": ["windows", "macos", "linux", "android", "ios"],
   "identifiers": {
     "windows": ["VCMI_launcher.exe", "VCMI_client.exe"],
-    "linux": ["vcmi"],
-    "macos": ["vcmi.app"],
+    "linux": ["vcmilauncher", "vcmiclient", "vcmiserver"],
+    "macos": ["VCMI.app"],
     "android": ["is.xyz.vcmi"],
-    "ios": ["org.vcmi"]
+    "ios": ["eu.vcmi.vcmiclient"]
   }
 }

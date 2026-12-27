@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["Feishin.exe"],
     "linux": ["feishin"],
-    "macos": ["feishin.app"],
+    "macos": ["Feishin.app"],
     "android": [],
     "ios": []
   }

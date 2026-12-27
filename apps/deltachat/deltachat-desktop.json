@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["DeltaChat.exe"],
     "linux": ["deltachat-desktop"],
-    "macos": ["Delta Chat.app"],
+    "macos": ["DeltaChat.app"],
     "android": [],
     "ios": []
   }

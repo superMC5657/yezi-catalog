@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["deskflow.exe"],
     "linux": ["deskflow"],
-    "macos": ["deskflow.app"],
+    "macos": ["Deskflow.app"],
     "android": [],
     "ios": []
   }

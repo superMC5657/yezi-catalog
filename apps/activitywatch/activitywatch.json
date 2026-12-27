@@ -19,9 +19,9 @@
   "homepage": "https://activitywatch.net/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["activitywatch.exe"],
-    "linux": ["activitywatch"],
-    "macos": ["activitywatch.app"],
+    "windows": ["aw-qt.exe"],
+    "linux": ["aw-qt"],
+    "macos": ["ActivityWatch.app"],
     "android": [],
     "ios": []
   }

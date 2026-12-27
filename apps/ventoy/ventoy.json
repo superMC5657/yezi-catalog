@@ -19,8 +19,8 @@
   "homepage": "https://www.ventoy.net",
   "platforms": ["windows", "linux"],
   "identifiers": {
-    "windows": ["Ventoy.exe"],
-    "linux": ["ventoy"],
+    "windows": ["Ventoy2Disk.exe", "Ventoy2Disk_X64.exe"],
+    "linux": ["VentoyGUI.x86_64", "Ventoy2Disk.sh", "ventoy"],
     "macos": [],
     "android": [],
     "ios": []

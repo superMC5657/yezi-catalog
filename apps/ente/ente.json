@@ -19,9 +19,9 @@
   "homepage": "https://ente.com",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["ente.exe"],
-    "linux": ["ente"],
-    "macos": ["ente"],
+    "windows": ["auth.exe"],
+    "linux": ["enteauth"],
+    "macos": ["Ente Auth.app"],
     "android": ["io.ente.auth.independent"],
     "ios": []
   }

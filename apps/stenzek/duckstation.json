@@ -19,9 +19,9 @@
   "homepage": "https://github.com/stenzek/duckstation",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["duckstation.exe"],
-    "linux": ["duckstation"],
-    "macos": ["duckstation.app"],
+    "windows": ["duckstation-qt-x64-ReleaseLTCG.exe", "duckstation-qt-ARM64-ReleaseLTCG.exe"],
+    "linux": ["duckstation-qt"],
+    "macos": ["DuckStation.app"],
     "android": [],
     "ios": []
   }

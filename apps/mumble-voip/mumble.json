@@ -19,7 +19,7 @@
   "homepage": "https://www.mumble.info",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["mumble_client.exe"],
+    "windows": ["mumble.exe"],
     "linux": [],
     "macos": [],
     "android": [],

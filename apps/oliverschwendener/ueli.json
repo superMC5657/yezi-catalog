@@ -19,9 +19,9 @@
   "homepage": "https://ueli.app",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["ueli.exe"],
+    "windows": ["Ueli.exe"],
     "linux": ["ueli"],
-    "macos": ["ueli.app"],
+    "macos": ["Ueli.app"],
     "android": [],
     "ios": []
   }

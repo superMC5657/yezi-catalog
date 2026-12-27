@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["halloy.exe"],
     "linux": ["halloy"],
-    "macos": ["halloy.app"],
+    "macos": ["Halloy.app"],
     "android": [],
     "ios": []
   }

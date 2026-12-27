@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["WindTerm.exe"],
-    "linux": ["windterm"],
+    "linux": ["WindTerm", "windterm"],
     "macos": ["WindTerm.app"],
     "android": [],
     "ios": []

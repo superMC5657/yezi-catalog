@@ -19,9 +19,9 @@
   "homepage": "https://serial-studio.com/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Serial-Studio.exe"],
-    "linux": ["serial-studio"],
-    "macos": ["Serial-Studio.app"],
+    "windows": ["Serial-Studio-Pro.exe", "Serial-Studio.exe"],
+    "linux": ["serial-studio-pro", "serial-studio"],
+    "macos": ["Serial Studio Pro.app"],
     "android": [],
     "ios": []
   }

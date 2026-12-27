@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["SubtitleEdit.exe"],
-    "linux": ["subtitleedit"],
+    "linux": ["SubtitleEdit", "subtitleedit"],
     "macos": ["Subtitle Edit.app"],
     "android": [],
     "ios": []

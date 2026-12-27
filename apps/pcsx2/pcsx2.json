@@ -19,9 +19,9 @@
   "homepage": "https://pcsx2.net",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["pcsx2.exe"],
-    "linux": ["pcsx2"],
-    "macos": ["pcsx2.app"],
+    "windows": ["pcsx2-qt.exe"],
+    "linux": ["pcsx2-qt"],
+    "macos": ["PCSX2.app"],
     "android": [],
     "ios": []
   }

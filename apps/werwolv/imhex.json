@@ -19,7 +19,7 @@
   "homepage": "https://imhex.werwolv.net/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["ImHex.exe"],
+    "windows": ["imhex.exe", "imhex-gui.exe"],
     "linux": ["imhex"],
     "macos": ["ImHex.app"],
     "android": [],

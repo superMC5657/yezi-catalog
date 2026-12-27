@@ -19,7 +19,7 @@
   "homepage": "https://www.openshot.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["OpenShot.exe"],
+    "windows": ["openshot-qt.exe"],
     "linux": ["openshot-qt"],
     "macos": ["OpenShot Video Editor.app"],
     "android": [],

@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["zen.exe"],
     "linux": ["zen"],
-    "macos": ["Zen Browser.app"],
+    "macos": ["Zen.app"],
     "android": [],
     "ios": []
   }

@@ -19,9 +19,9 @@
   "homepage": "https://xiaoyifang.github.io/goldendict-ng/",
   "platforms": ["windows", "macos"],
   "identifiers": {
-    "windows": ["GoldenDict-ng.exe"],
+    "windows": ["goldendict.exe"],
     "linux": [],
-    "macos": ["goldendict-ng.app"],
+    "macos": ["GoldenDict-ng.app"],
     "android": [],
     "ios": []
   }

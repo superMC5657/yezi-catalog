@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["supersonic.exe"],
     "linux": ["supersonic"],
-    "macos": ["supersonic.app"],
+    "macos": ["Supersonic.app"],
     "android": [],
     "ios": []
   }

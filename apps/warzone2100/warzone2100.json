@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["warzone2100.exe"],
     "linux": ["warzone2100"],
-    "macos": ["warzone2100.app"],
+    "macos": ["Warzone 2100.app"],
     "android": [],
     "ios": []
   }

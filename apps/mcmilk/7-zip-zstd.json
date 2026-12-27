@@ -22,6 +22,6 @@
   "platforms": ["windows", "linux"],
   "identifiers": {
     "windows": ["7zFM.exe", "7zG.exe", "7z.exe"],
-    "linux": ["7z", "7za"]
+    "linux": ["7z", "7za", "7zz"]
   }
 }

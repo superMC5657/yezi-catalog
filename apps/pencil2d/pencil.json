@@ -19,9 +19,9 @@
   "homepage": "https://pencil2d.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["pencil.exe"],
-    "linux": ["pencil"],
-    "macos": ["pencil.app"],
+    "windows": ["pencil2d.exe"],
+    "linux": ["pencil2d"],
+    "macos": ["Pencil2D.app"],
     "android": [],
     "ios": []
   }

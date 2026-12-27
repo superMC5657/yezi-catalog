@@ -19,7 +19,7 @@
   "homepage": "https://floorp.app",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Floorp.exe"],
+    "windows": ["floorp.exe"],
     "linux": ["floorp"],
     "macos": ["Floorp.app"],
     "android": [],

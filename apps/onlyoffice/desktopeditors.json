@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["DesktopEditors.exe"],
     "linux": ["desktopeditors"],
-    "macos": ["DesktopEditors.app"],
+    "macos": ["ONLYOFFICE.app"],
     "android": [],
     "ios": []
   }

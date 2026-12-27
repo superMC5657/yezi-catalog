@@ -19,9 +19,9 @@
   "homepage": "https://www.pgadmin.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["pgadmin4.exe"],
+    "windows": ["pgAdmin4.exe"],
     "linux": ["pgadmin4"],
-    "macos": ["pgadmin4.app"],
+    "macos": ["pgAdmin 4.app"],
     "android": [],
     "ios": []
   }

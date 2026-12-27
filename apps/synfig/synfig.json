@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["SynfigStudio.exe"],
-    "linux": ["synfig"],
+    "linux": ["synfigstudio", "synfig"],
     "macos": ["SynfigStudio.app"],
     "android": [],
     "ios": []

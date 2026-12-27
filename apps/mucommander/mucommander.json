@@ -19,9 +19,9 @@
   "homepage": "https://www.mucommander.com",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["mucommander.exe"],
+    "windows": ["muCommander.exe"],
     "linux": ["mucommander"],
-    "macos": ["mucommander.app"],
+    "macos": ["muCommander.app"],
     "android": [],
     "ios": []
   }

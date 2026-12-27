@@ -19,9 +19,9 @@
   "homepage": "https://www.dbgate.io",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["dbgate.exe"],
+    "windows": ["DbGate.exe"],
     "linux": ["dbgate"],
-    "macos": ["dbgate.app"],
+    "macos": ["DbGate.app"],
     "android": [],
     "ios": []
   }

@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["Outline.exe"],
-    "linux": ["outline-apps"],
+    "linux": ["Outline"],
     "macos": ["Outline.app"],
     "android": [],
     "ios": []

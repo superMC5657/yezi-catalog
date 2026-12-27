@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["texworks.exe"],
     "linux": ["texworks"],
-    "macos": ["texworks.app"],
+    "macos": ["TeXworks.app"],
     "android": [],
     "ios": []
   }

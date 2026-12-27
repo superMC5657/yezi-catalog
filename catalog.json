@@ -161,7 +161,7 @@
     "install_dirs": ["Clash Verge", "clash-verge-rev", "Clash Verge Rev"],
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Clash Verge.exe"],
+      "windows": ["clash-verge.exe"],
       "linux": ["clash-verge"],
       "macos": ["Clash Verge.app"]
     }
@@ -190,7 +190,7 @@
     "identifiers": {
       "windows": ["flameshot.exe"],
       "linux": ["flameshot"],
-      "macos": ["flameshot.app", "flameshot"]
+      "macos": ["Flameshot.app", "flameshot"]
     }
   },
   {
@@ -351,7 +351,7 @@
     "identifiers": {
       "windows": ["KeePassXC.exe"],
       "linux": ["keepassxc"],
-      "macos": ["KeePassXC.app", "keepassxc"]
+      "macos": ["KeePassXC.app", "keepassxc-cli"]
     }
   },
   {
@@ -438,7 +438,7 @@
       "linux": ["retroarch"],
       "macos": ["RetroArch.app"],
       "android": ["com.retroarch"],
-      "ios": ["com.libretro.RetroArch"]
+      "ios": ["com.libretro.dist.RetroArch"]
     }
   },
   {
@@ -496,7 +496,7 @@
       "linux": ["logseq"],
       "macos": ["Logseq.app"],
       "android": ["com.logseq.app"],
-      "ios": ["com.logseq.mobile"]
+      "ios": ["com.logseq.logseq"]
     }
   },
   {
@@ -524,7 +524,7 @@
     "platforms": ["windows", "linux"],
     "identifiers": {
       "windows": ["7zFM.exe", "7zG.exe", "7z.exe"],
-      "linux": ["7z", "7za"]
+      "linux": ["7z", "7za", "7zz"]
     }
   },
   {
@@ -577,7 +577,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["PicGo.exe"],
-      "linux": ["picgo"],
+      "linux": ["PicGo"],
       "macos": ["PicGo.app"]
     }
   },
@@ -604,7 +604,7 @@
     "search_subdirs": ["bin"],
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["nvim-qt.exe", "nvim.exe"],
+      "windows": ["nvim.exe"],
       "linux": ["nvim"],
       "macos": ["nvim"]
     }
@@ -718,7 +718,7 @@
     "identifiers": {
       "windows": ["qbittorrent.exe"],
       "linux": ["qbittorrent"],
-      "macos": ["qbittorrent.app"]
+      "macos": ["qBittorrent.app"]
     }
   },
   {
@@ -825,7 +825,7 @@
     "identifiers": {
       "windows": ["Telegram.exe", "telegram.exe"],
       "linux": ["telegram-desktop", "Telegram"],
-      "macos": ["Telegram.app"]
+      "macos": ["Telegram.app", "Telegram Desktop.app"]
     }
   },
   {
@@ -1014,7 +1014,7 @@
     "homepage": "https://shatteredpixel.com/shatteredpd/",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["shattered-pixel-dungeon.exe"],
+      "windows": ["Shattered Pixel Dungeon.exe"],
       "linux": ["shattered-pixel-dungeon"],
       "macos": ["Shattered Pixel Dungeon.app"],
       "android": ["com.shatteredpixel.shatteredpixeldungeon"],
@@ -1044,7 +1044,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["v2rayN.exe"],
-      "linux": ["v2rayn"],
+      "linux": ["v2rayn", "v2rayN"],
       "macos": ["v2rayN.app"],
       "android": [],
       "ios": []
@@ -1072,9 +1072,9 @@
     "homepage": "https://activitywatch.net/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["activitywatch.exe"],
-      "linux": ["activitywatch"],
-      "macos": ["activitywatch.app"],
+      "windows": ["aw-qt.exe"],
+      "linux": ["aw-qt"],
+      "macos": ["ActivityWatch.app"],
       "android": [],
       "ios": []
     }
@@ -1132,7 +1132,7 @@
     "identifiers": {
       "windows": [],
       "linux": ["albert"],
-      "macos": ["albert.app"],
+      "macos": ["Albert.app"],
       "android": [],
       "ios": []
     }
@@ -1159,7 +1159,7 @@
     "homepage": "https://github.com/Aleksoid1978/MPC-BE",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["MPC-BE.exe", "MPC-BE64.exe"],
+      "windows": ["mpc-be.exe", "mpc-be64.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -1189,7 +1189,7 @@
     "platforms": ["linux"],
     "identifiers": {
       "windows": [],
-      "linux": ["thorium"],
+      "linux": ["thorium", "thorium-browser"],
       "macos": [],
       "android": [],
       "ios": []
@@ -1217,7 +1217,7 @@
     "homepage": "https://altairgraphql.dev",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Altair GraphQL Client.exe", "altair.exe"],
+      "windows": ["Altair GraphQL Client.exe"],
       "linux": ["altair"],
       "macos": ["Altair GraphQL Client.app"],
       "android": [],
@@ -1247,7 +1247,7 @@
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["AmneziaVPN.exe"],
-      "linux": ["amneziavpn", "amnezia-client"],
+      "linux": ["AmneziaVPN"],
       "macos": ["AmneziaVPN.app"],
       "android": ["org.amnezia.vpn"],
       "ios": []
@@ -1277,7 +1277,7 @@
     "identifiers": {
       "windows": ["ipscan.exe"],
       "linux": ["ipscan"],
-      "macos": ["ipscan.app"],
+      "macos": ["Angry IP Scanner.app"],
       "android": [],
       "ios": []
     }
@@ -1306,7 +1306,7 @@
     "identifiers": {
       "windows": ["anki.exe"],
       "linux": ["anki"],
-      "macos": ["anki.app"],
+      "macos": ["Anki.app"],
       "android": [],
       "ios": []
     }
@@ -1362,7 +1362,7 @@
     "homepage": "https://anx.anxcye.com",
     "platforms": ["windows", "macos", "android", "ios"],
     "identifiers": {
-      "windows": ["anx_reader.exe", "Anx Reader.exe"],
+      "windows": ["anx_reader.exe"],
       "linux": [],
       "macos": ["Anx Reader.app"],
       "android": ["com.anxcye.anx_reader"],
@@ -1450,7 +1450,7 @@
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["AppFlowy.exe"],
-      "linux": ["appflowy"],
+      "linux": ["appflowy", "app_flowy"],
       "macos": ["AppFlowy.app"],
       "android": ["io.appflowy.appflowy"],
       "ios": []
@@ -1507,8 +1507,8 @@
     "homepage": "https://arx-libertatis.org/",
     "platforms": ["windows", "linux"],
     "identifiers": {
-      "windows": ["arx-libertatis.exe"],
-      "linux": ["arxlibertatis"],
+      "windows": ["arx.exe"],
+      "linux": ["arx"],
       "macos": [],
       "android": [],
       "ios": []
@@ -1538,7 +1538,7 @@
     "identifiers": {
       "windows": [],
       "linux": ["nyxt"],
-      "macos": ["nyxt.app"],
+      "macos": ["Nyxt.app"],
       "android": [],
       "ios": []
     }
@@ -1567,7 +1567,7 @@
     "identifiers": {
       "windows": ["audacity.exe"],
       "linux": ["audacity"],
-      "macos": ["audacity.app"],
+      "macos": ["Audacity.app"],
       "android": [],
       "ios": []
     }
@@ -1625,7 +1625,7 @@
     "identifiers": {
       "windows": ["azahar.exe"],
       "linux": ["azahar"],
-      "macos": ["azahar.app"],
+      "macos": ["Azahar.app"],
       "android": ["org.azahar_emu.azahar"],
       "ios": []
     }
@@ -1681,7 +1681,7 @@
     "homepage": "https://www.bcuninstaller.com/",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["BCUninstaller.exe", "Bulk-Crap-Uninstaller.exe"],
+      "windows": ["BCUninstaller.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -1710,7 +1710,7 @@
     "homepage": "https://www.beekeeperstudio.io",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Beekeeper-Studio.exe"],
+      "windows": ["Beekeeper Studio.exe"],
       "linux": ["beekeeper-studio"],
       "macos": ["Beekeeper Studio.app"],
       "android": [],
@@ -1857,7 +1857,7 @@
     "identifiers": {
       "windows": [],
       "linux": [],
-      "macos": ["vorta.app"],
+      "macos": ["Vorta.app"],
       "android": [],
       "ios": []
     }
@@ -2001,8 +2001,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["forge.exe"],
-      "linux": ["forge"],
-      "macos": ["forge.app"],
+      "linux": ["forge.sh"],
+      "macos": ["Forge.app"],
       "android": [],
       "ios": []
     }
@@ -2203,7 +2203,7 @@
     "homepage": "https://cockatrice.github.io",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Cockatrice-Graduation-Day.exe"],
+      "windows": ["cockatrice.exe"],
       "linux": ["cockatrice"],
       "macos": ["Cockatrice.app"],
       "android": [],
@@ -2234,7 +2234,7 @@
     "identifiers": {
       "windows": ["Cryptomator.exe"],
       "linux": ["cryptomator"],
-      "macos": ["cryptomator.app"],
+      "macos": ["Cryptomator.app"],
       "android": [],
       "ios": []
     }
@@ -2377,9 +2377,9 @@
     "homepage": "https://dbeaver.io",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["dbeaver-ce.exe"],
+      "windows": ["dbeaver.exe"],
       "linux": ["dbeaver"],
-      "macos": ["dbeaver.app"],
+      "macos": ["DBeaver.app"],
       "android": [],
       "ios": []
     }
@@ -2406,9 +2406,9 @@
     "homepage": "https://www.dbgate.io",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["dbgate.exe"],
+      "windows": ["DbGate.exe"],
       "linux": ["dbgate"],
-      "macos": ["dbgate.app"],
+      "macos": ["DbGate.app"],
       "android": [],
       "ios": []
     }
@@ -2437,7 +2437,7 @@
     "identifiers": {
       "windows": ["DeltaChat.exe"],
       "linux": ["deltachat-desktop"],
-      "macos": ["Delta Chat.app"],
+      "macos": ["DeltaChat.app"],
       "android": [],
       "ios": []
     }
@@ -2466,7 +2466,7 @@
     "identifiers": {
       "windows": ["deskflow.exe"],
       "linux": ["deskflow"],
-      "macos": ["deskflow.app"],
+      "macos": ["Deskflow.app"],
       "android": [],
       "ios": []
     }
@@ -2609,9 +2609,9 @@
     "homepage": "https://github.com/duplicati/duplicati",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["duplicati.exe"],
+      "windows": ["Duplicati.GUI.TrayIcon.exe"],
       "linux": ["duplicati"],
-      "macos": ["duplicati.app"],
+      "macos": ["Duplicati.app"],
       "android": [],
       "ios": []
     }
@@ -2639,8 +2639,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["Thorium.exe"],
-      "linux": ["thorium-reader"],
-      "macos": ["Thorium Reader.app", "Thorium.app"],
+      "linux": ["thorium"],
+      "macos": ["Thorium.app"],
       "android": [],
       "ios": []
     }
@@ -2783,9 +2783,9 @@
     "homepage": "https://tabby.sh",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["tabby.exe"],
+      "windows": ["Tabby.exe"],
       "linux": ["tabby"],
-      "macos": ["tabby.app"],
+      "macos": ["Tabby.app"],
       "android": [],
       "ios": []
     }
@@ -2813,7 +2813,7 @@
     "platforms": ["linux"],
     "identifiers": {
       "windows": [],
-      "linux": ["opensnitch"],
+      "linux": ["opensnitchd", "opensnitch-ui"],
       "macos": [],
       "android": [],
       "ios": []
@@ -2843,7 +2843,7 @@
     "identifiers": {
       "windows": [],
       "linux": [],
-      "macos": ["stats.app"],
+      "macos": ["Stats.app"],
       "android": [],
       "ios": []
     }
@@ -2870,9 +2870,9 @@
     "homepage": "https://converseen.fasterland.net/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Converseen.exe"],
+      "windows": ["converseen.exe"],
       "linux": ["converseen"],
-      "macos": ["Converseen.app"],
+      "macos": ["converseen.app"],
       "android": [],
       "ios": []
     }
@@ -2899,7 +2899,7 @@
     "homepage": "https://floorp.app",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Floorp.exe"],
+      "windows": ["floorp.exe"],
       "linux": ["floorp"],
       "macos": ["Floorp.app"],
       "android": [],
@@ -2959,7 +2959,7 @@
     "identifiers": {
       "windows": ["flycast.exe"],
       "linux": ["flycast"],
-      "macos": ["flycast.app"],
+      "macos": ["Flycast.app"],
       "android": ["com.flycast.emulator"],
       "ios": []
     }
@@ -2986,9 +2986,9 @@
     "homepage": "https://fontforge.github.io/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["FontForge.exe"],
+      "windows": ["run_fontforge.exe", "fontforge.exe"],
       "linux": ["fontforge"],
-      "macos": ["fontforge.app"],
+      "macos": ["FontForge.app"],
       "android": [],
       "ios": []
     }
@@ -3130,7 +3130,7 @@
     "homepage": "https://freetubeapp.io/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["freetube.exe"],
+      "windows": ["FreeTube.exe"],
       "linux": ["freetube"],
       "macos": ["FreeTube.app"],
       "android": [],
@@ -3189,7 +3189,7 @@
     "identifiers": {
       "windows": ["geany.exe"],
       "linux": [],
-      "macos": ["geany.app"],
+      "macos": ["Geany.app"],
       "android": [],
       "ios": []
     }
@@ -3247,7 +3247,7 @@
     "identifiers": {
       "windows": ["scrcpy.exe"],
       "linux": ["scrcpy"],
-      "macos": ["scrcpy.app"],
+      "macos": ["scrcpy"],
       "android": [],
       "ios": []
     }
@@ -3275,7 +3275,7 @@
     "identifiers": {
       "windows": [],
       "linux": [],
-      "macos": ["ghostty.app"],
+      "macos": ["Ghostty.app"],
       "android": [],
       "ios": []
     }
@@ -3302,9 +3302,9 @@
     "homepage": "https://giantpinkrobots.github.io/varia/",
     "platforms": ["windows", "macos"],
     "identifiers": {
-      "windows": ["varia.exe"],
+      "windows": ["variamain.exe"],
       "linux": [],
-      "macos": ["varia.app"],
+      "macos": ["Varia.app"],
       "android": [],
       "ios": []
     }
@@ -3389,7 +3389,7 @@
     "homepage": "https://gitextensions.github.io/",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["gitextensions.exe"],
+      "windows": ["GitExtensions.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -3447,7 +3447,7 @@
     "homepage": "https://www.gns3.com",
     "platforms": ["windows", "macos"],
     "identifiers": {
-      "windows": ["GNS3.exe"],
+      "windows": ["gns3.exe"],
       "linux": [],
       "macos": ["GNS3.app"],
       "android": [],
@@ -3478,7 +3478,7 @@
     "identifiers": {
       "windows": ["gnucash.exe"],
       "linux": [],
-      "macos": ["gnucash.app"],
+      "macos": ["Gnucash.app"],
       "android": [],
       "ios": []
     }
@@ -3507,7 +3507,7 @@
     "identifiers": {
       "windows": ["sniffnet.exe"],
       "linux": ["sniffnet"],
-      "macos": ["sniffnet.app"],
+      "macos": ["Sniffnet.app"],
       "android": [],
       "ios": []
     }
@@ -3536,7 +3536,7 @@
     "identifiers": {
       "windows": ["heidisql.exe"],
       "linux": ["heidisql"],
-      "macos": ["HeidiSQL.app"],
+      "macos": ["heidisql.app"],
       "android": [],
       "ios": []
     }
@@ -3593,8 +3593,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["Heroic.exe"],
-      "linux": ["heroicgameslauncher"],
-      "macos": ["HeroicGamesLauncher.app"],
+      "linux": ["heroic"],
+      "macos": ["Heroic.app"],
       "android": [],
       "ios": []
     }
@@ -3650,7 +3650,7 @@
     "homepage": "https://github.com/hluk/CopyQ",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["CopyQ.exe"],
+      "windows": ["copyq.exe"],
       "linux": ["copyq"],
       "macos": ["CopyQ.app"],
       "android": [],
@@ -3679,9 +3679,9 @@
     "homepage": "https://www.ppsspp.org",
     "platforms": ["windows", "macos", "linux", "ios"],
     "identifiers": {
-      "windows": ["ppsspp.exe"],
-      "linux": ["ppsspp"],
-      "macos": ["ppsspp.app"],
+      "windows": ["PPSSPPWindows64.exe", "PPSSPPWindows.exe"],
+      "linux": ["PPSSPPSDL"],
+      "macos": ["PPSSPPSDL.app"],
       "android": [],
       "ios": ["org.ppsspp.ppsspp"]
     }
@@ -3710,7 +3710,7 @@
     "identifiers": {
       "windows": [],
       "linux": [],
-      "macos": ["iina.app"],
+      "macos": ["IINA.app"],
       "android": [],
       "ios": []
     }
@@ -3738,7 +3738,7 @@
     "identifiers": {
       "windows": ["inkscape.exe"],
       "linux": ["inkscape"],
-      "macos": ["inkscape.app"],
+      "macos": ["Inkscape.app"],
       "android": [],
       "ios": []
     }
@@ -3794,9 +3794,9 @@
     "homepage": "https://cyberduck.io",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["cyberduck.exe"],
+      "windows": ["Cyberduck.exe"],
       "linux": ["cyberduck"],
-      "macos": ["cyberduck.app"],
+      "macos": ["Cyberduck.app"],
       "android": [],
       "ios": []
     }
@@ -3823,9 +3823,9 @@
     "homepage": "https://www.jabref.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["jabref.exe"],
+      "windows": ["JabRef.exe"],
       "linux": ["jabref"],
-      "macos": ["jabref.app"],
+      "macos": ["JabRef.app"],
       "android": [],
       "ios": []
     }
@@ -3854,7 +3854,7 @@
     "identifiers": {
       "windows": ["Feishin.exe"],
       "linux": ["feishin"],
-      "macos": ["feishin.app"],
+      "macos": ["Feishin.app"],
       "android": [],
       "ios": []
     }
@@ -3881,8 +3881,8 @@
     "homepage": "https://github.com/jellyfin/jellyfin-desktop",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["JellyfinMediaPlayer.exe"],
-      "linux": ["jellyfin-desktop"],
+      "windows": ["JellyfinMediaPlayer.exe", "Jellyfin Desktop.exe"],
+      "linux": ["jellyfinmediaplayer", "jellyfin-desktop"],
       "macos": ["Jellyfin Media Player.app", "Jellyfin Desktop.app"],
       "android": [],
       "ios": []
@@ -3939,8 +3939,8 @@
     "homepage": "https://github.com/jitsi/jitsi-meet-electron",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["jitsi-meet.exe"],
-      "linux": ["jitsi-meet-electron"],
+      "windows": ["Jitsi Meet.exe"],
+      "linux": ["jitsi-meet"],
       "macos": ["Jitsi Meet.app"],
       "android": [],
       "ios": []
@@ -4055,8 +4055,8 @@
     "homepage": "https://docs.video2x.org",
     "platforms": ["windows", "linux"],
     "identifiers": {
-      "windows": ["video2x.exe"],
-      "linux": ["video2x"],
+      "windows": ["video2x.exe", "video2x-qt6.exe"],
+      "linux": ["video2x", "video2x-qt6"],
       "macos": [],
       "android": [],
       "ios": []
@@ -4198,7 +4198,7 @@
     "identifiers": {
       "windows": ["KeeWeb.exe"],
       "linux": ["keeweb"],
-      "macos": ["keeweb.app"],
+      "macos": ["KeeWeb.app"],
       "android": [],
       "ios": []
     }
@@ -4255,7 +4255,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["WindTerm.exe"],
-      "linux": ["windterm"],
+      "linux": ["WindTerm", "windterm"],
       "macos": ["WindTerm.app"],
       "android": [],
       "ios": []
@@ -4283,9 +4283,9 @@
     "homepage": "https://insomnia.rest",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Insomnia.Core.exe"],
+      "windows": ["Insomnia.exe"],
       "linux": ["insomnia"],
-      "macos": ["insomnia.app"],
+      "macos": ["Insomnia.app"],
       "android": [],
       "ios": []
     }
@@ -4312,7 +4312,7 @@
     "homepage": "https://koodoreader.com",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["Koodo-Reader.exe"],
+      "windows": ["Koodo Reader.exe"],
       "linux": ["koodo-reader"],
       "macos": ["Koodo Reader.app"],
       "android": ["com.koodoreader.expo"],
@@ -4459,7 +4459,7 @@
     "identifiers": {
       "windows": ["Headlamp.exe"],
       "linux": ["headlamp"],
-      "macos": ["headlamp.app"],
+      "macos": ["Headlamp.app"],
       "android": [],
       "ios": []
     }
@@ -4488,7 +4488,7 @@
     "identifiers": {
       "windows": ["Monokle.exe"],
       "linux": ["monokle"],
-      "macos": ["monokle.app"],
+      "macos": ["Monokle.app"],
       "android": [],
       "ios": []
     }
@@ -4546,7 +4546,7 @@
     "identifiers": {
       "windows": ["lapce.exe"],
       "linux": ["lapce"],
-      "macos": ["lapce.app"],
+      "macos": ["Lapce.app"],
       "android": [],
       "ios": []
     }
@@ -4660,7 +4660,7 @@
     "homepage": "https://libresprite.github.io/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["LibreSprite.exe"],
+      "windows": ["libresprite.exe"],
       "linux": ["libresprite"],
       "macos": ["LibreSprite.app"],
       "android": [],
@@ -4718,7 +4718,7 @@
     "homepage": "https://rocksdanister.com/lively",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["lively.exe"],
+      "windows": ["Lively.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -4747,7 +4747,7 @@
     "homepage": "https://app.lizardbyte.dev/Sunshine/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Sunshine.exe"],
+      "windows": ["sunshine.exe"],
       "linux": ["sunshine"],
       "macos": ["Sunshine.app"],
       "android": [],
@@ -4778,7 +4778,7 @@
     "identifiers": {
       "windows": ["lmms.exe"],
       "linux": ["lmms"],
-      "macos": ["lmms.app"],
+      "macos": ["LMMS.app"],
       "android": [],
       "ios": []
     }
@@ -4922,8 +4922,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["hakuneko.exe"],
-      "linux": ["hakuneko"],
-      "macos": ["hakuneko.app"],
+      "linux": ["hakuneko", "hakuneko-desktop"],
+      "macos": ["HakuNeko Desktop.app"],
       "android": [],
       "ios": []
     }
@@ -4952,7 +4952,7 @@
     "identifiers": {
       "windows": ["rssguard.exe"],
       "linux": ["rssguard"],
-      "macos": ["rssguard.app"],
+      "macos": ["RSS Guard.app"],
       "android": [],
       "ios": []
     }
@@ -4981,7 +4981,7 @@
     "identifiers": {
       "windows": ["museeks.exe"],
       "linux": ["museeks"],
-      "macos": ["museeks.app"],
+      "macos": ["Museeks.app"],
       "android": [],
       "ios": []
     }
@@ -5066,9 +5066,9 @@
     "homepage": "https://mgba.io/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["mgba.exe"],
-      "linux": ["mgba"],
-      "macos": ["mgba.app"],
+      "windows": ["mGBA.exe"],
+      "linux": ["mgba", "mgba-qt"],
+      "macos": ["mGBA.app"],
       "android": [],
       "ios": []
     }
@@ -5097,7 +5097,7 @@
     "identifiers": {
       "windows": ["sirikali.exe"],
       "linux": [],
-      "macos": ["sirikali.app"],
+      "macos": ["SiriKali.app"],
       "android": [],
       "ios": []
     }
@@ -5125,8 +5125,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["LosslessCut.exe"],
-      "linux": ["lossless-cut"],
-      "macos": ["lossless-cut.app"],
+      "linux": ["losslesscut"],
+      "macos": ["LosslessCut.app"],
       "android": [],
       "ios": []
     }
@@ -5155,7 +5155,7 @@
     "identifiers": {
       "windows": ["min.exe"],
       "linux": ["min"],
-      "macos": ["min.app"],
+      "macos": ["Min.app"],
       "android": [],
       "ios": []
     }
@@ -5184,7 +5184,7 @@
     "identifiers": {
       "windows": ["mixxx.exe"],
       "linux": ["mixxx"],
-      "macos": ["mixxx.app"],
+      "macos": ["Mixxx.app"],
       "android": [],
       "ios": []
     }
@@ -5241,8 +5241,8 @@
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["pegasus-fe.exe"],
-      "linux": ["pegasus-frontend"],
-      "macos": ["pegasus-frontend.app"],
+      "linux": ["pegasus-fe"],
+      "macos": ["Pegasus.app"],
       "android": ["org.pegasus_frontend.android"],
       "ios": []
     }
@@ -5269,7 +5269,7 @@
     "homepage": "https://mockoon.com",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["mockoon.exe"],
+      "windows": ["Mockoon.exe"],
       "linux": ["mockoon"],
       "macos": ["Mockoon.app"],
       "android": [],
@@ -5356,7 +5356,7 @@
     "homepage": "https://github.com/mpvnet-player/mpv.net",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["mpv.net.exe"],
+      "windows": ["mpvnet.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -5414,9 +5414,9 @@
     "homepage": "https://www.mucommander.com",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["mucommander.exe"],
+      "windows": ["muCommander.exe"],
       "linux": ["mucommander"],
-      "macos": ["mucommander.app"],
+      "macos": ["muCommander.app"],
       "android": [],
       "ios": []
     }
@@ -5443,7 +5443,7 @@
     "homepage": "https://mullvad.net/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["MullvadVPN.exe"],
+      "windows": ["Mullvad VPN.exe"],
       "linux": ["mullvad-vpn"],
       "macos": ["Mullvad VPN.app"],
       "android": [],
@@ -5472,7 +5472,7 @@
     "homepage": "https://www.mumble.info",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["mumble_client.exe"],
+      "windows": ["mumble.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -5530,9 +5530,9 @@
     "homepage": "https://www.nsa.gov/ghidra",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["ghidra.exe"],
-      "linux": ["ghidra"],
-      "macos": ["ghidra.app"],
+      "windows": ["ghidraRun.bat"],
+      "linux": ["ghidraRun", "ghidra"],
+      "macos": ["ghidraRun"],
       "android": [],
       "ios": []
     }
@@ -5561,7 +5561,7 @@
     "identifiers": {
       "windows": ["neovide.exe"],
       "linux": ["neovide"],
-      "macos": ["neovide.app"],
+      "macos": ["Neovide.app"],
       "android": [],
       "ios": []
     }
@@ -5588,9 +5588,9 @@
     "homepage": "https://netbird.io",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["netbird.exe"],
-      "linux": ["netbird"],
-      "macos": ["netbird.app"],
+      "windows": ["netbird.exe", "netbird-ui.exe"],
+      "linux": ["netbird", "netbird-ui"],
+      "macos": ["NetBird.app", "netbird"],
       "android": [],
       "ios": []
     }
@@ -5617,7 +5617,7 @@
     "homepage": "https://github.com/netchx/netch",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["netch.exe"],
+      "windows": ["Netch.App.exe", "Netch.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -5704,8 +5704,8 @@
     "homepage": "https://flathub.org/apps/details/org.nickvision.tubeconverter",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Nickvision.Parabolic.WinUI.exe", "Parabolic.exe"],
-      "linux": ["org.nickvision.tubeconverter", "parabolic"],
+      "windows": ["Nickvision.Parabolic.WinUI.exe"],
+      "linux": ["org.nickvision.tubeconverter", "Nickvision.Parabolic.GNOME"],
       "macos": ["Parabolic.app"],
       "android": [],
       "ios": []
@@ -5820,9 +5820,9 @@
     "homepage": "https://nuclearplayer.com",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["nuclear.exe"],
-      "linux": ["nuclear"],
-      "macos": ["nuclear.app"],
+      "windows": ["nuclear-music-player.exe"],
+      "linux": ["nuclear-music-player"],
+      "macos": ["Nuclear.app"],
       "android": [],
       "ios": []
     }
@@ -5878,9 +5878,9 @@
     "homepage": "https://ueli.app",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["ueli.exe"],
+      "windows": ["Ueli.exe"],
       "linux": ["ueli"],
-      "macos": ["ueli.app"],
+      "macos": ["Ueli.app"],
       "android": [],
       "ios": []
     }
@@ -5938,7 +5938,7 @@
     "identifiers": {
       "windows": ["onionshare.exe"],
       "linux": ["onionshare"],
-      "macos": ["onionshare.app"],
+      "macos": ["OnionShare.app"],
       "android": [],
       "ios": []
     }
@@ -5967,7 +5967,7 @@
     "identifiers": {
       "windows": ["DesktopEditors.exe"],
       "linux": ["desktopeditors"],
-      "macos": ["DesktopEditors.app"],
+      "macos": ["ONLYOFFICE.app"],
       "android": [],
       "ios": []
     }
@@ -6110,9 +6110,9 @@
     "homepage": "https://gitlab.com/OpenMW/openmw",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["OpenMW.exe"],
+      "windows": ["openmw.exe"],
       "linux": ["openmw"],
-      "macos": ["openmw.app"],
+      "macos": ["OpenMW.app"],
       "android": [],
       "ios": []
     }
@@ -6140,8 +6140,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["RedAlert.exe", "TiberianDawn.exe", "Dune2000.exe"],
-      "linux": ["openra"],
-      "macos": ["OpenRA.app"],
+      "linux": ["openra-ra", "openra-cnc", "openra-d2k"],
+      "macos": ["OpenRA - Red Alert.app", "OpenRA - Tiberian Dawn.app", "OpenRA - Dune 2000.app"],
       "android": [],
       "ios": []
     }
@@ -6168,7 +6168,7 @@
     "homepage": "https://openrct2.io",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["OpenRCT2.exe"],
+      "windows": ["openrct2.exe"],
       "linux": ["openrct2"],
       "macos": ["OpenRCT2.app"],
       "android": ["io.openrct2"],
@@ -6197,9 +6197,9 @@
     "homepage": "https://www.openscad.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["OpenSCAD.exe"],
+      "windows": ["openscad.exe"],
       "linux": ["openscad"],
-      "macos": ["openscad.app"],
+      "macos": ["OpenSCAD.app"],
       "android": [],
       "ios": []
     }
@@ -6226,7 +6226,7 @@
     "homepage": "https://www.openshot.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["OpenShot.exe"],
+      "windows": ["openshot-qt.exe"],
       "linux": ["openshot-qt"],
       "macos": ["OpenShot Video Editor.app"],
       "android": [],
@@ -6256,7 +6256,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["OpenTabletDriver.UX.Wpf.exe", "OpenTabletDriver.exe"],
-      "linux": ["opentabletdriver"],
+      "linux": ["otd-gui", "otd-daemon", "otd"],
       "macos": ["OpenTabletDriver.app"],
       "android": [],
       "ios": []
@@ -6343,7 +6343,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["Outline.exe"],
-      "linux": ["outline-apps"],
+      "linux": ["Outline"],
       "macos": ["Outline.app"],
       "android": [],
       "ios": []
@@ -6429,9 +6429,9 @@
     "homepage": "https://letos.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["SQLiteStudio.exe", "sqlitestudio.exe"],
-      "linux": ["sqlitestudio"],
-      "macos": ["SQLiteStudio.app"],
+      "windows": ["Letos.exe"],
+      "linux": ["letos"],
+      "macos": ["Letos.app"],
       "android": [],
       "ios": []
     }
@@ -6488,7 +6488,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["QOwnNotes.exe"],
-      "linux": ["qownnotes"],
+      "linux": ["QOwnNotes"],
       "macos": ["QOwnNotes.app"],
       "android": [],
       "ios": []
@@ -6516,9 +6516,9 @@
     "homepage": "https://pcsx2.net",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["pcsx2.exe"],
-      "linux": ["pcsx2"],
-      "macos": ["pcsx2.app"],
+      "windows": ["pcsx2-qt.exe"],
+      "linux": ["pcsx2-qt"],
+      "macos": ["PCSX2.app"],
       "android": [],
       "ios": []
     }
@@ -6603,9 +6603,9 @@
     "homepage": "https://pencil2d.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["pencil.exe"],
-      "linux": ["pencil"],
-      "macos": ["pencil.app"],
+      "windows": ["pencil2d.exe"],
+      "linux": ["pencil2d"],
+      "macos": ["Pencil2D.app"],
       "android": [],
       "ios": []
     }
@@ -6632,9 +6632,9 @@
     "homepage": "https://persepolisdm.github.io",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["persepolis.exe"],
+      "windows": ["Persepolis Download Manager.exe"],
       "linux": ["persepolis"],
-      "macos": ["Persepolis Download Manager.app", "persepolis.app"],
+      "macos": ["Persepolis Download Manager.app"],
       "android": [],
       "ios": []
     }
@@ -6660,9 +6660,9 @@
     "homepage": "https://www.pgadmin.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["pgadmin4.exe"],
+      "windows": ["pgAdmin4.exe"],
       "linux": ["pgadmin4"],
-      "macos": ["pgadmin4.app"],
+      "macos": ["pgAdmin 4.app"],
       "android": [],
       "ios": []
     }
@@ -6864,8 +6864,8 @@
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["czkawka_gui.exe"],
-      "linux": ["czkawka"],
-      "macos": ["czkawka.app"],
+      "linux": ["czkawka_gui"],
+      "macos": ["Krokiet.app"],
       "android": ["io.github.qarmin.cedinia"],
       "ios": []
     }
@@ -6893,8 +6893,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["Another Redis Desktop Manager.exe"],
-      "linux": ["anotherredisdesktopmanager"],
-      "macos": ["AnotherRedisDesktopManager.app"],
+      "linux": ["another-redis-desktop-manager"],
+      "macos": ["Another Redis Desktop Manager.app"],
       "android": [],
       "ios": []
     }
@@ -7242,7 +7242,7 @@
     "identifiers": {
       "windows": [],
       "linux": [],
-      "macos": ["squirrel.app"],
+      "macos": ["Squirrel.app"],
       "android": [],
       "ios": []
     }
@@ -7269,7 +7269,7 @@
     "homepage": "https://rime.im",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["weasel.exe"],
+      "windows": ["WeaselServer.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -7300,7 +7300,7 @@
     "identifiers": {
       "windows": ["cutter.exe"],
       "linux": ["cutter"],
-      "macos": ["cutter.app"],
+      "macos": ["Cutter.app"],
       "android": [],
       "ios": []
     }
@@ -7327,7 +7327,7 @@
     "homepage": "https://rocket.chat/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["rocketchat.exe"],
+      "windows": ["Rocket.Chat.exe"],
       "linux": ["rocketchat-desktop"],
       "macos": ["Rocket.Chat.app"],
       "android": [],
@@ -7358,7 +7358,7 @@
     "identifiers": {
       "windows": ["MapTool.exe"],
       "linux": ["maptool"],
-      "macos": ["maptool.app"],
+      "macos": ["MapTool.app"],
       "android": [],
       "ios": []
     }
@@ -7503,7 +7503,7 @@
     "identifiers": {
       "windows": [],
       "linux": [],
-      "macos": ["Sequel-Ace.app"],
+      "macos": ["Sequel Ace.app"],
       "android": [],
       "ios": []
     }
@@ -7530,9 +7530,9 @@
     "homepage": "https://serial-studio.com/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Serial-Studio.exe"],
-      "linux": ["serial-studio"],
-      "macos": ["Serial-Studio.app"],
+      "windows": ["Serial-Studio-Pro.exe", "Serial-Studio.exe"],
+      "linux": ["serial-studio-pro", "serial-studio"],
+      "macos": ["Serial Studio Pro.app"],
       "android": [],
       "ios": []
     }
@@ -7560,7 +7560,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["Session.exe"],
-      "linux": ["session-desktop", "session"],
+      "linux": ["session-desktop"],
       "macos": ["Session.app"],
       "android": [],
       "ios": []
@@ -7646,9 +7646,9 @@
     "homepage": "https://b3log.org/siyuan",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["siyuan.exe"],
+      "windows": ["SiYuan.exe"],
       "linux": ["siyuan"],
-      "macos": ["siyuan.app"],
+      "macos": ["SiYuan.app"],
       "android": ["org.b3log.siyuan"],
       "ios": []
     }
@@ -7677,7 +7677,7 @@
     "identifiers": {
       "windows": ["smplayer.exe"],
       "linux": ["smplayer"],
-      "macos": ["smplayer.app"],
+      "macos": ["SMPlayer.app"],
       "android": [],
       "ios": []
     }
@@ -7704,9 +7704,9 @@
     "homepage": "https://spacedrive.com",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["spacedrive.exe"],
+      "windows": ["Spacedrive.exe", "sd-desktop.exe"],
       "linux": ["spacedrive"],
-      "macos": ["spacedrive.app"],
+      "macos": ["Spacedrive.app"],
       "android": [],
       "ios": []
     }
@@ -7762,7 +7762,7 @@
     "homepage": "https://github.com/staxrip/staxrip",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["staxrip.exe"],
+      "windows": ["StaxRip.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -7791,9 +7791,9 @@
     "homepage": "https://github.com/stenzek/duckstation",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["duckstation.exe"],
-      "linux": ["duckstation"],
-      "macos": ["duckstation.app"],
+      "windows": ["duckstation-qt-x64-ReleaseLTCG.exe", "duckstation-qt-ARM64-ReleaseLTCG.exe"],
+      "linux": ["duckstation-qt"],
+      "macos": ["DuckStation.app"],
       "android": [],
       "ios": []
     }
@@ -7851,7 +7851,7 @@
     "identifiers": {
       "windows": ["Notesnook.exe"],
       "linux": ["notesnook"],
-      "macos": ["notesnook.app"],
+      "macos": ["Notesnook.app"],
       "android": [],
       "ios": []
     }
@@ -7878,7 +7878,7 @@
     "homepage": "https://stuntrally.tuxfamily.org/",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["stuntrally.exe"],
+      "windows": ["StuntRally.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -7908,7 +7908,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["SubtitleEdit.exe"],
-      "linux": ["subtitleedit"],
+      "linux": ["SubtitleEdit", "subtitleedit"],
       "macos": ["Subtitle Edit.app"],
       "android": [],
       "ios": []
@@ -7967,7 +7967,7 @@
     "identifiers": {
       "windows": ["supersonic.exe"],
       "linux": ["supersonic"],
-      "macos": ["supersonic.app"],
+      "macos": ["Supersonic.app"],
       "android": [],
       "ios": []
     }
@@ -7994,9 +7994,9 @@
     "homepage": "https://supertux.org",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["supertux.exe"],
-      "linux": ["supertux"],
-      "macos": ["supertux.app"],
+      "windows": ["supertux2.exe"],
+      "linux": ["supertux2"],
+      "macos": ["SuperTux.app"],
       "android": ["org.supertux.supertux2"],
       "ios": []
     }
@@ -8052,7 +8052,7 @@
     "homepage": "https://github.com/sylikc/jpegview",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["jpegview.exe"],
+      "windows": ["JPEGView.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -8082,7 +8082,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["SynfigStudio.exe"],
-      "linux": ["synfig"],
+      "linux": ["synfigstudio", "synfig"],
       "macos": ["SynfigStudio.app"],
       "android": [],
       "ios": []
@@ -8110,7 +8110,7 @@
     "homepage": "https://www.openstego.com",
     "platforms": ["windows", "linux"],
     "identifiers": {
-      "windows": ["openstego.exe"],
+      "windows": ["openstego.bat"],
       "linux": ["openstego"],
       "macos": [],
       "android": [],
@@ -8170,7 +8170,7 @@
     "identifiers": {
       "windows": ["tagspaces.exe", "TagSpaces.exe"],
       "linux": ["tagspaces"],
-      "macos": ["tagspaces.app"],
+      "macos": ["TagSpaces.app"],
       "android": ["org.tagspaces.mobileapp"],
       "ios": []
     }
@@ -8199,7 +8199,7 @@
     "identifiers": {
       "windows": ["spotube.exe"],
       "linux": ["spotube"],
-      "macos": ["spotube.app"],
+      "macos": ["Spotube.app"],
       "android": ["org.spotube.spotube"],
       "ios": ["org.spotube.spotube.Spotube"]
     }
@@ -8257,7 +8257,7 @@
     "identifiers": {
       "windows": ["texworks.exe"],
       "linux": ["texworks"],
-      "macos": ["texworks.app"],
+      "macos": ["TeXworks.app"],
       "android": [],
       "ios": []
     }
@@ -8313,9 +8313,9 @@
     "homepage": "https://mqtt-explorer.com",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["MQTT-Explorer.exe"],
+      "windows": ["MQTT Explorer.exe"],
       "linux": ["mqtt-explorer"],
-      "macos": ["MQTT-Explorer.app"],
+      "macos": ["MQTT Explorer.app"],
       "android": [],
       "ios": []
     }
@@ -8342,8 +8342,8 @@
     "homepage": "https://affine.pro",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["affine.exe"],
-      "linux": ["affine"],
+      "windows": ["AFFiNE.exe"],
+      "linux": ["AFFiNE", "affine"],
       "macos": ["AFFiNE.app"],
       "android": [],
       "ios": []
@@ -8429,9 +8429,9 @@
     "homepage": "https://triliumnotes.org",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["TriliumNotes.exe"],
+      "windows": ["trilium.exe"],
       "linux": ["trilium"],
-      "macos": ["Trilium.app"],
+      "macos": ["Trilium Notes.app"],
       "android": ["org.triliumnotes.trilium"],
       "ios": []
     }
@@ -8545,9 +8545,9 @@
     "homepage": "https://upscayl.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["upscayl.exe"],
+      "windows": ["Upscayl.exe"],
       "linux": ["upscayl"],
-      "macos": ["upscayl.app"],
+      "macos": ["Upscayl.app"],
       "android": [],
       "ios": []
     }
@@ -8605,7 +8605,7 @@
     "identifiers": {
       "windows": ["VASSAL.exe"],
       "linux": ["vassal"],
-      "macos": ["vassal.app"],
+      "macos": ["VASSAL.app"],
       "android": [],
       "ios": []
     }
@@ -8633,10 +8633,10 @@
     "platforms": ["windows", "macos", "linux", "android", "ios"],
     "identifiers": {
       "windows": ["VCMI_launcher.exe", "VCMI_client.exe"],
-      "linux": ["vcmi"],
-      "macos": ["vcmi.app"],
+      "linux": ["vcmilauncher", "vcmiclient", "vcmiserver"],
+      "macos": ["VCMI.app"],
       "android": ["is.xyz.vcmi"],
-      "ios": ["org.vcmi"]
+      "ios": ["eu.vcmi.vcmiclient"]
     }
   },
   {
@@ -8661,9 +8661,9 @@
     "homepage": "https://veloren.net",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["veloren.exe"],
-      "linux": ["veloren"],
-      "macos": ["veloren.app"],
+      "windows": ["veloren-voxygen.exe", "airshipper.exe"],
+      "linux": ["veloren-voxygen", "airshipper"],
+      "macos": ["Airshipper.app"],
       "android": [],
       "ios": []
     }
@@ -8690,8 +8690,8 @@
     "homepage": "https://www.ventoy.net",
     "platforms": ["windows", "linux"],
     "identifiers": {
-      "windows": ["Ventoy.exe"],
-      "linux": ["ventoy"],
+      "windows": ["Ventoy2Disk.exe", "Ventoy2Disk_X64.exe"],
+      "linux": ["VentoyGUI.x86_64", "Ventoy2Disk.sh", "ventoy"],
       "macos": [],
       "android": [],
       "ios": []
@@ -8778,7 +8778,7 @@
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["Vita3K.exe"],
-      "linux": ["vita3k"],
+      "linux": ["vita3k", "Vita3K"],
       "macos": ["Vita3K.app"],
       "android": ["org.vita3k.emulator"],
       "ios": []
@@ -8808,7 +8808,7 @@
     "identifiers": {
       "windows": ["warzone2100.exe"],
       "linux": ["warzone2100"],
-      "macos": ["warzone2100.app"],
+      "macos": ["Warzone 2100.app"],
       "android": [],
       "ios": []
     }
@@ -8836,7 +8836,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["Wave.exe"],
-      "linux": ["wave", "waveterm"],
+      "linux": ["Wave", "waveterm"],
       "macos": ["Wave.app"],
       "android": [],
       "ios": []
@@ -8864,7 +8864,7 @@
     "homepage": "https://imhex.werwolv.net/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["ImHex.exe"],
+      "windows": ["imhex.exe", "imhex-gui.exe"],
       "linux": ["imhex"],
       "macos": ["ImHex.app"],
       "android": [],
@@ -8893,9 +8893,9 @@
     "homepage": "https://www.widelands.org/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Widelands.exe"],
+      "windows": ["widelands.exe"],
       "linux": ["widelands"],
-      "macos": ["widelands.app"],
+      "macos": ["Widelands.app"],
       "android": [],
       "ios": []
     }
@@ -8922,7 +8922,7 @@
     "homepage": "https://winmerge.org/",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["WinMerge.exe"],
+      "windows": ["WinMergeU.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -8950,7 +8950,7 @@
     "homepage": "https://winscp.net",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["winscp.exe"],
+      "windows": ["WinSCP.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -8979,7 +8979,7 @@
     "homepage": "https://systeminformer.com",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["systeminformer.exe"],
+      "windows": ["SystemInformer.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -9124,9 +9124,9 @@
     "homepage": "https://xiaoyifang.github.io/goldendict-ng/",
     "platforms": ["windows", "macos"],
     "identifiers": {
-      "windows": ["GoldenDict-ng.exe"],
+      "windows": ["goldendict.exe"],
       "linux": [],
-      "macos": ["goldendict-ng.app"],
+      "macos": ["GoldenDict-ng.app"],
       "android": [],
       "ios": []
     }
@@ -9182,9 +9182,9 @@
     "homepage": "https://www.yacreader.com",
     "platforms": ["windows", "macos"],
     "identifiers": {
-      "windows": ["YACReader.exe"],
+      "windows": ["YACReader.exe", "YACReaderLibrary.exe"],
       "linux": [],
-      "macos": ["yacreader.app"],
+      "macos": ["YACReader.app", "YACReaderLibrary.app"],
       "android": [],
       "ios": []
     }
@@ -9329,7 +9329,7 @@
     "identifiers": {
       "windows": ["zen.exe"],
       "linux": ["zen"],
-      "macos": ["Zen Browser.app"],
+      "macos": ["Zen.app"],
       "android": [],
       "ios": []
     }
@@ -9416,7 +9416,7 @@
     "identifiers": {
       "windows": ["Pomatez.exe"],
       "linux": ["pomatez"],
-      "macos": ["pomatez.app"],
+      "macos": ["Pomatez.app"],
       "android": [],
       "ios": []
     }
@@ -9444,7 +9444,7 @@
     "identifiers": {
       "windows": ["zotero.exe"],
       "linux": ["zotero"],
-      "macos": ["zotero.app"],
+      "macos": ["Zotero.app"],
       "android": [],
       "ios": []
     }
@@ -9531,7 +9531,7 @@
     "identifiers": {
       "windows": ["opencode.exe", "OpenCode.exe"],
       "linux": ["opencode"],
-      "macos": ["opencode.app"],
+      "macos": ["OpenCode.app"],
       "android": [],
       "ios": []
     }
@@ -9560,7 +9560,7 @@
     "identifiers": {
       "windows": ["crush.exe"],
       "linux": ["crush"],
-      "macos": ["crush.app"],
+      "macos": ["crush"],
       "android": ["crush"],
       "ios": []
     }
@@ -9587,7 +9587,7 @@
     "homepage": "https://cutwire.org/drift",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["Drift.exe"],
+      "windows": ["drift.exe"],
       "linux": ["drift"],
       "macos": ["Drift.app"],
       "android": ["org.cutwire.drift"],
@@ -9645,7 +9645,7 @@
     "homepage": "https://butterfly.linwood.dev",
     "platforms": ["windows", "macos", "linux", "android", "ios"],
     "identifiers": {
-      "windows": ["Butterfly.exe"],
+      "windows": ["butterfly.exe"],
       "linux": ["butterfly"],
       "macos": ["Butterfly.app"],
       "android": ["dev.linwood.butterfly"],
@@ -9734,7 +9734,7 @@
     "identifiers": {
       "windows": ["prismlauncher.exe"],
       "linux": ["prismlauncher"],
-      "macos": ["PrismLauncher.app"],
+      "macos": ["Prism Launcher.app"],
       "android": [],
       "ios": []
     }
@@ -9761,9 +9761,9 @@
     "homepage": "https://qwenlm.github.io/qwen-code-docs/en/users/overview",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["qwen-code.exe"],
-      "linux": ["qwen-code"],
-      "macos": ["qwen-code.app"],
+      "windows": ["qwen.cmd", "qwen"],
+      "linux": ["qwen"],
+      "macos": ["qwen"],
       "android": [],
       "ios": []
     }
@@ -9790,7 +9790,7 @@
     "homepage": "https://github.com/SethRobinson/Patchy",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Patchy.exe"],
+      "windows": ["patchy.exe"],
       "linux": ["patchy"],
       "macos": ["Patchy.app"],
       "android": [],
@@ -9821,7 +9821,7 @@
     "identifiers": {
       "windows": ["halloy.exe"],
       "linux": ["halloy"],
-      "macos": ["halloy.app"],
+      "macos": ["Halloy.app"],
       "android": [],
       "ios": []
     }
@@ -9964,9 +9964,9 @@
     "homepage": "https://yaak.app",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["yaak.exe"],
-      "linux": ["yaak"],
-      "macos": ["yaak.app"],
+      "windows": ["yaak-app-client.exe"],
+      "linux": ["yaak-app-client"],
+      "macos": ["Yaak.app"],
       "android": [],
       "ios": []
     }
@@ -9994,7 +9994,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["orca.exe"],
-      "linux": ["orca-ide", "orca"],
+      "linux": ["orca-ide"],
       "macos": ["Orca.app"],
       "android": [],
       "ios": []
@@ -10024,7 +10024,7 @@
     "identifiers": {
       "windows": ["dbx.exe"],
       "linux": ["dbx"],
-      "macos": ["dbx.app"],
+      "macos": ["DBX.app"],
       "android": [],
       "ios": []
     }
@@ -10080,9 +10080,9 @@
     "homepage": "https://t3.codes",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["T3 Code.exe", "t3code.exe"],
+      "windows": ["T3 Code (Beta).exe"],
       "linux": ["t3code"],
-      "macos": ["T3 Code.app"],
+      "macos": ["T3 Code (Beta).app"],
       "android": [],
       "ios": []
     }
@@ -10138,7 +10138,7 @@
     "homepage": "https://dsa.zhulinsen.tech",
     "platforms": ["windows", "macos"],
     "identifiers": {
-      "windows": ["Daily Stock Analysis.exe", "daily_stock_analysis.exe"],
+      "windows": ["Daily Stock Analysis.exe"],
       "linux": [],
       "macos": ["Daily Stock Analysis.app"],
       "android": [],
@@ -10196,9 +10196,9 @@
     "homepage": "https://openchamber.dev/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["openchamber.exe"],
+      "windows": ["OpenChamber.exe"],
       "linux": ["openchamber"],
-      "macos": ["openchamber"],
+      "macos": ["OpenChamber.app", "openchamber"],
       "android": [],
       "ios": []
     }
@@ -10227,7 +10227,7 @@
     "identifiers": {
       "windows": ["artcraft.exe"],
       "linux": ["artcraft"],
-      "macos": ["artcraft"],
+      "macos": ["ArtCraft.app"],
       "android": [],
       "ios": []
     }
@@ -10662,7 +10662,7 @@
     "identifiers": {
       "windows": ["easytier-gui.exe"],
       "linux": ["easytier-gui"],
-      "macos": ["EasyTier.app"],
+      "macos": ["easytier-gui.app"],
       "android": ["com.kkrainbow.easytier"],
       "ios": []
     }
@@ -10718,9 +10718,9 @@
     "homepage": "https://ente.com",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["ente.exe"],
-      "linux": ["ente"],
-      "macos": ["ente"],
+      "windows": ["auth.exe"],
+      "linux": ["enteauth"],
+      "macos": ["Ente Auth.app"],
       "android": ["io.ente.auth.independent"],
       "ios": []
     }
@@ -10747,7 +10747,7 @@
     "homepage": "https://seelen.io",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["Seelen UI.exe"],
+      "windows": ["seelen-ui.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -10776,7 +10776,7 @@
     "homepage": "https://ccswitch.io",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["CC Switch.exe"],
+      "windows": ["cc-switch.exe"],
       "linux": ["cc-switch"],
       "macos": ["CC Switch.app"],
       "android": [],
@@ -10921,7 +10921,7 @@
     "homepage": "https://geminicli.com",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["gemini.exe", "gemini"],
+      "windows": ["gemini.cmd", "gemini"],
       "linux": ["gemini"],
       "macos": ["gemini"],
       "android": [],
@@ -10950,7 +10950,7 @@
     "homepage": "https://gopeed.com",
     "platforms": ["windows", "macos", "linux", "android", "ios"],
     "identifiers": {
-      "windows": ["Gopeed.exe"],
+      "windows": ["gopeed.exe"],
       "linux": ["gopeed"],
       "macos": ["Gopeed.app"],
       "android": ["com.gopeed.gopeed"],
@@ -11008,9 +11008,9 @@
     "homepage": "https://nanobot.wiki",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["nanobot-tui.exe", "nanobot.exe"],
-      "linux": ["nanobot-tui", "nanobot"],
-      "macos": ["nanobot-tui", "nanobot"],
+      "windows": ["nanobot.exe", "nanobot-desktop-tui.exe", "nanobot-tui-win32-x64.exe"],
+      "linux": ["nanobot", "nanobot-desktop-tui", "nanobot-tui-linux-x64", "nanobot-tui-linux-arm64"],
+      "macos": ["nanobot", "nanobot-desktop-tui", "nanobot-tui-darwin-arm64", "nanobot-tui-darwin-x64"],
       "android": [],
       "ios": []
     }
@@ -11183,7 +11183,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["LobeHub.exe"],
-      "linux": ["lobehub"],
+      "linux": ["lobehub-desktop"],
       "macos": ["LobeHub.app"],
       "android": [],
       "ios": []
@@ -11356,7 +11356,7 @@
     "homepage": "https://worktrunk.dev",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["wt.exe"],
+      "windows": ["wt.exe", "git-wt.exe"],
       "linux": ["wt"],
       "macos": ["wt"],
       "android": [],
@@ -11647,7 +11647,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["OpenHands Agent Canvas.exe"],
-      "linux": ["agent-canvas", "openhands"],
+      "linux": ["agent-canvas"],
       "macos": ["OpenHands Agent Canvas.app"],
       "android": [],
       "ios": []
@@ -11878,9 +11878,9 @@
     "homepage": "https://shadps4.net/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["shadPS4.exe"],
-      "linux": ["shadPS4"],
-      "macos": ["shadPS4.app"],
+      "windows": ["shadps4.exe"],
+      "linux": ["shadps4"],
+      "macos": ["shadps4", "shadps4.app"],
       "android": [],
       "ios": []
     }
@@ -11995,8 +11995,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["Stirling-PDF.exe"],
-      "linux": ["stirling-pdf"],
-      "macos": ["Stirling-PDF.app"],
+      "linux": ["Stirling-PDF"],
+      "macos": ["Stirling PDF.app"],
       "android": [],
       "ios": []
     }
@@ -12199,7 +12199,7 @@
     "identifiers": {
       "windows": ["skills-manager.exe", "skills-manager-cli.exe"],
       "linux": ["skills-manager", "skills-manager-cli"],
-      "macos": ["Skills Manager.app", "skills-manager-cli"],
+      "macos": ["skills-manager.app", "skills-manager-cli"],
       "android": [],
       "ios": []
     }
@@ -12255,9 +12255,9 @@
     "homepage": "https://www.zeroclaw.com/",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["zeroclaw.exe"],
-      "linux": ["zeroclaw"],
-      "macos": ["zeroclaw"],
+      "windows": ["zeroclaw.exe", "zeroclaw-desktop.exe"],
+      "linux": ["zeroclaw", "zeroclaw-desktop"],
+      "macos": ["ZeroClaw.app", "zeroclaw"],
       "android": ["zeroclaw"],
       "ios": []
     }
@@ -12284,9 +12284,9 @@
     "homepage": "https://open-codereview.ai",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["open-code-review.exe", "opencodereview.exe"],
-      "linux": ["open-code-review", "opencodereview"],
-      "macos": ["open-code-review", "opencodereview"],
+      "windows": ["ocr.exe"],
+      "linux": ["ocr"],
+      "macos": ["ocr"],
       "android": [],
       "ios": []
     }
@@ -12313,7 +12313,7 @@
     "homepage": "https://bluepointlilac.github.io/ContextMenuManager",
     "platforms": ["windows"],
     "identifiers": {
-      "windows": ["ContextMenuManager.exe", "contextmenumanager.exe"],
+      "windows": ["ContextMenuManager.exe", "ContextMenuManager.NET.4.0.exe", "ContextMenuManager.NET.3.5.exe"],
       "linux": [],
       "macos": [],
       "android": [],
@@ -12429,9 +12429,9 @@
     "homepage": "https://quiet.md",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["quiet-md.exe", "quietmd.exe"],
-      "linux": ["quiet-md", "quietmd"],
-      "macos": ["quiet-md", "quietmd"],
+      "windows": ["quiet_md.exe", "quiet.exe"],
+      "linux": ["quiet_md", "quiet"],
+      "macos": ["Quiet.app", "quiet"],
       "android": [],
       "ios": []
     }
@@ -12458,9 +12458,9 @@
     "homepage": "https://xfangfang.github.io/Macast/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["Macast.exe", "macast.exe"],
+      "windows": ["Macast.exe"],
       "linux": ["Macast", "macast"],
-      "macos": ["Macast", "macast"],
+      "macos": ["Macast.app"],
       "android": [],
       "ios": []
     }
@@ -12572,10 +12572,10 @@
     "homepage": "https://www.openvetta.com",
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
-      "windows": ["open-vetta.exe", "openvetta.exe"],
-      "linux": ["open-vetta", "openvetta"],
-      "macos": ["open-vetta", "openvetta"],
-      "android": ["open-vetta", "openvetta"],
+      "windows": ["Vetta.exe"],
+      "linux": ["Vetta"],
+      "macos": ["Vetta.app"],
+      "android": ["org.vetta.android"],
       "ios": []
     }
   },
@@ -12629,7 +12629,7 @@
     "homepage": "https://alma.now",
     "platforms": ["windows", "linux"],
     "identifiers": {
-      "windows": ["alma.exe"],
+      "windows": ["Alma.exe"],
       "linux": ["alma"],
       "macos": [],
       "android": [],
@@ -12658,9 +12658,9 @@
     "homepage": "https://cumora.ai",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["cumora.exe"],
+      "windows": ["Cumora.exe"],
       "linux": ["cumora"],
-      "macos": ["cumora"],
+      "macos": ["Cumora.app"],
       "android": [],
       "ios": []
     }

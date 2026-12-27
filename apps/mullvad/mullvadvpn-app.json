@@ -19,7 +19,7 @@
   "homepage": "https://mullvad.net/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["MullvadVPN.exe"],
+    "windows": ["Mullvad VPN.exe"],
     "linux": ["mullvad-vpn"],
     "macos": ["Mullvad VPN.app"],
     "android": [],

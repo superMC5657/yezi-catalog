@@ -19,7 +19,7 @@
   "homepage": "https://dsa.zhulinsen.tech",
   "platforms": ["windows", "macos"],
   "identifiers": {
-    "windows": ["Daily Stock Analysis.exe", "daily_stock_analysis.exe"],
+    "windows": ["Daily Stock Analysis.exe"],
     "linux": [],
     "macos": ["Daily Stock Analysis.app"],
     "android": [],

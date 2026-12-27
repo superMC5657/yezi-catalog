@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["dbx.exe"],
     "linux": ["dbx"],
-    "macos": ["dbx.app"],
+    "macos": ["DBX.app"],
     "android": [],
     "ios": []
   }

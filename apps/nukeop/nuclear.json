@@ -19,9 +19,9 @@
   "homepage": "https://nuclearplayer.com",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["nuclear.exe"],
-    "linux": ["nuclear"],
-    "macos": ["nuclear.app"],
+    "windows": ["nuclear-music-player.exe"],
+    "linux": ["nuclear-music-player"],
+    "macos": ["Nuclear.app"],
     "android": [],
     "ios": []
   }

@@ -19,9 +19,9 @@
   "homepage": "https://www.ppsspp.org",
   "platforms": ["windows", "macos", "linux", "ios"],
   "identifiers": {
-    "windows": ["ppsspp.exe"],
-    "linux": ["ppsspp"],
-    "macos": ["ppsspp.app"],
+    "windows": ["PPSSPPWindows64.exe", "PPSSPPWindows.exe"],
+    "linux": ["PPSSPPSDL"],
+    "macos": ["PPSSPPSDL.app"],
     "android": [],
     "ios": ["org.ppsspp.ppsspp"]
   }

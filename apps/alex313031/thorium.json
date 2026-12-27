@@ -20,7 +20,7 @@
   "platforms": ["linux"],
   "identifiers": {
     "windows": [],
-    "linux": ["thorium"],
+    "linux": ["thorium", "thorium-browser"],
     "macos": [],
     "android": [],
     "ios": []

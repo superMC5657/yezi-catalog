@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["VASSAL.exe"],
     "linux": ["vassal"],
-    "macos": ["vassal.app"],
+    "macos": ["VASSAL.app"],
     "android": [],
     "ios": []
   }

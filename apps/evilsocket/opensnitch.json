@@ -20,7 +20,7 @@
   "platforms": ["linux"],
   "identifiers": {
     "windows": [],
-    "linux": ["opensnitch"],
+    "linux": ["opensnitchd", "opensnitch-ui"],
     "macos": [],
     "android": [],
     "ios": []

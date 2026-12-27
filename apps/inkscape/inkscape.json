@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["inkscape.exe"],
     "linux": ["inkscape"],
-    "macos": ["inkscape.app"],
+    "macos": ["Inkscape.app"],
     "android": [],
     "ios": []
   }

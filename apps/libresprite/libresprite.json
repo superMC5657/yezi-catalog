@@ -19,7 +19,7 @@
   "homepage": "https://libresprite.github.io/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["LibreSprite.exe"],
+    "windows": ["libresprite.exe"],
     "linux": ["libresprite"],
     "macos": ["LibreSprite.app"],
     "android": [],

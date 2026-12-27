@@ -21,7 +21,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["PicGo.exe"],
-    "linux": ["picgo"],
+    "linux": ["PicGo"],
     "macos": ["PicGo.app"]
   }
 }

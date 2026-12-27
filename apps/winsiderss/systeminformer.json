@@ -19,7 +19,7 @@
   "homepage": "https://systeminformer.com",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["systeminformer.exe"],
+    "windows": ["SystemInformer.exe"],
     "linux": [],
     "macos": [],
     "android": [],

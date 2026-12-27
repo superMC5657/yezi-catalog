@@ -19,8 +19,8 @@
   "homepage": "https://arx-libertatis.org/",
   "platforms": ["windows", "linux"],
   "identifiers": {
-    "windows": ["arx-libertatis.exe"],
-    "linux": ["arxlibertatis"],
+    "windows": ["arx.exe"],
+    "linux": ["arx"],
     "macos": [],
     "android": [],
     "ios": []

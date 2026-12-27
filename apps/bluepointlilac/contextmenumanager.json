@@ -19,7 +19,7 @@
   "homepage": "https://bluepointlilac.github.io/ContextMenuManager",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["ContextMenuManager.exe", "contextmenumanager.exe"],
+    "windows": ["ContextMenuManager.exe", "ContextMenuManager.NET.4.0.exe", "ContextMenuManager.NET.3.5.exe"],
     "linux": [],
     "macos": [],
     "android": [],

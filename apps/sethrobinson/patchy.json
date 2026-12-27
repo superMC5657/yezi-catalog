@@ -19,7 +19,7 @@
   "homepage": "https://github.com/SethRobinson/Patchy",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Patchy.exe"],
+    "windows": ["patchy.exe"],
     "linux": ["patchy"],
     "macos": ["Patchy.app"],
     "android": [],

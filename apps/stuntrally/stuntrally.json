@@ -19,7 +19,7 @@
   "homepage": "https://stuntrally.tuxfamily.org/",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["stuntrally.exe"],
+    "windows": ["StuntRally.exe"],
     "linux": [],
     "macos": [],
     "android": [],

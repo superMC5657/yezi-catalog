@@ -19,9 +19,9 @@
   "homepage": "https://giantpinkrobots.github.io/varia/",
   "platforms": ["windows", "macos"],
   "identifiers": {
-    "windows": ["varia.exe"],
+    "windows": ["variamain.exe"],
     "linux": [],
-    "macos": ["varia.app"],
+    "macos": ["Varia.app"],
     "android": [],
     "ios": []
   }

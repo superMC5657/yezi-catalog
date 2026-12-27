@@ -19,9 +19,9 @@
   "homepage": "https://dbeaver.io",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["dbeaver-ce.exe"],
+    "windows": ["dbeaver.exe"],
     "linux": ["dbeaver"],
-    "macos": ["dbeaver.app"],
+    "macos": ["DBeaver.app"],
     "android": [],
     "ios": []
   }

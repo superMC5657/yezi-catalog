@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": [],
     "linux": ["albert"],
-    "macos": ["albert.app"],
+    "macos": ["Albert.app"],
     "android": [],
     "ios": []
   }

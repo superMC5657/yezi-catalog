@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": [],
     "linux": [],
-    "macos": ["iina.app"],
+    "macos": ["IINA.app"],
     "android": [],
     "ios": []
   }

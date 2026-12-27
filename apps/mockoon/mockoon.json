@@ -19,7 +19,7 @@
   "homepage": "https://mockoon.com",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["mockoon.exe"],
+    "windows": ["Mockoon.exe"],
     "linux": ["mockoon"],
     "macos": ["Mockoon.app"],
     "android": [],

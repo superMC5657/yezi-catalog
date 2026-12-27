@@ -19,9 +19,9 @@
   "homepage": "https://netbird.io",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["netbird.exe"],
-    "linux": ["netbird"],
-    "macos": ["netbird.app"],
+    "windows": ["netbird.exe", "netbird-ui.exe"],
+    "linux": ["netbird", "netbird-ui"],
+    "macos": ["NetBird.app", "netbird"],
     "android": [],
     "ios": []
   }

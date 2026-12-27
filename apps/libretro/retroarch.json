@@ -23,6 +23,6 @@
     "linux": ["retroarch"],
     "macos": ["RetroArch.app"],
     "android": ["com.retroarch"],
-    "ios": ["com.libretro.RetroArch"]
+    "ios": ["com.libretro.dist.RetroArch"]
   }
 }

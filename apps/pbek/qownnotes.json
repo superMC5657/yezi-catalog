@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["QOwnNotes.exe"],
-    "linux": ["qownnotes"],
+    "linux": ["QOwnNotes"],
     "macos": ["QOwnNotes.app"],
     "android": [],
     "ios": []

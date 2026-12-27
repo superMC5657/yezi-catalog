@@ -19,9 +19,9 @@
   "homepage": "https://cyberduck.io",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["cyberduck.exe"],
+    "windows": ["Cyberduck.exe"],
     "linux": ["cyberduck"],
-    "macos": ["cyberduck.app"],
+    "macos": ["Cyberduck.app"],
     "android": [],
     "ios": []
   }

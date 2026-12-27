@@ -19,7 +19,7 @@
   "homepage": "https://shatteredpixel.com/shatteredpd/",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["shattered-pixel-dungeon.exe"],
+    "windows": ["Shattered Pixel Dungeon.exe"],
     "linux": ["shattered-pixel-dungeon"],
     "macos": ["Shattered Pixel Dungeon.app"],
     "android": ["com.shatteredpixel.shatteredpixeldungeon"],

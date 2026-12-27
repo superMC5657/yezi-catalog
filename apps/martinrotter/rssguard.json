@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["rssguard.exe"],
     "linux": ["rssguard"],
-    "macos": ["rssguard.app"],
+    "macos": ["RSS Guard.app"],
     "android": [],
     "ios": []
   }

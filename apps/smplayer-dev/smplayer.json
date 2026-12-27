@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["smplayer.exe"],
     "linux": ["smplayer"],
-    "macos": ["smplayer.app"],
+    "macos": ["SMPlayer.app"],
     "android": [],
     "ios": []
   }

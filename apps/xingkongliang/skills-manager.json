@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["skills-manager.exe", "skills-manager-cli.exe"],
     "linux": ["skills-manager", "skills-manager-cli"],
-    "macos": ["Skills Manager.app", "skills-manager-cli"],
+    "macos": ["skills-manager.app", "skills-manager-cli"],
     "android": [],
     "ios": []
   }

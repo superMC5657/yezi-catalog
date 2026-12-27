@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["forge.exe"],
-    "linux": ["forge"],
-    "macos": ["forge.app"],
+    "linux": ["forge.sh"],
+    "macos": ["Forge.app"],
     "android": [],
     "ios": []
   }

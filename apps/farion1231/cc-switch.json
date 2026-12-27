@@ -19,7 +19,7 @@
   "homepage": "https://ccswitch.io",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["CC Switch.exe"],
+    "windows": ["cc-switch.exe"],
     "linux": ["cc-switch"],
     "macos": ["CC Switch.app"],
     "android": [],

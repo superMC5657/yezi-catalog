@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["RedAlert.exe", "TiberianDawn.exe", "Dune2000.exe"],
-    "linux": ["openra"],
-    "macos": ["OpenRA.app"],
+    "linux": ["openra-ra", "openra-cnc", "openra-d2k"],
+    "macos": ["OpenRA - Red Alert.app", "OpenRA - Tiberian Dawn.app", "OpenRA - Dune 2000.app"],
     "android": [],
     "ios": []
   }

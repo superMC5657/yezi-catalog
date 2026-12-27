@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["sirikali.exe"],
     "linux": [],
-    "macos": ["sirikali.app"],
+    "macos": ["SiriKali.app"],
     "android": [],
     "ios": []
   }

@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["hakuneko.exe"],
-    "linux": ["hakuneko"],
-    "macos": ["hakuneko.app"],
+    "linux": ["hakuneko", "hakuneko-desktop"],
+    "macos": ["HakuNeko Desktop.app"],
     "android": [],
     "ios": []
   }

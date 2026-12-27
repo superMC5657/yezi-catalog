@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["Stirling-PDF.exe"],
-    "linux": ["stirling-pdf"],
-    "macos": ["Stirling-PDF.app"],
+    "linux": ["Stirling-PDF"],
+    "macos": ["Stirling PDF.app"],
     "android": [],
     "ios": []
   }

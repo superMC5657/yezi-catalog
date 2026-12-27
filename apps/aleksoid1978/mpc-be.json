@@ -19,7 +19,7 @@
   "homepage": "https://github.com/Aleksoid1978/MPC-BE",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["MPC-BE.exe", "MPC-BE64.exe"],
+    "windows": ["mpc-be.exe", "mpc-be64.exe"],
     "linux": [],
     "macos": [],
     "android": [],

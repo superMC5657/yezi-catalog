@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
     "windows": ["AppFlowy.exe"],
-    "linux": ["appflowy"],
+    "linux": ["appflowy", "app_flowy"],
     "macos": ["AppFlowy.app"],
     "android": ["io.appflowy.appflowy"],
     "ios": []

@@ -19,8 +19,8 @@
   "homepage": "https://github.com/jellyfin/jellyfin-desktop",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["JellyfinMediaPlayer.exe"],
-    "linux": ["jellyfin-desktop"],
+    "windows": ["JellyfinMediaPlayer.exe", "Jellyfin Desktop.exe"],
+    "linux": ["jellyfinmediaplayer", "jellyfin-desktop"],
     "macos": ["Jellyfin Media Player.app", "Jellyfin Desktop.app"],
     "android": [],
     "ios": []

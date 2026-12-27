@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": [],
     "linux": [],
-    "macos": ["ghostty.app"],
+    "macos": ["Ghostty.app"],
     "android": [],
     "ios": []
   }

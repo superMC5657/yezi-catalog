@@ -19,7 +19,7 @@
   "homepage": "https://github.com/sylikc/jpegview",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["jpegview.exe"],
+    "windows": ["JPEGView.exe"],
     "linux": [],
     "macos": [],
     "android": [],

@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["LobeHub.exe"],
-    "linux": ["lobehub"],
+    "linux": ["lobehub-desktop"],
     "macos": ["LobeHub.app"],
     "android": [],
     "ios": []

@@ -20,9 +20,9 @@
   "homepage": "https://cumora.ai",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["cumora.exe"],
+    "windows": ["Cumora.exe"],
     "linux": ["cumora"],
-    "macos": ["cumora"],
+    "macos": ["Cumora.app"],
     "android": [],
     "ios": []
   }

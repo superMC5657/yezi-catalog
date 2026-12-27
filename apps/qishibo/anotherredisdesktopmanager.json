@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["Another Redis Desktop Manager.exe"],
-    "linux": ["anotherredisdesktopmanager"],
-    "macos": ["AnotherRedisDesktopManager.app"],
+    "linux": ["another-redis-desktop-manager"],
+    "macos": ["Another Redis Desktop Manager.app"],
     "android": [],
     "ios": []
   }

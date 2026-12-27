@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["crush.exe"],
     "linux": ["crush"],
-    "macos": ["crush.app"],
+    "macos": ["crush"],
     "android": ["crush"],
     "ios": []
   }

@@ -19,7 +19,7 @@
   "homepage": "https://github.com/hluk/CopyQ",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["CopyQ.exe"],
+    "windows": ["copyq.exe"],
     "linux": ["copyq"],
     "macos": ["CopyQ.app"],
     "android": [],

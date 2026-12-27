@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["geany.exe"],
     "linux": [],
-    "macos": ["geany.app"],
+    "macos": ["Geany.app"],
     "android": [],
     "ios": []
   }

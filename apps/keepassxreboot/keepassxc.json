@@ -21,6 +21,6 @@
   "identifiers": {
     "windows": ["KeePassXC.exe"],
     "linux": ["keepassxc"],
-    "macos": ["KeePassXC.app", "keepassxc"]
+    "macos": ["KeePassXC.app", "keepassxc-cli"]
   }
 }

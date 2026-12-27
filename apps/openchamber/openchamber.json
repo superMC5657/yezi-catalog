@@ -19,9 +19,9 @@
   "homepage": "https://openchamber.dev/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["openchamber.exe"],
+    "windows": ["OpenChamber.exe"],
     "linux": ["openchamber"],
-    "macos": ["openchamber"],
+    "macos": ["OpenChamber.app", "openchamber"],
     "android": [],
     "ios": []
   }

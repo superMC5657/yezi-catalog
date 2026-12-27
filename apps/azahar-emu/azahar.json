@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["azahar.exe"],
     "linux": ["azahar"],
-    "macos": ["azahar.app"],
+    "macos": ["Azahar.app"],
     "android": ["org.azahar_emu.azahar"],
     "ios": []
   }

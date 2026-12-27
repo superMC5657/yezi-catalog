@@ -19,9 +19,9 @@
   "homepage": "https://mqtt-explorer.com",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["MQTT-Explorer.exe"],
+    "windows": ["MQTT Explorer.exe"],
     "linux": ["mqtt-explorer"],
-    "macos": ["MQTT-Explorer.app"],
+    "macos": ["MQTT Explorer.app"],
     "android": [],
     "ios": []
   }

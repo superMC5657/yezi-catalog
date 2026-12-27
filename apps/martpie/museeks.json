@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["museeks.exe"],
     "linux": ["museeks"],
-    "macos": ["museeks.app"],
+    "macos": ["Museeks.app"],
     "android": [],
     "ios": []
   }

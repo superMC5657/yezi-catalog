@@ -19,9 +19,9 @@
   "homepage": "https://t3.codes",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["T3 Code.exe", "t3code.exe"],
+    "windows": ["T3 Code (Beta).exe"],
     "linux": ["t3code"],
-    "macos": ["T3 Code.app"],
+    "macos": ["T3 Code (Beta).app"],
     "android": [],
     "ios": []
   }

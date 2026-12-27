@@ -19,7 +19,7 @@
   "homepage": "https://worktrunk.dev",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["wt.exe"],
+    "windows": ["wt.exe", "git-wt.exe"],
     "linux": ["wt"],
     "macos": ["wt"],
     "android": [],

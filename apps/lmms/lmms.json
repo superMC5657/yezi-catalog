@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["lmms.exe"],
     "linux": ["lmms"],
-    "macos": ["lmms.app"],
+    "macos": ["LMMS.app"],
     "android": [],
     "ios": []
   }

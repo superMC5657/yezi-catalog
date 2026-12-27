@@ -20,7 +20,7 @@
   "homepage": "https://alma.now",
   "platforms": ["windows", "linux"],
   "identifiers": {
-    "windows": ["alma.exe"],
+    "windows": ["Alma.exe"],
     "linux": ["alma"],
     "macos": [],
     "android": [],

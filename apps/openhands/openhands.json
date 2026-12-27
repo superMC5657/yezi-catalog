@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["OpenHands Agent Canvas.exe"],
-    "linux": ["agent-canvas", "openhands"],
+    "linux": ["agent-canvas"],
     "macos": ["OpenHands Agent Canvas.app"],
     "android": [],
     "ios": []

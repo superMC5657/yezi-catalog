@@ -19,9 +19,9 @@
   "homepage": "https://persepolisdm.github.io",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["persepolis.exe"],
+    "windows": ["Persepolis Download Manager.exe"],
     "linux": ["persepolis"],
-    "macos": ["Persepolis Download Manager.app", "persepolis.app"],
+    "macos": ["Persepolis Download Manager.app"],
     "android": [],
     "ios": []
   }

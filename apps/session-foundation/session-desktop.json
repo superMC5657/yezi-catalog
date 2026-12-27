@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["Session.exe"],
-    "linux": ["session-desktop", "session"],
+    "linux": ["session-desktop"],
     "macos": ["Session.app"],
     "android": [],
     "ios": []

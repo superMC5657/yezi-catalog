@@ -19,7 +19,7 @@
   "homepage": "https://geminicli.com",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["gemini.exe", "gemini"],
+    "windows": ["gemini.cmd", "gemini"],
     "linux": ["gemini"],
     "macos": ["gemini"],
     "android": [],

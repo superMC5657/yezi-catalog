@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["sniffnet.exe"],
     "linux": ["sniffnet"],
-    "macos": ["sniffnet.app"],
+    "macos": ["Sniffnet.app"],
     "android": [],
     "ios": []
   }

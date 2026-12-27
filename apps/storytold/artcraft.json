@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["artcraft.exe"],
     "linux": ["artcraft"],
-    "macos": ["artcraft"],
+    "macos": ["ArtCraft.app"],
     "android": [],
     "ios": []
   }

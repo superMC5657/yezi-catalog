@@ -22,6 +22,6 @@
   "identifiers": {
     "windows": ["Telegram.exe", "telegram.exe"],
     "linux": ["telegram-desktop", "Telegram"],
-    "macos": ["Telegram.app"]
+    "macos": ["Telegram.app", "Telegram Desktop.app"]
   }
 }

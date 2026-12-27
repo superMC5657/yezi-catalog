@@ -19,7 +19,7 @@
   "homepage": "https://koodoreader.com",
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
-    "windows": ["Koodo-Reader.exe"],
+    "windows": ["Koodo Reader.exe"],
     "linux": ["koodo-reader"],
     "macos": ["Koodo Reader.app"],
     "android": ["com.koodoreader.expo"],

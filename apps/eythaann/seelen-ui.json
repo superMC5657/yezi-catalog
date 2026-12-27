@@ -19,7 +19,7 @@
   "homepage": "https://seelen.io",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["Seelen UI.exe"],
+    "windows": ["seelen-ui.exe"],
     "linux": [],
     "macos": [],
     "android": [],

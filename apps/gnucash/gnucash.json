@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["gnucash.exe"],
     "linux": [],
-    "macos": ["gnucash.app"],
+    "macos": ["Gnucash.app"],
     "android": [],
     "ios": []
   }

@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["flycast.exe"],
     "linux": ["flycast"],
-    "macos": ["flycast.app"],
+    "macos": ["Flycast.app"],
     "android": ["com.flycast.emulator"],
     "ios": []
   }

@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["Notesnook.exe"],
     "linux": ["notesnook"],
-    "macos": ["notesnook.app"],
+    "macos": ["Notesnook.app"],
     "android": [],
     "ios": []
   }

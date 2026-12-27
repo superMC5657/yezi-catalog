@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
     "windows": ["pegasus-fe.exe"],
-    "linux": ["pegasus-frontend"],
-    "macos": ["pegasus-frontend.app"],
+    "linux": ["pegasus-fe"],
+    "macos": ["Pegasus.app"],
     "android": ["org.pegasus_frontend.android"],
     "ios": []
   }

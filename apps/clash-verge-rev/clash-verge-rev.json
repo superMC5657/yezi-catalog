@@ -20,7 +20,7 @@
   "install_dirs": ["Clash Verge", "clash-verge-rev", "Clash Verge Rev"],
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["Clash Verge.exe"],
+    "windows": ["clash-verge.exe"],
     "linux": ["clash-verge"],
     "macos": ["Clash Verge.app"]
   }

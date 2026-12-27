@@ -19,7 +19,7 @@
   "homepage": "https://winscp.net",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["winscp.exe"],
+    "windows": ["WinSCP.exe"],
     "linux": [],
     "macos": [],
     "android": [],

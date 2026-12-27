@@ -19,7 +19,7 @@
   "homepage": "https://github.com/staxrip/staxrip",
   "platforms": ["windows"],
   "identifiers": {
-    "windows": ["staxrip.exe"],
+    "windows": ["StaxRip.exe"],
     "linux": [],
     "macos": [],
     "android": [],

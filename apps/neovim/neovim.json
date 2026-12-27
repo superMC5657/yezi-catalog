@@ -20,7 +20,7 @@
   "search_subdirs": ["bin"],
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["nvim-qt.exe", "nvim.exe"],
+    "windows": ["nvim.exe"],
     "linux": ["nvim"],
     "macos": ["nvim"]
   }
