@@ -1,0 +1,29 @@
+{
+  "id": "yetone/alma",
+  "name": "alma",
+  "owner": "yetone",
+  "repo": "alma",
+  "release_repo": "yetone/alma-releases",
+  "icon": "https://alma.now/assets/alma.png",
+  "icon_bg": "linear-gradient(135deg, #475569, #334155)",
+  "description": "herdr 的 AI Agent 调度框架与图形界面（GUI）客户端，支持 macOS、Windows、Linux、iPhone 和 Android。",
+  "description_en": "AI agent harness and the GUI client for herdr on macOS, Windows, Linux, iPhone and Android",
+  "category": "dev",
+  "category_name": "开发编程",
+  "aliases": ["alma"],
+  "default_version": "v0.4.3123",
+  "added_at": "2026-12-27",
+  "license": "MIT",
+  "stars": 6239,
+  "forks": 998,
+  "is_verified": true,
+  "homepage": "https://alma.now",
+  "platforms": ["windows", "linux"],
+  "identifiers": {
+    "windows": ["alma.exe"],
+    "linux": ["alma"],
+    "macos": [],
+    "android": [],
+    "ios": []
+  }
+}
