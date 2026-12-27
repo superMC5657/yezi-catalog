@@ -1,0 +1,28 @@
+{
+  "id": "tianyu199509/deskbox",
+  "name": "DeskBox",
+  "owner": "Tianyu199509",
+  "repo": "DeskBox",
+  "icon": "https://raw.githubusercontent.com/Tianyu199509/DeskBox/main/src/DeskBox/Assets/deskbox.svg",
+  "icon_bg": "linear-gradient(135deg, #475569, #334155)",
+  "description": "一款免费开源的 Windows 桌面整理工具，内置原生质感的 WinUI 3 小组件。",
+  "description_en": "A free, open-source Windows desktop organizer with native-feeling WinUI 3 widgets.",
+  "category": "system",
+  "category_name": "系统实用",
+  "aliases": ["deskbox"],
+  "default_version": "v1.6.5",
+  "added_at": "2026-12-27",
+  "license": "GPL-3.0",
+  "stars": 12020,
+  "forks": 643,
+  "is_verified": true,
+  "homepage": "https://deskbox.fun",
+  "platforms": ["windows"],
+  "identifiers": {
+    "windows": ["DeskBox.exe", "deskbox.exe"],
+    "linux": [],
+    "macos": [],
+    "android": [],
+    "ios": []
+  }
+}
