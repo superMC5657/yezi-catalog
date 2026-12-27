@@ -19,7 +19,7 @@
   "homepage": "https://synfig.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["SynfigStudio.exe"],
+    "windows": ["synfigstudio.exe"],
     "linux": ["synfigstudio", "synfig"],
     "macos": ["SynfigStudio.app"],
     "android": [],

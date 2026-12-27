@@ -19,7 +19,7 @@
   "homepage": "https://orca.dev",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["orca.exe"],
+    "windows": ["Orca.exe"],
     "linux": ["orca-ide"],
     "macos": ["Orca.app"],
     "android": [],

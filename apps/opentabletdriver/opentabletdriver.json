@@ -19,7 +19,7 @@
   "homepage": "https://opentabletdriver.net/",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["OpenTabletDriver.UX.Wpf.exe", "OpenTabletDriver.exe"],
+    "windows": ["OpenTabletDriver.UX.Wpf.exe", "OpenTabletDriver.Daemon.exe", "OpenTabletDriver.Console.exe"],
     "linux": ["otd-gui", "otd-daemon", "otd"],
     "macos": ["OpenTabletDriver.app"],
     "android": [],

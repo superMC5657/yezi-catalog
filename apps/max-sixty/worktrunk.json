@@ -20,8 +20,8 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["wt.exe", "git-wt.exe"],
-    "linux": ["wt"],
-    "macos": ["wt"],
+    "linux": ["wt", "git-wt"],
+    "macos": ["wt", "git-wt"],
     "android": [],
     "ios": []
   }

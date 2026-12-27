@@ -20,7 +20,7 @@
   "platforms": ["windows", "linux"],
   "identifiers": {
     "windows": ["Ventoy2Disk.exe", "Ventoy2Disk_X64.exe"],
-    "linux": ["VentoyGUI.x86_64", "Ventoy2Disk.sh", "ventoy"],
+    "linux": ["VentoyGUI.x86_64", "Ventoy2Disk.sh"],
     "macos": [],
     "android": [],
     "ios": []

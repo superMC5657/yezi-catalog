@@ -19,8 +19,10 @@
   "homepage": "https://keepassxc.org",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["KeePassXC.exe"],
-    "linux": ["keepassxc"],
-    "macos": ["KeePassXC.app", "keepassxc-cli"]
+    "windows": ["KeePassXC.exe", "keepassxc-cli.exe"],
+    "linux": ["keepassxc", "keepassxc-cli"],
+    "macos": ["KeePassXC.app", "keepassxc-cli"],
+    "android": [],
+    "ios": []
   }
 }

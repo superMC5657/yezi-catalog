@@ -349,9 +349,11 @@
     "homepage": "https://keepassxc.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["KeePassXC.exe"],
-      "linux": ["keepassxc"],
-      "macos": ["KeePassXC.app", "keepassxc-cli"]
+      "windows": ["KeePassXC.exe", "keepassxc-cli.exe"],
+      "linux": ["keepassxc", "keepassxc-cli"],
+      "macos": ["KeePassXC.app", "keepassxc-cli"],
+      "android": [],
+      "ios": []
     }
   },
   {
@@ -1015,7 +1017,7 @@
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["Shattered Pixel Dungeon.exe"],
-      "linux": ["shattered-pixel-dungeon"],
+      "linux": ["Shattered Pixel Dungeon"],
       "macos": ["Shattered Pixel Dungeon.app"],
       "android": ["com.shatteredpixel.shatteredpixeldungeon"],
       "ios": []
@@ -1171,6 +1173,7 @@
     "name": "Thorium",
     "owner": "Alex313031",
     "repo": "thorium",
+    "release_repo": "gz83/thorium",
     "icon": "https://thorium.rocks/imgs/thorium.svg",
     "icon_bg": "linear-gradient(135deg, #0284c7, #0369a1)",
     "description": "针对编译性能优化的 Chromium 分支，启动与页面加载更快，隐私增强。",
@@ -1178,8 +1181,7 @@
     "category": "network",
     "category_name": "网络工具",
     "aliases": ["浏览器", "chromium", "高性能"],
-    "default_version": "M159.0.8154.74",
-    "released_at": "2026-12-19",
+    "default_version": "M156.0.8078.80",
     "added_at": "2026-09-13",
     "license": "BSD-3-Clause",
     "stars": 7730,
@@ -1450,7 +1452,7 @@
     "platforms": ["windows", "macos", "linux", "android"],
     "identifiers": {
       "windows": ["AppFlowy.exe"],
-      "linux": ["appflowy", "app_flowy"],
+      "linux": ["AppFlowy"],
       "macos": ["AppFlowy.app"],
       "android": ["io.appflowy.appflowy"],
       "ios": []
@@ -2205,7 +2207,7 @@
     "identifiers": {
       "windows": ["cockatrice.exe"],
       "linux": ["cockatrice"],
-      "macos": ["Cockatrice.app"],
+      "macos": ["cockatrice.app"],
       "android": [],
       "ios": []
     }
@@ -3679,11 +3681,11 @@
     "homepage": "https://www.ppsspp.org",
     "platforms": ["windows", "macos", "linux", "ios"],
     "identifiers": {
-      "windows": ["PPSSPPWindows64.exe", "PPSSPPWindows.exe"],
+      "windows": ["PPSSPPWindows64.exe", "PPSSPPWindowsARM64.exe", "PPSSPPWindows.exe"],
       "linux": ["PPSSPPSDL"],
       "macos": ["PPSSPPSDL.app"],
       "android": [],
-      "ios": ["org.ppsspp.ppsspp"]
+      "ios": ["org.ppsspp.ppsspp", "org.ppsspp.ppsspp-free"]
     }
   },
   {
@@ -5966,7 +5968,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["DesktopEditors.exe"],
-      "linux": ["desktopeditors"],
+      "linux": ["DesktopEditors", "onlyoffice-desktopeditors", "desktopeditors"],
       "macos": ["ONLYOFFICE.app"],
       "android": [],
       "ios": []
@@ -6255,7 +6257,7 @@
     "homepage": "https://opentabletdriver.net/",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["OpenTabletDriver.UX.Wpf.exe", "OpenTabletDriver.exe"],
+      "windows": ["OpenTabletDriver.UX.Wpf.exe", "OpenTabletDriver.Daemon.exe", "OpenTabletDriver.Console.exe"],
       "linux": ["otd-gui", "otd-daemon", "otd"],
       "macos": ["OpenTabletDriver.app"],
       "android": [],
@@ -7908,7 +7910,7 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["SubtitleEdit.exe"],
-      "linux": ["SubtitleEdit", "subtitleedit"],
+      "linux": ["SubtitleEdit"],
       "macos": ["Subtitle Edit.app"],
       "android": [],
       "ios": []
@@ -8081,7 +8083,7 @@
     "homepage": "https://synfig.org",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["SynfigStudio.exe"],
+      "windows": ["synfigstudio.exe"],
       "linux": ["synfigstudio", "synfig"],
       "macos": ["SynfigStudio.app"],
       "android": [],
@@ -8663,7 +8665,7 @@
     "identifiers": {
       "windows": ["veloren-voxygen.exe", "airshipper.exe"],
       "linux": ["veloren-voxygen", "airshipper"],
-      "macos": ["Airshipper.app"],
+      "macos": ["veloren-voxygen", "airshipper"],
       "android": [],
       "ios": []
     }
@@ -8691,7 +8693,7 @@
     "platforms": ["windows", "linux"],
     "identifiers": {
       "windows": ["Ventoy2Disk.exe", "Ventoy2Disk_X64.exe"],
-      "linux": ["VentoyGUI.x86_64", "Ventoy2Disk.sh", "ventoy"],
+      "linux": ["VentoyGUI.x86_64", "Ventoy2Disk.sh"],
       "macos": [],
       "android": [],
       "ios": []
@@ -9993,7 +9995,7 @@
     "homepage": "https://orca.dev",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["orca.exe"],
+      "windows": ["Orca.exe"],
       "linux": ["orca-ide"],
       "macos": ["Orca.app"],
       "android": [],
@@ -11357,8 +11359,8 @@
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
       "windows": ["wt.exe", "git-wt.exe"],
-      "linux": ["wt"],
-      "macos": ["wt"],
+      "linux": ["wt", "git-wt"],
+      "macos": ["wt", "git-wt"],
       "android": [],
       "ios": []
     }
@@ -12284,9 +12286,9 @@
     "homepage": "https://open-codereview.ai",
     "platforms": ["windows", "macos", "linux"],
     "identifiers": {
-      "windows": ["ocr.exe"],
-      "linux": ["ocr"],
-      "macos": ["ocr"],
+      "windows": ["opencodereview.exe"],
+      "linux": ["opencodereview"],
+      "macos": ["opencodereview"],
       "android": [],
       "ios": []
     }

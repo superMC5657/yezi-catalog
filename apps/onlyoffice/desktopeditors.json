@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
     "windows": ["DesktopEditors.exe"],
-    "linux": ["desktopeditors"],
+    "linux": ["DesktopEditors", "onlyoffice-desktopeditors", "desktopeditors"],
     "macos": ["ONLYOFFICE.app"],
     "android": [],
     "ios": []

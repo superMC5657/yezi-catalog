@@ -19,9 +19,9 @@
   "homepage": "https://open-codereview.ai",
   "platforms": ["windows", "macos", "linux"],
   "identifiers": {
-    "windows": ["ocr.exe"],
-    "linux": ["ocr"],
-    "macos": ["ocr"],
+    "windows": ["opencodereview.exe"],
+    "linux": ["opencodereview"],
+    "macos": ["opencodereview"],
     "android": [],
     "ios": []
   }

@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["veloren-voxygen.exe", "airshipper.exe"],
     "linux": ["veloren-voxygen", "airshipper"],
-    "macos": ["Airshipper.app"],
+    "macos": ["veloren-voxygen", "airshipper"],
     "android": [],
     "ios": []
   }

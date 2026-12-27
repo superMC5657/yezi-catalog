@@ -21,7 +21,7 @@
   "identifiers": {
     "windows": ["cockatrice.exe"],
     "linux": ["cockatrice"],
-    "macos": ["Cockatrice.app"],
+    "macos": ["cockatrice.app"],
     "android": [],
     "ios": []
   }

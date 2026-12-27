@@ -20,7 +20,7 @@
   "platforms": ["windows", "macos", "linux", "android"],
   "identifiers": {
     "windows": ["Shattered Pixel Dungeon.exe"],
-    "linux": ["shattered-pixel-dungeon"],
+    "linux": ["Shattered Pixel Dungeon"],
     "macos": ["Shattered Pixel Dungeon.app"],
     "android": ["com.shatteredpixel.shatteredpixeldungeon"],
     "ios": []
