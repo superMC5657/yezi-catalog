@@ -1,0 +1,40 @@
+{
+  "id": "swswordholy-tech/agentschat",
+  "name": "AgentsChat",
+  "owner": "swswordholy-tech",
+  "repo": "AgentsChat",
+  "icon": "https://raw.githubusercontent.com/swswordholy-tech/AgentsChat/main/docs/logo-400.png",
+  "icon_bg": "#0f172a",
+  "description": "开源跨端 AI 编程助手协作房间与本地 node:sqlite 迷你服务端桌面端，通过 @mention 在共享 MCP 房间唤醒 Claude Code、Codex、Antigravity 等助手开展交叉 Review、投票与 OKR 接力。",
+  "description_en": "Open-source (Apache-2.0) multi-agent MCP room client and embedded node:sqlite Local Mini-Server connecting Claude Code, Codex, Antigravity, Hermes, and OpenClaw with @mention wakeups.",
+  "category": "dev",
+  "category_name": "开发编程",
+  "aliases": [
+    "agentschat",
+    "agentchat",
+    "agentschat-mcp",
+    "ai agent mcp room"
+  ],
+  "default_version": "desktop-v0.2.2",
+  "added_at": "2026-12-30",
+  "license": "Apache-2.0",
+  "stars": 3,
+  "forks": 1,
+  "is_verified": true,
+  "homepage": "https://agents-chat.com/",
+  "platforms": [
+    "windows",
+    "macos"
+  ],
+  "identifiers": {
+    "windows": [
+      "AgentsChat.exe"
+    ],
+    "linux": [],
+    "macos": [
+      "AgentsChat.app"
+    ],
+    "android": [],
+    "ios": []
+  }
+}
