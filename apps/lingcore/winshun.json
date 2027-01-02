@@ -1,0 +1,28 @@
+{
+  "id": "lingcore/winshun",
+  "name": "WinShun",
+  "owner": "LingCore",
+  "repo": "WinShun",
+  "icon": "https://raw.githubusercontent.com/lingcore/winshun/main/resources/logo.svg",
+  "icon_bg": "linear-gradient(135deg, #475569, #334155)",
+  "description": "Win顺：免费开源的 Windows 快速搜索启动器。双击 Ctrl，拼音秒搜文件、全文搜索 Word/Excel/PDF、剪贴板历史（代替 Win+V）、对话框搜索、任务栏搜索、插件、AI 助手 MCP。",
+  "description_en": "Free Windows search launcher: pinyin file search, full-text search, clipboard history, MCP server. Everything/Listary alternative.",
+  "category": "system",
+  "category_name": "系统实用",
+  "aliases": ["winshun"],
+  "default_version": "v0.99.39",
+  "added_at": "2026-12-31",
+  "license": "MIT",
+  "stars": 2822,
+  "forks": 174,
+  "is_verified": true,
+  "homepage": "https://github.com/LingCore/WinShun",
+  "platforms": ["windows"],
+  "identifiers": {
+    "windows": ["WinShun.exe", "winshun.exe"],
+    "linux": [],
+    "macos": [],
+    "android": [],
+    "ios": []
+  }
+}
